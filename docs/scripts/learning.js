@@ -366,9 +366,20 @@ const Learn = (() => {
     const [label, desc, levels] = plans[state.track],
       { percent, target } = stats();
     return `<section class="learnBoard">
-<div class="boardTop"><div><div class="over">${T("Mon objectif", "My goal")}</div>
-<select id="track" aria-label="${T("Choisir mon parcours", "Choose my path")}">${plans.map(([l], i) => `<option value="${i}" ${i === state.track ? "selected" : ""}>${l}</option>`).join("")}</select><p>${desc}</p></div>
-<div class="boardProgress">${badge(undefined, T("Progression", "Progress"))}<p>${percent === 100 ? T("Parcours terminé", "Path complete") : started(target) ? T("Reprendre", "Resume") : T("Prochaine étape", "Up next")}</p>${forward()}</div></div>
+<div class="boardTop">
+  <div class="goalField">
+    <label for="track">${T("Mon objectif", "My goal")}</label>
+    <div class="goalMenu">
+      <span class="goalIcon">${I(["layers", "code", "flow", "mark", "cloud"][state.track], 17)}</span>
+      <select id="track" aria-describedby="trackDescription" aria-label="${T("Choisir mon parcours", "Choose my path")}">${plans.map(([l], i) => `<option value="${i}" ${i === state.track ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <span class="goalArrow">${I("down", 18)}</span>
+    </div>
+    <p id="trackDescription">${desc}</p>
+  </div>
+  <div class="boardProgress">${badge(undefined, T("Progression", "Progress"))}
+    <div class="nextAction"><span>${percent === 100 ? T("Parcours terminé", "Path complete") : started(target) ? T("Reprendre", "Resume") : T("Prochaine étape", "Up next")}</span>${forward()}</div>
+  </div>
+</div>
 <div class="boardLevels">${levels.map((keys, i) => `<a href="#paths/${i}">${badge(keys, stages[i])}</a>`).join("")}</div>
 ${full ? "" : more()}</section>`;
   }
