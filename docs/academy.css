@@ -623,3 +623,148 @@
     white-space: normal;
   }
 }
+
+/* Terms, reasoning and an independent exercise before each practical activity. */
+.basics {
+  --inset: clamp(16px, 3vw, 34px);
+  margin: 0 0 24px;
+  padding: var(--inset);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+  line-height: 1.65;
+}
+.basics h2 {
+  margin: 8px 0 24px;
+  max-width: 43ch;
+  font-size: clamp(1.34rem, 2.4vw, 1.95rem);
+  text-wrap: balance;
+}
+.basicsBody {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.65fr);
+  gap: var(--inset);
+  align-items: start;
+}
+.basicsBody > *,
+.basics li > div {
+  min-width: 0;
+}
+.basics dl {
+  margin: 0;
+  padding: clamp(16px, 2vw, 24px);
+  background: var(--seaGlass);
+  border-radius: 12px;
+}
+.basics dt,
+.basics h3 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0 0 8px;
+}
+.basics dt {
+  color: var(--foam);
+}
+.basics dd {
+  margin: 0;
+}
+.basics dl > div + div {
+  border-top: 1px solid color-mix(in srgb, var(--foam) 26%, transparent);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.basics ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 72ch;
+}
+.basics li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+.basics li > span {
+  color: var(--spice);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding-top: 0.13rem;
+}
+.basics .source {
+  margin: 12px 0 0;
+  max-width: 100%;
+  width: fit-content;
+}
+.basicsTry {
+  margin-top: var(--inset);
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.basicsTry label,
+.basicsTry small {
+  display: block;
+  max-width: 88ch;
+}
+.basicsTry textarea {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  font-size: 1rem;
+  margin: 12px 0 6px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--dim);
+  background: var(--paper);
+  line-height: 1.55;
+}
+.basicsTry small,
+.basicsTry textarea::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+.basicsTry summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--spice);
+  font-weight: 700;
+  margin-top: 6px;
+}
+.basicsTry summary svg {
+  flex: none;
+}
+.basicsTry details[open] svg {
+  transform: rotate(45deg);
+}
+.basicsTry p {
+  margin: 4px 0 0;
+  max-width: 80ch;
+  background: var(--sand);
+  padding: 14px 18px;
+  border-radius: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .basicsTry summary svg {
+    transition: transform 170ms ease-out;
+  }
+}
+@media (max-width: 780px) {
+  .basicsBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .basics li {
+    gap: 8px;
+  }
+  .basics h2 {
+    margin-bottom: 16px;
+  }
+}

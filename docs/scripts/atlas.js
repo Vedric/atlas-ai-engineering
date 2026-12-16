@@ -841,7 +841,11 @@ function hits(q) {
       "entretiens/q" + o.id,
       "",
     ]),
-  ].filter((v) => fold(v[0] + " " + v[3]).includes(a));
+  ].filter(
+    (v) =>
+      !a ||
+      fold(v[0] + " " + v[3] + " " + Foundations.keywords(v[2])).includes(a),
+  );
   $("#hits").innerHTML = h.length
     ? join(
         h

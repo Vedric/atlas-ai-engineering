@@ -116,8 +116,8 @@ const AtlasUI = (() => {
           [
             tr("Réponses et code", "Answers and code"),
             tr(
-              "Les brouillons d’entretien et le code modifié restent en mémoire dans la page. Python, JavaScript et SQL s’exécutent localement. Les brouillons disparaissent au rechargement. Ne saisis aucun secret. Seul un partage volontaire, par exemple un collage dans un assistant externe, transmet ton texte à ce service.",
-              "Interview drafts and edits stay in page memory. Python, JavaScript and SQL run locally. Drafts disappear on reload. Never enter secrets. Pasting content into an external assistant shares it with that service.",
+              "Les brouillons des exercices de raisonnement sont effacés en quittant la leçon. Les brouillons d’entretien et le code modifié restent en mémoire dans la page. Python, JavaScript et SQL s’exécutent localement. Les brouillons disparaissent au rechargement. Ne saisis aucun secret. Seul un partage volontaire, par exemple un collage dans un assistant externe, transmet ton texte à ce service.",
+              "Reasoning exercises clear your scratchpad when you leave the lesson. Interview drafts and edits stay in page memory. Python, JavaScript and SQL run locally. Drafts disappear on reload. Never enter secrets. Pasting content into an external assistant shares it with that service.",
             ),
           ],
           [

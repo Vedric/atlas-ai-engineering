@@ -17,6 +17,12 @@ Atlas is a French and English field guide to applied AI engineering. Its 26 modu
 
 Open the [interactive diagrams](https://ai.atlaspath.dev/#schemas) or [business cases](https://ai.atlaspath.dev/#terrain). The home carousel supports touch, trackpad, arrow controls and keyboard navigation. Existing links to the original nine diagrams remain valid. System motion preferences apply to transitions, diagrams and scrolling.
 
+## From principles to practice
+
+Each of the 26 modules, three cloud cases and three guided projects starts with two definitions, a worked example in three steps and a second problem with an explained solution. Try [a misleading accuracy score](https://ai.atlaspath.dev/?lang=en#debutant/3), [a gradient update](https://ai.atlaspath.dev/?lang=en#module/4) or [a growing KV cache](https://ai.atlaspath.dev/?lang=en#expert/1).
+
+Search includes the new terms in the selected language. Write out your reasoning before opening the solution. The optional scratchpad stays in the page and clears when you navigate away. Viewing a solution leaves progress unchanged.
+
 ## Learning paths, films and tools
 
 Choose one of [seven paths](https://ai.atlaspath.dev/?lang=en#paths) and move through three stages. The core curriculum has 15 steps. New learners start with the beginner path. The orientation quiz is optional. In beginner and expert lessons, change a setting and answer the question correctly to earn a credit. Each module quiz, cloud incident or guided project earns one credit. Projects require three correct decisions. Switching paths preserves shared credits in this browser.
@@ -81,6 +87,7 @@ Open [localhost](http://127.0.0.1:8080/index.html) and wait for the offline stat
 | Path | Responsibility |
 | :--- | :--- |
 | `docs/scripts/metrics.js` | Pure functions for diagrams and simulations |
+| `docs/scripts/foundations.js` | Bilingual definitions, worked examples and independent practice by route |
 | `docs/scripts/academy.js` | Beginner and production lessons, entry quiz and experiments |
 | `docs/scripts/guidance.js` | Lab presets, provider CLI steps, local Terraform snippets and diagram comparison |
 | `docs/scripts/learning.js` | Path selection, progress, narrated player and reviews |
