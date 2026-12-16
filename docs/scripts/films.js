@@ -1,7 +1,7 @@
 // An episode has six timed shots. The classroom and the export use the same clock.
 const Films = (() => {
-  const starts = [0, 5, 12, 19, 26, 33],
-    duration = 39;
+  const starts = [0, 7, 16, 25, 34, 43],
+    duration = 52;
   const ids = [
     "aws",
     "azure",
@@ -20,370 +20,1043 @@ const Films = (() => {
     [
       "AWS · Bedrock",
       "À qui appartient la source ?",
-      "Un assistant du client A vient de citer un contrat du client B. Où arrêter la fuite ?",
       "Identité",
-      "Le rôle IAM permet à l’application d’interroger Bedrock. L’API vérifie aussi le lecteur et déduit son tenant.",
       "Indexation",
-      "Avant la recherche, on associe chaque contrat à son propriétaire. Sans étiquette vérifiée, le document reste à part.",
       "Filtrage",
-      "Avec un index compatible, Retrieve filtre sur le tenant A. L’application revérifie les passages avant de former le prompt.",
       "Révocation",
-      "Le droit de A vient d’être retiré. Même si la réponse est déjà en cache, la lecture doit être refusée.",
       "Le cache ne donne aucun droit",
-      "Vérifie les droits actuels sur chaque source, y compris les citations, avant de rendre la réponse.",
     ],
     [
       "Azure · AI Search",
       "Deux pistes, une clause",
-      "La référence CR-42 est exacte, mais la recherche vectorielle lui préfère un autre contrat. Pourquoi ?",
       "Texte",
-      "Après filtrage des droits, la recherche textuelle place CR-42 en tête. Le code exact est un bon indice.",
       "Vecteurs",
-      "La recherche vectorielle classe CR-24 en premier. CR-42 arrive aussi dans cette liste, au deuxième rang.",
       "Fusion RRF",
-      "Avec des poids égaux et k fixé ici à 60, chaque liste apporte 1 divisé par 60 plus le rang.",
       "Classement",
-      "CR-42 cumule les deux contributions. Son score d’environ 0,03252 dépasse celui des deux autres clauses.",
       "Un rang, pas une certitude",
-      "Le score de fusion dépend des listes. Vérifie le contrat et sa version avant de citer la clause.",
     ],
     [
       "Google Cloud · Gemini",
       "La vague des retries",
-      "Cent requêtes reçoivent un HTTP 429. Les relancer toutes en même temps peut recréer le pic.",
       "Premier appel",
-      "Chaque point représente une requête. Le service refuse ce lot. Vérifie le quota et la capacité du modèle.",
       "Amplification",
-      "Si chaque tentative échoue, deux retries par demande produisent trois vagues de cent appels, soit trois cents au total.",
       "Full jitter",
-      "Pour les appels rejouables, tire le délai au hasard dans une fenêtre qui grandit jusqu’à un plafond.",
       "Délai maximal",
-      "Ici, il reste 300 ms. Une attente de 410 ms dépasserait déjà le budget. On diffère le lot.",
       "Protéger le trafic interactif",
-      "Borne les tentatives et le temps total. Le jitter étale les appels sans créer de capacité.",
     ],
     [
       "RAG · Embeddings",
       "L’angle de la question",
-      "« Arrêter mon abonnement » et « résilier mon contrat » ont peu de mots en commun. Comment les rapprocher ?",
       "La requête",
-      "Dans cet exemple à deux dimensions, un premier vecteur de longueur un représente la demande du client.",
       "Le passage",
-      "Le second vecteur représente une clause du contrat. Il forme un angle de 30 degrés avec la requête.",
       "La projection",
-      "Les deux vecteurs sont unitaires. La projection sur le premier axe vaut le cosinus de 30 degrés, environ 0,866.",
       "L’angle droit",
-      "Tourne le second vecteur jusqu’à 90 degrés. Sa projection devient nulle, même si sa longueur reste identique.",
       "Proximité ≠ probabilité",
-      "Un cosinus élevé signale une proximité dans cet espace. Vérifie les droits et la date du contrat.",
     ],
     [
       "Évaluation · Grounding",
       "Le chiffre de trop",
-      "Le rapport donne trois faits. Le résumé en reprend deux. Peut-il être à la fois fidèle et incomplet ?",
       "Le rapport",
-      "Ventes de douze millions d’euros, croissance de huit pour cent, marge stable. Voici nos trois faits attendus.",
       "Le résumé",
-      "Le résumé reprend les ventes et la croissance. Deux affirmations sur deux sont justifiées, mais il manque la marge.",
       "La couverture",
-      "Ajoute la marge. Le résumé couvre maintenant les trois faits et chaque affirmation est appuyée par le rapport.",
       "La cause inventée",
-      "Le résumé attribue la croissance à l’Italie. La source ne le dit pas. Trois affirmations sur quatre restent justifiées.",
       "Deux mesures distinctes",
-      "Sur ces annotations, la fidélité tombe à 75 % alors que la couverture reste à 100 %.",
     ],
     [
       "Agents · Idempotence",
       "Un seul remboursement",
-      "Le paiement a peut-être abouti, mais sa réponse est perdue. Faut-il rejouer l’opération ?",
       "Une intention",
-      "Enregistre le montant et la devise avec une clé d’idempotence stable avant le premier appel au prestataire.",
       "La rupture",
-      "Le prestataire débite les fonds du marchand. La réponse se perd. Le client observe un timeout, pas le résultat.",
       "Le rapprochement",
-      "Retrouve l’opération chez le prestataire. Vérifie son état, sa référence, sa devise, son montant et son destinataire.",
       "La preuve",
-      "Le reçu confirme le même remboursement. Rends le reçu existant sans envoyer un deuxième ordre.",
       "Un timeout laisse un doute",
-      "Si le résultat reste inconnu, suspends l’action. Avant un retry, vérifie les garanties et la durée de validité de la clé.",
     ],
     [
       "Classification · Coût",
       "Le prix d’une alerte",
-      "Vingt dossiers dont cinq urgences. Une fausse alerte coûte 4 €, une urgence manquée coûte 15 €.",
       "Le seuil",
-      "Les losanges indiquent les vraies urgences. Au seuil de 50 %, les dossiers à droite du trait, égalité comprise, déclenchent une alerte.",
       "Le bilan",
-      "Quatre urgences détectées, six fausses alertes et une urgence manquée. Le coût simulé atteint 39 €.",
       "Un seuil plus élevé",
-      "À 70 %, trois fausses alertes subsistent et deux urgences sont manquées. Le coût monte à 42 €.",
       "Un seuil plus bas",
-      "À 30 %, les cinq urgences sont repérées. Les neuf fausses alertes coûtent 36 € au total.",
       "Décider avec le métier",
-      "Parmi ces trois seuils, 30 % coûte le moins ici. Vérifie ce choix sur un jeu de test indépendant.",
     ],
     [
       "Transformers · Attention",
       "Le poids d’un mot",
-      "Comment trois scores deviennent-ils une seule sortie ? Suivons une tête d’attention sur un exemple simplifié.",
       "Les scores",
-      "Pour une requête donnée, les trois scores déjà mis à l’échelle sont zéro, deux et un.",
       "Le décalage",
-      "Soustrais le maximum avant l’exponentielle. Le softmax reste identique en arithmétique exacte.",
       "La normalisation",
-      "Divise chaque exponentielle par leur somme. Le deuxième token reçoit environ 66,5 % du poids.",
       "La somme pondérée",
-      "Les valeurs sont ici les scalaires 1, 4 et 2. Multiplie chacune par son poids et additionne sans arrondir.",
       "Une sortie de 3,24 environ",
-      "Les poids décrivent ce calcul local. Ils ne suffisent pas à expliquer la décision finale du modèle.",
     ],
     [
       "Fine-tuning · LoRA",
       "Deux matrices suffisent",
-      "Plutôt que de modifier toute une projection, LoRA apprend une mise à jour de faible rang.",
       "La base",
-      "Cette projection carrée contient 4 096 fois 4 096 poids. La matrice de base reste gelée.",
       "Le premier facteur",
-      "Pour le rang huit, A projette les 4 096 dimensions d’entrée dans un espace à huit dimensions.",
       "Le second facteur",
-      "B remonte de huit à 4 096 dimensions. Le produit BA a la même forme que la matrice de départ.",
       "Le décompte",
-      "A et B réunies ajoutent 65 536 paramètres entraînables pour cette projection, hors biais et autres adaptations.",
       "Le rang a un coût",
-      "Passer du rang huit au rang seize double ce nombre. Le gain de qualité se mesure séparément.",
     ],
     [
       "Inférence · KV cache",
       "La treizième séquence",
-      "Un GPU dispose de 24 Gio. Pourquoi la douzième séquence tient-elle en mémoire et la suivante échoue-t-elle ?",
       "Les poids",
-      "Huit milliards de paramètres, à deux octets chacun, occupent environ 14,90 Gio avant les autres allocations.",
       "La réserve",
-      "On réserve ici 3 Gio au moteur. La mémoire réellement disponible dépend de son implémentation.",
       "Le cache",
-      "Chaque séquence de 4 096 tokens ajoute ici 0,5 Gio de clés et valeurs. Douze séquences portent le total à 23,90 Gio.",
       "Le dépassement",
-      "La treizième porte le total à 24,40 Gio environ. Ce scénario dépasse le budget de 24 Gio.",
       "Une estimation à profiler",
-      "Le calcul suppose 32 couches, 8 têtes KV, 128 composantes et deux octets par valeur, sans partage de cache.",
     ],
     [
       "Sécurité · Autorisation",
       "La porte des archives",
-      "Une enseignante demande un dossier. Son identité est vérifiée. A-t-elle le droit de le lire ?",
       "L’identité",
-      "L’API obtient l’établissement de l’enseignante auprès du service d’identité. Le dossier demandé relève d’Athènes.",
       "Le périmètre",
-      "Un dossier de Sparte appartient à un autre établissement. La règle de cette école refuse cet accès.",
       "La décision",
-      "Pour le dossier d’Athènes, exige aussi une décision explicite de lecture. Deux champs manquants ne constituent pas une preuve.",
       "La révocation",
-      "Le droit est révoqué pendant la session. À la prochaine demande, aucun extrait mémorisé ne doit être restitué.",
       "Refuser en cas de doute",
-      "Applique le contrôle côté serveur à chaque lecture. Un bouton masqué ne protège aucune donnée.",
     ],
     [
       "Observabilité · Traces",
       "Le temps invisible",
-      "Une requête effectue 900 ms de travail cumulé, mais se termine en 700 ms. Où passent les 200 ms ?",
       "Le départ",
-      "La recherche démarre en même temps que le catalogue. Leurs durées sont respectivement de 200 et 300 ms.",
       "La jointure",
-      "La génération attend la fin des deux appels. Elle commence donc à 300 ms, puis dure 400 ms.",
       "La mauvaise cible",
-      "Accélère la recherche de 200 à 100 ms. Le catalogue reste le plus lent. La réponse arrive toujours à 700 ms.",
       "Le chemin critique",
-      "Si la recherche dure 500 ms, elle devient bloquante. Les 400 ms de génération portent le total à 900 ms.",
       "Mesurer le chemin critique",
-      "Dans ce scénario, prends le maximum des deux branches, puis ajoute la génération. La somme des durées compte le chevauchement deux fois.",
     ],
   ];
-
   const en = [
     [
       "AWS · Bedrock",
       "Whose source is it?",
-      "Customer A’s assistant cites customer B’s contract. Where should the leak have been stopped?",
       "Identity",
-      "The IAM role lets the app query Bedrock. The API also verifies the reader and resolves their tenant.",
       "Indexing",
-      "Before search begins, each contract is linked to its owner. Documents without verified labels stay out of the index.",
       "Filtering",
-      "On a compatible index, Retrieve filters by tenant A. The app checks each passage again before building the prompt.",
       "Revocation",
-      "A’s access has just been revoked. Even if a cached answer exists, the read must be denied.",
       "A cache grants no rights",
-      "Check current permissions on every source, including citations, before returning an answer.",
     ],
     [
       "Azure · AI Search",
       "Two paths to a clause",
-      "CR-42 is an exact match, but vector search prefers another contract. How can we bring the two rankings together?",
       "Text",
-      "After permission filtering, text search places CR-42 first. The exact code is a strong clue.",
       "Vectors",
-      "Vector search ranks CR-24 first. CR-42 appears in this list too, in second place.",
       "Reciprocal Rank Fusion",
-      "With equal weights and k set to 60 in this example, a list contributes one divided by the sum of 60 and the rank.",
       "Ranking",
-      "CR-42 gains from both lists. Its score of about 0.03252 beats the other two clauses.",
       "Rank is not confidence",
-      "Fusion scores depend on the input lists. Verify the contract and its version before citing a clause.",
     ],
     [
       "Google Cloud · Gemini",
       "A wave of retries",
-      "One hundred requests return HTTP 429. Retrying them together can create another spike.",
       "Initial calls",
-      "Each dot is one request. The service turns this batch away. Check the quota and the model’s available capacity.",
       "Amplification",
-      "If every attempt fails, two retries per request produce three waves of one hundred calls. That adds up to three hundred.",
       "Full jitter",
-      "For retryable calls, draw a random delay from a window that grows up to a cap.",
       "Deadline",
-      "Only 300 ms remain. A proposed 410 ms wait would already exceed the budget. Defer the batch.",
       "Protect interactive traffic",
-      "Limit both attempts and total time. Jitter spreads calls out without creating more capacity.",
     ],
     [
       "RAG · Embeddings",
       "The angle of a question",
-      "“Stop my subscription” and “cancel my contract” share few words. How do we connect them?",
       "The query",
-      "In this two-dimensional example a vector of length one represents the customer’s request.",
       "The passage",
-      "A second vector represents a contract clause. It forms an angle of 30 degrees with the query.",
       "Projection",
-      "Both vectors have unit length. The projection onto the first axis equals the cosine of 30 degrees, about 0.866.",
       "A right angle",
-      "Rotate the second vector to 90 degrees. Its projection drops to zero even though its length stays the same.",
       "Similarity ≠ probability",
-      "A high cosine indicates proximity in this space. Check access rights and the contract date.",
     ],
     [
       "Evaluation · Grounding",
       "One claim too many",
-      "A report contains three facts. The summary mentions two. Can it be faithful and incomplete at the same time?",
       "The report",
-      "Twelve million euros in sales, eight percent growth and a stable margin. Those are the three facts we expect.",
       "The summary",
-      "The summary reports sales and growth. Both claims are supported, but the margin is missing.",
       "Coverage",
-      "Add the margin. The summary now covers all three facts and the report supports every claim.",
       "An invented cause",
-      "The summary credits Italy for the growth. The report never said that. Three of four claims remain grounded.",
       "Two separate measures",
-      "On this labeled set, faithfulness falls to 75% while coverage remains at 100%.",
     ],
     [
       "Agents · Idempotency",
       "A single refund",
-      "A payment may have succeeded but the reply is missing. Should the agent repeat the action?",
       "One intention",
-      "Record the amount and currency with a stable idempotency key before the first call to the provider.",
       "The broken link",
-      "The provider debits the merchant’s funds. The reply gets lost. All the client sees is a timeout.",
       "Reconciliation",
-      "Look up the transaction with the provider. Check status, reference, currency, amount and recipient.",
       "Evidence",
-      "The receipt confirms the same refund. Return the existing receipt without issuing another payment.",
       "A timeout leaves uncertainty",
-      "If the outcome remains unknown, pause. Check the provider’s guarantees and key lifetime before retrying.",
     ],
     [
       "Classification · Cost",
       "The price of an alert",
-      "Five of twenty cases are urgent. Each false alarm costs €4 and each missed emergency costs €15.",
       "The threshold",
-      "Diamonds indicate real emergencies. With the threshold set at 50%, cases on or to the right of the line trigger alerts.",
       "The result",
-      "Four emergencies caught, six false alarms and one missed emergency. The simulated cost comes to €39.",
       "Raise the threshold",
-      "At 70%, three false alarms remain and two emergencies are missed. Cost rises to €42.",
       "Lower the threshold",
-      "At 30%, the system catches all five emergencies. The nine false alarms cost €36 in total.",
       "Choose with the business",
-      "Of these three thresholds, 30% costs the least here. Validate the choice on an independent test set.",
     ],
     [
       "Transformers · Attention",
       "The weight of a word",
-      "How do three scores turn into one output? Follow a single attention head in a small example.",
       "Scores",
-      "For one query, the three scaled scores are zero, two and one.",
       "Shift",
-      "Subtract the maximum before taking exponentials. In exact arithmetic the softmax stays the same.",
       "Normalize",
-      "Divide each exponential by their sum. The second token receives about 66.5% of the weight.",
       "Weighted sum",
-      "The values here are the scalars 1, 4 and 2. Multiply each by its weight and add without rounding.",
       "An output near 3.24",
-      "The weights describe this local calculation. They cannot explain the model’s final decision on their own.",
     ],
     [
       "Fine-tuning · LoRA",
       "Two small matrices",
-      "LoRA learns a low-rank update to a projection while keeping its original weights frozen.",
       "Base weights",
-      "This square projection has 4,096 times 4,096 weights. The base matrix remains frozen.",
       "First factor",
-      "At rank eight, A maps the 4,096 input dimensions into an eight-dimensional space.",
       "Second factor",
-      "B maps eight dimensions back to 4,096. The product BA has the same shape as the original matrix.",
       "The count",
-      "Together A and B introduce 65,536 trainable parameters for this projection, excluding biases and other adaptations.",
       "The cost of rank",
-      "Raising the rank from eight to sixteen doubles this count. Measure the effect on quality separately.",
     ],
     [
       "Inference · KV cache",
       "The thirteenth sequence",
-      "A GPU has 24 GiB. Why does the twelfth sequence fit while the next one fails?",
       "Weights",
-      "At two bytes each, eight billion parameters occupy about 14.90 GiB before other allocations.",
       "Headroom",
-      "Here we reserve 3 GiB for the runtime. Actual available memory depends on the implementation.",
       "The cache",
-      "Each 4,096-token sequence adds 0.5 GiB of keys and values here. Twelve sequences bring the total to 23.90 GiB.",
       "Over budget",
-      "The thirteenth sequence raises usage to about 24.40 GiB. That exceeds this 24 GiB budget.",
       "An estimate to profile",
-      "The calculation assumes 32 layers, 8 KV heads, 128 components and two bytes per value, with no cache sharing.",
     ],
     [
       "Security · Authorization",
       "The archive door",
-      "A teacher requests a record. Her identity is verified. Is she allowed to read it?",
       "Identity",
-      "The API obtains the teacher’s school from the identity service. The requested record belongs to Athens.",
       "Scope",
-      "A record from Sparta belongs to a different school. The school’s policy denies that request.",
       "Decision",
-      "For the Athens file, also require an explicit read grant. Two missing identifiers cannot establish a match.",
       "Revocation",
-      "Access is revoked during the session. The next request must not return any cached excerpts.",
       "Deny on uncertainty",
-      "Enforce permissions on the server for every read. A hidden button provides no data protection.",
     ],
     [
       "Observability · Traces",
       "The missing time",
-      "A request adds up to 900 ms of work but completes in 700 ms. Where did the other 200 ms go?",
       "Start together",
-      "Search and catalog calls start at the same time. They take 200 and 300 ms respectively.",
       "Join",
-      "Generation waits for both calls. It starts at 300 ms and takes another 400 ms.",
       "The wrong target",
-      "Speed up search from 200 to 100 ms. The catalog still takes longer. The answer still arrives at 700 ms.",
       "Critical path",
-      "If search takes 500 ms it becomes the bottleneck. Add 400 ms for generation and the total reaches 900 ms.",
       "Time the critical path",
-      "Here, take the longer of the two branches, then add generation. Summing all durations double-counts the overlap.",
     ],
   ];
   const clamp = (x) => Math.min(1, Math.max(0, x));
   const ease = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
   const mix = (x, y, p) => x + (y - x) * p;
+  const captions = {
+    fr: [
+      [
+        [0.28, 3.09, "Un client vient de recevoir le contrat d’un autre."],
+        [3.09, 5.13, "Où la fuite a-t-elle commencé ?"],
+        [7.28, 10.55, "Le rôle de l’application lui donne accès à Bedrock."],
+        [10.55, 13.15, "Mais qui se trouve derrière la demande ?"],
+        [
+          16.28,
+          20.13,
+          "Dès l’indexation, on rattache le contrat à son propriétaire.",
+        ],
+        [
+          20.13,
+          23.81,
+          "Si le propriétaire est inconnu, on écarte le document.",
+        ],
+        [25.28, 27.91, "Ici, on filtre les résultats par client."],
+        [
+          27.91,
+          32.39,
+          "Puis on revérifie les droits sur chaque extrait avant de le montrer au modèle.",
+        ],
+        [34.28, 36.46, "Et si l’accès vient d’être retiré ?"],
+        [
+          36.46,
+          40.02,
+          "Même une réponse déjà en cache doit passer ce contrôle.",
+        ],
+        [43.28, 46.28, "Avant de répondre, vérifie aussi les citations."],
+        [
+          46.28,
+          49.83,
+          "Un simple lien peut révéler le document d’un autre client.",
+        ],
+      ],
+      [
+        [0.28, 2.8, "Tu cherches le contrat CR-42."],
+        [2.8, 5.98, "Pourquoi le moteur te propose-t-il le 24 ?"],
+        [7.28, 9.72, "Le filtre d’accès est déjà appliqué."],
+        [
+          9.72,
+          14.71,
+          "La recherche par mots clés reconnaît la référence exacte et la place en tête.",
+        ],
+        [16.28, 19.65, "La recherche par sens préfère le contrat 24."],
+        [
+          19.65,
+          24.33,
+          "Mais regarde la deuxième place. Le 42 apparaît dans les deux listes.",
+        ],
+        [25.28, 28.22, "On va fusionner les classements. Pour chaque liste,"],
+        [28.22, 31.02, "on divise un par la somme de soixante et du rang."],
+        [34.28, 37.22, "Le contrat 42 cumule deux contributions."],
+        [
+          37.22,
+          41.17,
+          "Il passe devant chacun des contrats présents dans une seule liste.",
+        ],
+        [43.28, 45.68, "Ce score sert à classer les résultats."],
+        [
+          45.68,
+          49.73,
+          "Avant de citer la clause, vérifie la version signée du contrat.",
+        ],
+      ],
+      [
+        [0.28, 3.65, "Cent requêtes viennent de recevoir une erreur 429."],
+        [3.65, 5.49, "Tu les relances toutes ?"],
+        [
+          7.28,
+          11.05,
+          "Chaque point représente un appel refusé. Avant de réessayer,",
+        ],
+        [11.05, 14.35, "vérifie les quotas et la capacité disponible."],
+        [16.28, 19.4, "Regarde les trois vagues. Si chaque appel échoue,"],
+        [
+          19.4,
+          23.67,
+          "deux nouvelles tentatives par requête portent le total à trois cents appels.",
+        ],
+        [
+          25.28,
+          28.73,
+          "Pour les requêtes qu’on peut rejouer, on tire un délai au hasard.",
+        ],
+        [28.73, 31.43, "La fenêtre s’élargit, jusqu’à une limite."],
+        [34.28, 36.54, "Il reste trois cents millisecondes."],
+        [
+          36.54,
+          41.26,
+          "L’attente prévue en prendrait quatre cent dix. Mieux vaut reporter le traitement.",
+        ],
+        [
+          43.28,
+          47.15,
+          "Répartir les appels dans le temps évite de recréer le pic.",
+        ],
+        [47.15, 50.28, "Ça ne crée aucune capacité supplémentaire."],
+      ],
+      [
+        [0.28, 3.18, "« Arrêter mon abonnement » ou « résilier mon contrat »."],
+        [3.18, 5.4, "Comment rapprocher ces deux phrases ?"],
+        [7.28, 9.6, "Pour le voir, gardons deux dimensions."],
+        [
+          9.6,
+          13.62,
+          "La première flèche représente ta question. Sa longueur vaut un.",
+        ],
+        [16.28, 19.1, "L’autre flèche représente une clause du contrat."],
+        [
+          19.1,
+          22.88,
+          "Elle a la même longueur, mais forme un angle de trente degrés.",
+        ],
+        [25.28, 28.69, "Regarde l’ombre de cette flèche sur l’axe horizontal."],
+        [28.69, 32.07, "Sa longueur vaut ici le cosinus de trente degrés."],
+        [34.28, 37.31, "Fais pivoter la flèche. À quatre-vingt-dix degrés,"],
+        [
+          37.31,
+          41.2,
+          "la projection tombe à zéro, sans que la flèche raccourcisse.",
+        ],
+        [
+          43.28,
+          47.57,
+          "Un angle faible indique que les vecteurs pointent dans des directions proches.",
+        ],
+        [47.57, 49.64, "Vérifie quand même le contrat."],
+      ],
+      [
+        [
+          0.28,
+          5.04,
+          "Un résumé peut-il être fidèle et pourtant oublier une information essentielle ?",
+        ],
+        [
+          7.28,
+          10.82,
+          "Voici les trois faits du rapport. Douze millions d’euros de ventes,",
+        ],
+        [10.82, 13.96, "huit pour cent de croissance, et une marge stable."],
+        [16.28, 19.19, "Le résumé reprend les ventes et la croissance."],
+        [
+          19.19,
+          23.11,
+          "Les deux affirmations sont exactes, mais il manque la marge.",
+        ],
+        [
+          25.28,
+          31.68,
+          "Ajoutons la marge. Le résumé couvre maintenant les trois faits et le rapport confirme chaque affirmation.",
+        ],
+        [34.28, 37.46, "Et si le résumé attribue la croissance à l’Italie ?"],
+        [
+          37.46,
+          41.67,
+          "Rien dans le rapport ne le dit. Cette affirmation est injustifiée.",
+        ],
+        [43.28, 45.22, "Les trois faits sont toujours là."],
+        [
+          45.22,
+          50.32,
+          "Mais seules trois affirmations sur quatre sont justifiées, soit soixante-quinze pour cent.",
+        ],
+      ],
+      [
+        [0.28, 2.42, "Le remboursement est parti. La réponse,"],
+        [2.42, 5.4, "elle, n’arrive jamais. Faut-il recommencer ?"],
+        [7.28, 10.59, "Avant l’appel, on enregistre le montant et la devise."],
+        [
+          10.59,
+          14.2,
+          "On donne à cette opération une clé d’idempotence unique.",
+        ],
+        [
+          16.28,
+          19.84,
+          "Le prestataire débite le marchand, mais la réponse se perd.",
+        ],
+        [19.84, 23.09, "De ton côté, tu vois seulement le délai expirer."],
+        [25.28, 27.88, "Retrouve l’opération chez le prestataire."],
+        [
+          27.88,
+          31.96,
+          "Compare la référence, le montant, la devise et le destinataire.",
+        ],
+        [34.28, 37.78, "Le reçu confirme que le remboursement a bien eu lieu."],
+        [37.78, 41.24, "On restitue ce reçu sans envoyer de nouvel ordre."],
+        [
+          43.28,
+          47.18,
+          "Si le doute persiste, suspends l’action. Avant de réessayer,",
+        ],
+        [
+          47.18,
+          50.96,
+          "vérifie les garanties du prestataire et la validité de la clé.",
+        ],
+      ],
+      [
+        [0.28, 2.32, "Vingt dossiers. Cinq urgences."],
+        [2.32, 5.34, "Où placer le seuil pour limiter le coût des erreurs ?"],
+        [7.28, 9.97, "Les losanges indiquent les vraies urgences."],
+        [
+          9.97,
+          14.15,
+          "À partir de cinquante pour cent, chaque dossier déclenche une alerte.",
+        ],
+        [
+          16.28,
+          20.58,
+          "Six fausses alertes à quatre euros, plus une urgence manquée à quinze euros.",
+        ],
+        [20.58, 22.98, "L’erreur coûte ici trente-neuf euros."],
+        [
+          25.28,
+          28.97,
+          "Montons le seuil à soixante-dix pour cent. On réduit les fausses alertes,",
+        ],
+        [28.97, 32.24, "mais on rate deux urgences. Le coût augmente."],
+        [34.28, 37.3, "À trente pour cent, on repère toutes les urgences."],
+        [
+          37.3,
+          40.9,
+          "Les neuf fausses alertes coûtent trente-six euros au total.",
+        ],
+        [
+          43.28,
+          46.32,
+          "Sur ces trois seuils, le plus bas coûte le moins cher.",
+        ],
+        [
+          46.32,
+          50.41,
+          "Vérifie ce choix sur d’autres dossiers, jamais vus pendant le réglage.",
+        ],
+      ],
+      [
+        [
+          0.28,
+          4.1,
+          "Pourquoi le mot « train » pèse-t-il davantage que les deux autres ?",
+        ],
+        [7.28, 10.23, "Voici trois scores d’attention pour une même question."],
+        [10.23, 13.43, "Ils sont déjà mis à l’échelle. Zéro, deux et un."],
+        [16.28, 18.66, "On soustrait deux, le plus grand score."],
+        [
+          18.66,
+          22.85,
+          "Les exponentielles restent petites et les proportions restent les mêmes.",
+        ],
+        [
+          25.28,
+          29.0,
+          "Pour chaque mot, divise son exponentielle par la somme des trois.",
+        ],
+        [29.0, 32.32, "Le deuxième reçoit près des deux tiers du poids total."],
+        [
+          34.28,
+          37.99,
+          "Chaque poids multiplie une valeur. Additionne les trois produits,",
+        ],
+        [
+          37.99,
+          42.56,
+          "sans arrondir en chemin. On obtient environ trois virgule vingt-quatre.",
+        ],
+        [43.28, 46.34, "Ces poids décrivent le calcul d’une tête d’attention."],
+        [
+          46.34,
+          49.77,
+          "À eux seuls, ils n’expliquent pas la décision du modèle.",
+        ],
+      ],
+      [
+        [
+          0.28,
+          4.59,
+          "Comment adapter une matrice de seize millions de poids sans tous les modifier ?",
+        ],
+        [7.28, 9.62, "La grande matrice reste figée."],
+        [
+          9.62,
+          13.77,
+          "Elle transforme quatre mille quatre-vingt-seize entrées en autant de sorties.",
+        ],
+        [
+          16.28,
+          21.0,
+          "Avec LoRA, la première petite matrice ramène ces milliers de dimensions à huit.",
+        ],
+        [21.0, 23.64, "C’est le rang choisi pour notre exemple."],
+        [25.28, 28.64, "La seconde matrice revient à la dimension de départ."],
+        [
+          28.64,
+          32.45,
+          "Ensemble, elles produisent une correction de la bonne taille.",
+        ],
+        [
+          34.28,
+          40.75,
+          "On entraîne ainsi soixante-cinq mille cinq cent trente-six paramètres pour cette projection, en dehors des biais.",
+        ],
+        [
+          43.28,
+          46.69,
+          "Doubler le rang double le nombre de paramètres ajoutés.",
+        ],
+        [
+          46.69,
+          50.37,
+          "Pour savoir si la qualité progresse, il faut la mesurer.",
+        ],
+      ],
+      [
+        [0.28, 2.3, "Douze séquences tiennent en mémoire."],
+        [2.3, 5.08, "Pourquoi la treizième dépasse-t-elle le budget ?"],
+        [
+          7.28,
+          13.47,
+          "Pour commencer, huit milliards de paramètres à deux octets chacun occupent un peu moins de quinze gibioctets.",
+        ],
+        [
+          16.28,
+          20.66,
+          "Réservons trois gibioctets au moteur. C’est une hypothèse de calcul.",
+        ],
+        [
+          20.66,
+          24.18,
+          "En pratique, mesure cette consommation sur ta machine.",
+        ],
+        [
+          25.28,
+          29.33,
+          "Dans cet exemple, chaque séquence ajoute un demi-gibioctet de cache.",
+        ],
+        [29.33, 32.11, "À douze, il reste très peu de place."],
+        [
+          34.28,
+          39.16,
+          "Une séquence de plus, et le total dépasse les vingt-quatre gibioctets disponibles.",
+        ],
+        [39.16, 41.41, "Regarde la partie en rouge."],
+        [
+          43.28,
+          47.62,
+          "Ce calcul suppose des séquences de même longueur, sans partage de cache.",
+        ],
+        [47.62, 50.96, "La taille des clés et des valeurs dépend du modèle."],
+      ],
+      [
+        [0.28, 2.2, "L’enseignante est bien connectée."],
+        [2.2, 5.02, "A-t-elle pour autant le droit de lire ce dossier ?"],
+        [
+          7.28,
+          11.91,
+          "Le service d’identité confirme son établissement. Elle travaille à Athènes.",
+        ],
+        [
+          11.91,
+          15.56,
+          "On connaît maintenant son identité, et celle de son école.",
+        ],
+        [16.28, 18.99, "Ce dossier appartient à l’école de Sparte."],
+        [
+          18.99,
+          23.69,
+          "La règle que nous appliquons ici interdit l’accès entre les deux écoles.",
+        ],
+        [25.28, 27.14, "Et pour un dossier d’Athènes ?"],
+        [
+          27.14,
+          32.37,
+          "Il faut encore une autorisation de lecture explicite. En cas de doute, on refuse.",
+        ],
+        [
+          34.28,
+          38.23,
+          "Son droit est retiré en pleine session. À la prochaine demande,",
+        ],
+        [38.23, 41.24, "aucun extrait mémorisé ne doit lui être rendu."],
+        [43.28, 46.59, "Le serveur doit refaire le contrôle à chaque lecture."],
+        [46.59, 50.0, "Masquer un bouton à l’écran ne protège pas le dossier."],
+      ],
+      [
+        [0.28, 2.4, "Neuf cents millisecondes de travail,"],
+        [
+          2.4,
+          5.85,
+          "et la réponse arrive en sept cents. Comment est-ce possible ?",
+        ],
+        [
+          7.28,
+          11.1,
+          "Observe les deux barres. La recherche dure deux cents millisecondes,",
+        ],
+        [
+          11.1,
+          14.94,
+          "le catalogue en prend trois cents. Les deux démarrent ensemble.",
+        ],
+        [16.28, 19.09, "La génération attend la fin des deux appels."],
+        [
+          19.09,
+          23.71,
+          "Elle commence donc à trois cents millisecondes et dure quatre cents millisecondes.",
+        ],
+        [25.28, 28.31, "On divise par deux le temps de recherche. Pourtant,"],
+        [
+          28.31,
+          32.47,
+          "la réponse arrive au même moment. On attend toujours le catalogue.",
+        ],
+        [
+          34.28,
+          37.5,
+          "Cette fois, la recherche prend cinq cents millisecondes.",
+        ],
+        [
+          37.5,
+          41.64,
+          "Elle devient la branche la plus lente, et le total passe à neuf cents.",
+        ],
+        [
+          43.28,
+          48.1,
+          "Quand deux tâches démarrent ensemble, retiens la plus longue avant d’ajouter la suite.",
+        ],
+        [48.1, 50.88, "Sinon tu comptes deux fois le temps partagé."],
+      ],
+    ],
+    en: [
+      [
+        [
+          0.28,
+          4.76,
+          "A customer just got someone else’s contract. Where did the leak start?",
+        ],
+        [7.28, 10.26, "The application has permission to query Bedrock."],
+        [10.26, 12.92, "But who’s actually asking the question?"],
+        [
+          16.28,
+          20.38,
+          "When you build the index, tag every contract with a verified owner.",
+        ],
+        [
+          20.38,
+          23.99,
+          "Keep documents with missing ownership out of the index.",
+        ],
+        [25.28, 27.3, "Filter the search by customer."],
+        [
+          27.3,
+          32.37,
+          "Then check access to each passage again before sending anything to the model.",
+        ],
+        [34.28, 36.71, "What if someone just revoked access?"],
+        [36.71, 39.96, "Even a cached response has to pass that check."],
+        [43.28, 46.79, "Before sending the answer, check every citation, too."],
+        [
+          46.79,
+          50.62,
+          "A single link could expose another customer’s document.",
+        ],
+      ],
+      [
+        [0.28, 2.96, "You asked for contract CR-42."],
+        [2.96, 6.49, "Why did the search engine suggest number twenty-four?"],
+        [7.28, 9.9, "We’ve already applied the access filter."],
+        [
+          9.9,
+          14.15,
+          "Keyword search recognizes the exact reference and puts it first.",
+        ],
+        [16.28, 19.14, "Vector search prefers contract twenty-four."],
+        [
+          19.14,
+          23.11,
+          "But look at second place. Forty-two appears in both lists.",
+        ],
+        [25.28, 28.07, "Let’s merge the rankings. For each list,"],
+        [28.07, 31.41, "add sixty to the rank and divide one by that sum."],
+        [
+          34.28,
+          37.83,
+          "Contract forty-two gets a contribution from each list.",
+        ],
+        [37.83, 41.15, "That puts it ahead of both single-list results."],
+        [
+          43.28,
+          47.12,
+          "A fusion score helps rank matches. Before quoting the clause,",
+        ],
+        [47.12, 49.71, "check the signed version of the contract."],
+      ],
+      [
+        [0.28, 3.6, "A hundred requests just came back with a 429 error."],
+        [3.6, 5.45, "Do you retry them all?"],
+        [7.28, 10.73, "Each dot is a rejected call. Before retrying,"],
+        [
+          10.73,
+          14.43,
+          "check the quota and the capacity available to your model.",
+        ],
+        [16.28, 19.37, "Look at the three waves. If every attempt fails,"],
+        [
+          19.37,
+          23.37,
+          "two retries per request bring the total to three hundred calls.",
+        ],
+        [
+          25.28,
+          29.11,
+          "For requests that are safe to repeat, pick a random delay.",
+        ],
+        [29.11, 32.39, "Widen the window on each retry, up to a limit."],
+        [34.28, 36.91, "There are three hundred milliseconds left."],
+        [
+          36.91,
+          41.15,
+          "The delay alone would take four hundred and ten. Defer the batch.",
+        ],
+        [
+          43.28,
+          47.04,
+          "Spreading calls over time helps prevent another spike.",
+        ],
+        [47.04, 49.88, "It doesn’t create any extra capacity."],
+      ],
+      [
+        [
+          0.28,
+          6.32,
+          "“Stop my subscription” or “cancel my contract.” How can we bring these phrases together?",
+        ],
+        [7.28, 9.2, "Let’s work in two dimensions."],
+        [
+          9.2,
+          13.13,
+          "The first arrow stands for your question. Its length is one.",
+        ],
+        [16.28, 19.23, "The other arrow represents a contract clause."],
+        [19.23, 22.85, "It’s just as long, but it’s tilted by thirty degrees."],
+        [
+          25.28,
+          28.92,
+          "Look at the shadow of that arrow on the horizontal axis.",
+        ],
+        [28.92, 32.52, "Here its length equals the cosine of thirty degrees."],
+        [
+          34.28,
+          38.77,
+          "Rotate the arrow. At ninety degrees its projection drops to zero,",
+        ],
+        [38.77, 41.24, "even though its length hasn’t changed."],
+        [
+          43.28,
+          47.01,
+          "A small angle means the vectors point in similar directions.",
+        ],
+        [47.01, 49.56, "You still need to check the contract."],
+      ],
+      [
+        [
+          0.28,
+          4.61,
+          "Can a summary stick to the facts and still leave out something important?",
+        ],
+        [
+          7.28,
+          11.62,
+          "Here are three facts from the report. Twelve million euros in sales,",
+        ],
+        [11.62, 14.49, "eight percent growth and a stable margin."],
+        [16.28, 18.75, "The summary mentions sales and growth."],
+        [
+          18.75,
+          22.85,
+          "Both claims are supported, but there’s nothing about the margin.",
+        ],
+        [
+          25.28,
+          31.28,
+          "Let’s add the margin. Now all three facts are covered and the report backs up every claim.",
+        ],
+        [34.28, 36.73, "What if we attribute that growth to Italy?"],
+        [
+          36.73,
+          41.07,
+          "The report never says that. We’ve introduced an unsupported claim.",
+        ],
+        [43.28, 45.32, "All three facts are still there."],
+        [
+          45.32,
+          50.17,
+          "But only three out of four claims are supported. That’s seventy-five percent.",
+        ],
+      ],
+      [
+        [0.28, 3.25, "You sent a refund request and never got a reply."],
+        [3.25, 5.11, "Should you try again?"],
+        [
+          7.28,
+          11.24,
+          "Before calling the provider, record the amount and currency.",
+        ],
+        [11.24, 14.41, "Give the operation a unique idempotency key."],
+        [
+          16.28,
+          19.96,
+          "The provider debits the merchant, but the reply gets lost.",
+        ],
+        [19.96, 22.64, "All you see on your side is a timeout."],
+        [25.28, 27.93, "Look up the transaction with the provider."],
+        [27.93, 31.66, "Check the reference, amount, currency and recipient."],
+        [34.28, 37.07, "The receipt confirms the refund went through."],
+        [37.07, 40.51, "Return that receipt without sending a second request."],
+        [43.28, 46.91, "Still unsure? Pause the action. Before retrying,"],
+        [
+          46.91,
+          50.49,
+          "check the provider’s guarantees and when the key expires.",
+        ],
+      ],
+      [
+        [0.28, 2.9, "Twenty cases. Five emergencies."],
+        [
+          2.9,
+          6.68,
+          "Where should we set the threshold to keep mistakes affordable?",
+        ],
+        [7.28, 9.99, "The diamonds mark genuine emergencies."],
+        [9.99, 13.88, "A score of fifty percent or higher triggers an alert."],
+        [16.28, 19.1, "Six false alarms cost four euros each."],
+        [
+          19.1,
+          24.22,
+          "Add fifteen euros for one missed emergency. That’s thirty-nine euros.",
+        ],
+        [25.28, 27.9, "Raise the threshold to seventy percent."],
+        [
+          27.9,
+          32.94,
+          "We get fewer false alarms but miss two emergencies. The cost goes up.",
+        ],
+        [34.28, 37.5, "At thirty percent, we catch every emergency."],
+        [37.5, 41.52, "The nine false alarms cost thirty-six euros in total."],
+        [
+          43.28,
+          46.81,
+          "Of the three thresholds, the lowest costs the least here.",
+        ],
+        [46.81, 50.3, "Check that choice on cases you held back from tuning."],
+      ],
+      [
+        [
+          0.28,
+          3.93,
+          "Why does the word “train” carry more weight than the other two?",
+        ],
+        [7.28, 10.25, "Here are three attention scores for a single query."],
+        [10.25, 13.56, "They’ve already been scaled. Zero, two and one."],
+        [16.28, 19.5, "Subtract the highest score, two, from each value."],
+        [
+          19.5,
+          23.71,
+          "The exponentials stay small and the proportions stay the same.",
+        ],
+        [25.28, 28.62, "Divide each exponential by the sum of all three."],
+        [28.62, 32.07, "The second word gets almost two thirds of the weight."],
+        [34.28, 36.74, "Multiply each value by its weight."],
+        [
+          36.74,
+          41.32,
+          "Add the products before rounding. We get about three point two four.",
+        ],
+        [
+          43.28,
+          46.83,
+          "These weights describe one attention head. On their own,",
+        ],
+        [46.83, 49.81, "they can’t explain the model’s final decision."],
+      ],
+      [
+        [
+          0.28,
+          5.23,
+          "How do you adapt a matrix with sixteen million weights without changing them all?",
+        ],
+        [7.28, 9.42, "Keep the large matrix frozen."],
+        [
+          9.42,
+          14.49,
+          "It maps four thousand and ninety-six inputs to the same number of outputs.",
+        ],
+        [
+          16.28,
+          20.28,
+          "With LoRA, the first small matrix takes us down to eight dimensions.",
+        ],
+        [20.28, 23.09, "That’s the rank we picked for this example."],
+        [
+          25.28,
+          28.57,
+          "The second matrix brings us back to the original size.",
+        ],
+        [28.57, 31.9, "Together they produce an update of the right shape."],
+        [
+          34.28,
+          41.77,
+          "For this projection, we train just sixty-five thousand five hundred and thirty-six parameters, excluding biases.",
+        ],
+        [
+          43.28,
+          46.7,
+          "Doubling the rank doubles the number of extra parameters.",
+        ],
+        [46.7, 49.81, "Whether quality improves is a separate question."],
+      ],
+      [
+        [0.28, 2.44, "Twelve sequences fit in memory."],
+        [2.44, 5.53, "Why does the thirteenth push us over budget?"],
+        [
+          7.28,
+          13.58,
+          "To start with, eight billion parameters at two bytes each take up just under fifteen gibibytes.",
+        ],
+        [16.28, 19.17, "Let’s reserve three gibibytes for the runtime."],
+        [
+          19.17,
+          23.26,
+          "That’s an assumption. Measure the actual cost on your hardware.",
+        ],
+        [25.28, 28.47, "Here each sequence adds half a gibibyte of cache."],
+        [28.47, 31.98, "With twelve sequences there’s hardly any room left."],
+        [
+          34.28,
+          38.85,
+          "Add one more sequence and we go over the twenty-four gibibytes available.",
+        ],
+        [38.85, 40.71, "Look at the red section."],
+        [
+          43.28,
+          47.49,
+          "This estimate assumes equal sequence lengths and no cache sharing.",
+        ],
+        [47.49, 51.11, "The model determines the size of the keys and values."],
+      ],
+      [
+        [
+          0.28,
+          4.68,
+          "The teacher has signed in. Does that mean she can read this student’s file?",
+        ],
+        [
+          7.28,
+          11.26,
+          "The identity service confirms her school. She works in Athens.",
+        ],
+        [11.26, 14.41, "Now we know who she is and where she teaches."],
+        [16.28, 19.02, "This record belongs to a school in Sparta."],
+        [19.02, 21.83, "Our policy blocks access across schools."],
+        [
+          25.28,
+          29.82,
+          "What about an Athens record? We still need explicit permission to read it.",
+        ],
+        [29.82, 32.86, "If we can’t verify that, we deny access."],
+        [34.28, 37.01, "Her access is revoked during the session."],
+        [
+          37.01,
+          41.17,
+          "On the next request, even a cached excerpt must stay private.",
+        ],
+        [43.28, 45.54, "The server has to check every read."],
+        [45.54, 48.96, "Hiding a button on screen won’t protect the record."],
+      ],
+      [
+        [0.28, 2.38, "Nine hundred milliseconds of work,"],
+        [
+          2.38,
+          6.77,
+          "but the answer comes back in seven hundred. How is that possible?",
+        ],
+        [
+          7.28,
+          11.11,
+          "Watch the two bars. Search takes two hundred milliseconds.",
+        ],
+        [11.11, 14.86, "The catalog takes three hundred. Both start together."],
+        [16.28, 19.04, "Generation waits for both calls to finish."],
+        [
+          19.04,
+          23.71,
+          "It starts at three hundred milliseconds and takes another four hundred.",
+        ],
+        [
+          25.28,
+          31.98,
+          "Cut search time in half. The answer still arrives at the same time because we’re waiting on the catalog.",
+        ],
+        [34.28, 37.21, "Now search takes five hundred milliseconds."],
+        [
+          37.21,
+          41.84,
+          "It becomes the slower branch, and total time rises to nine hundred.",
+        ],
+        [
+          43.28,
+          48.69,
+          "When two tasks start together, take the longer duration before adding the next step.",
+        ],
+        [48.69, 51.45, "Otherwise you count the overlap twice."],
+      ],
+    ],
+  };
   const shot = (time) => starts.reduce((n, t, i) => (time >= t ? i : n), 0);
   const two = (x) => String(x).padStart(2, "0");
   function info(id, english = false) {
@@ -395,10 +1068,14 @@ const Films = (() => {
       n,
       category: words[0],
       title: words[1],
+      cues: captions[english ? "en" : "fr"][n],
       chapters: starts.map((at, i) => ({
         at,
-        title: words[i * 2 + 1],
-        text: words[i * 2 + 2],
+        title: words[i + 1],
+        text: captions[english ? "en" : "fr"][n]
+          .filter(([s]) => shot(s) === i)
+          .map((c) => c[2])
+          .join(" "),
       })),
       route: n < 3 ? "cloud/" + id : "schemas/" + (n - 3),
     };
@@ -440,13 +1117,215 @@ const Films = (() => {
     "M-45 -54H45M-45 54H45M-34 -54C-34 7 34 -7 34 54M34 -54C34 7 -34 -7 -34 54M-21 -23H21M-21 42 0 27 21 42Z",
   ];
 
+  // A slash between braces is a typeset fraction. Other terms reveal in order.
+  function notation(n, j, en) {
+    const t = (fr, english) => (en ? english : fr);
+    const eq = [
+      [
+        t("Client A → contrat B ?", "Customer A → contract B?"),
+        "IAM ≠ " + t("droits du lecteur", "reader permissions"),
+        "contract.owner = A",
+        "tenant_id = A  | +  |" + t("droits vérifiés", "access verified"),
+        "allow = false  | →  |" + t("refus", "deny"),
+        t(
+          "Sources + citations  | →  | contrôle",
+          "Sources + citations  | →  | check",
+        ),
+      ],
+      [
+        "CR-42  | ou | CR-24 ?",
+        t("Texte", "Text") + "   ·   CR-42  | →  | " + t("rang 1", "rank 1"),
+        t("Sens", "Meaning") + "   ·   CR-42  | →  | " + t("rang 2", "rank 2"),
+        "RRF(d)  | =  | Σ   |{1/60 + r}",
+        "{1/61}|  +  |{1/62}|  ≈  |0,03252",
+        t("Classement  | ≠  | probabilité", "Ranking  | ≠  | probability"),
+      ],
+      [
+        "HTTP 429   ×   100",
+        "N  | =  | 100",
+        "100  | ×  (1 + 2)  | =  | 300",
+        "U ( 0, min (cap, 500 × 2ⁱ) )",
+        "410 ms  | >  | 300 ms",
+        "100 ≤ " + t("appels", "calls") + " ≤ 300",
+      ],
+      [
+        "q   ·   d",
+        "q  | =  | (1, 0)",
+        "d  | =  | (cos θ, sin θ)",
+        "cos θ  | =  |{q · d/‖q‖  ‖d‖}|  ≈  |0,866",
+        "cos (90°)  | =  | 0",
+        "−1  | ≤  cos θ  | ≤  | 1",
+      ],
+      [
+        t("Fidélité  | ≠  | couverture", "Faithfulness  | ≠  | coverage"),
+        t("3 faits attendus", "3 expected facts"),
+        "F =  |{2/2}|     C =  |{2/3}",
+        "F =  |{3/3}|     C =  |{3/3}",
+        "F =  |{3/4}|     C =  |{3/3}",
+        "F  =  75 %  | ·  | C  =  100 %",
+      ],
+      [
+        t("Un ordre  | ·  | un reçu", "One request  | ·  | one receipt"),
+        "order-42  | ·  | 150 EUR",
+        "timeout  | ≠  | " + t("échec certain", "confirmed failure"),
+        "ref + " +
+          t("montant + devise + bénéficiaire", "amount + currency + recipient"),
+        t("1 reçu  | ·  | 0 nouvel ordre", "1 receipt  | ·  | 0 new orders"),
+        t("Résultat inconnu  | →  | pause", "Unknown outcome  | →  | pause"),
+      ],
+      [
+        "C = 4 € × FP  | +  | 15 € × FN",
+        t("Alerte si", "Alert if") + "   s  | ≥  | 0,50",
+        "6 × 4  | +  1 × 15  | =  | 39 €",
+        "3 × 4  | +  2 × 15  | =  | 42 €",
+        "9 × 4  | +  0 × 15  | =  | 36 €",
+        "min (39, 42, 36)  | =  | 36 €",
+      ],
+      [
+        "softmax (s)  | ·  | V",
+        "s  | =  | (0, 2, 1)",
+        "s − max (s)  | =  | (−2, 0, −1)",
+        "w₂  | =  |{1/exp(−2) + 1 + exp(−1)}|  ≈  |0,665",
+        "Σ wᵢ vᵢ  | ≈  | 3,240",
+        "Σ wᵢ  | =  | 1",
+      ],
+      [
+        "W  | +  | ΔW",
+        "4 096  | ×  4 096  | =  | 16 777 216",
+        "A   ·   8  | ×  | 4 096",
+        "B A   ·   (4 096 × 8) | (8 × 4 096)",
+        "8 × (4 096 + 4 096)  | =  | 65 536",
+        "16 × 8 192  | =  | 131 072",
+      ],
+      [
+        "24 GiB   | ·   | 13 ?",
+        "{8 × 10⁹ × 2/2³⁰}|  ≈  | 14,90 GiB",
+        "14,90  | +  3  | ≈  | 17,90 GiB",
+        "17,90  | +  12 × 0,5  | ≈  | 23,90 GiB",
+        "17,90  | +  13 × 0,5  | ≈  | 24,40 GiB",
+        "KV  | =  | 2 × L × H × D × T × b",
+      ],
+      [
+        t("Identité  | ≠  | autorisation", "Identity  | ≠  | authorization"),
+        "school_id  | =  | Athens",
+        "Sparta  | ≠  | Athens",
+        t("Même école ET droit de lecture", "Same school AND read permission"),
+        "can_read  | =  | false",
+        t(
+          "Vérifier  | →  | décider  | →  | lire",
+          "Check  | →  | decide  | →  | read",
+        ),
+      ],
+      [
+        "900 ms  | ≠  | 700 ms",
+        "max (200, 300)   | =   |300 ms",
+        "300  | +  400  | =  | 700 ms",
+        "max (100, 300) + 400  | =  | 700 ms",
+        "max (500, 300) + 400  | =  | 900 ms",
+        "T  | =  | max (A, B)  | +  | G",
+      ],
+    ][n][j];
+    const localized = en
+      ? eq.replace(/(\d),(\d)/g, "$1.$2").replace(" ou ", " or ")
+      : eq
+          .replaceAll("GiB", "Gio")
+          .replace("Athens", "Athènes")
+          .replace("Sparta", "Sparte");
+    return localized;
+  }
+  function equation(c, film, seconds, en) {
+    const j = shot(seconds),
+      t = seconds - starts[j],
+      rem = (starts[j + 1] ?? duration) - seconds;
+    const col = accent[film.n],
+      tokens = notation(film.n, j, en).split("|");
+    c.save();
+    c.fillStyle = "#091925";
+    c.fillRect(0, 540, 1280, 180);
+    c.fillStyle = "#385364";
+    c.fillRect(0, 540, 1280, 2);
+    c.fillStyle = col;
+    c.fillRect(0, 540, (1280 * seconds) / duration, 2);
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    const inked = (s, x, y, sz, color, progress = 1) => {
+      c.font = "700 " + sz + "px DM,Arial,sans-serif";
+      c.fillStyle = color;
+      c.fillText(s, x, y);
+    };
+    const pieces = tokens.map((str, i) => {
+      const frac = str.startsWith("{");
+      const lines = frac ? str.slice(1, -1).split("/") : [str];
+      const size = frac ? 40 : 54;
+      c.font = "700 " + size + "px DM,Arial,sans-serif";
+      const w =
+        Math.max(...lines.map((s) => c.measureText(s).width)) + (frac ? 30 : 0);
+      return { i, lines, w, size, frac };
+    });
+    const width = pieces.reduce((v, p) => v + p.w, 0);
+    c.translate(640, 625);
+    const scale = Math.min(1, 1114 / width);
+    c.scale(scale, scale);
+    c.translate(-width / 2, 0);
+    let x = 0;
+    for (const { i, lines, w, size, frac } of pieces) {
+      const offset = pieces.slice(0, i).reduce((a, p) => a + p.w, 0);
+      const start = 0.38 + (3.75 * offset) / width;
+      const p = ease((t - start) / (0.35 + (2.55 * w) / width));
+      const color = i === pieces.length - 1 && pieces.length > 1 ? col : ivory;
+      if (p > 0) {
+        c.save();
+        c.globalAlpha = clamp(rem / 0.32) * clamp(p * 6);
+        c.beginPath();
+        c.rect(x - 3, -75, (w + 7) * p, 150);
+        c.clip();
+        lines.forEach((s, k) =>
+          inked(s, x + w / 2, frac ? (k ? 32 : -32) : 0, size, color),
+        );
+        if (frac) {
+          c.fillStyle = col;
+          c.fillRect(x + 5, -1, w - 10, 3);
+        }
+        c.restore();
+        if (p < 1) {
+          c.save();
+          c.globalAlpha = 0.8 * Math.sin(p * Math.PI);
+          c.fillStyle = gold;
+          c.beginPath();
+          c.arc(x + w * p, 15 + Math.sin(22 * p) * 11, 4, 0, tau);
+          c.fill();
+          c.restore();
+        }
+      }
+      x += w;
+    }
+    const u = ease((t - 4.45) / 1.4);
+    if (u > 0) {
+      const w = Math.min(280, width * 0.36);
+      c.strokeStyle = col;
+      c.globalAlpha = clamp(rem / 0.32) * 0.85;
+      c.lineWidth = 3.5;
+      c.lineCap = "round";
+      c.beginPath();
+      for (let i = 0; i <= Math.floor(85 * u); i++) {
+        const q = i / 85;
+        c.lineTo(
+          width / 2 + w * (q - 0.5),
+          77 - 5 * Math.sin(q * 2.85) + q * 2,
+        );
+      }
+      c.stroke();
+    }
+    c.restore();
+  }
+
   function paint(c, episode, seconds, english = false) {
     const { n, category, chapters } = episode,
       time = Math.min(duration, Math.max(0, seconds)),
       j = shot(time);
     const t = time - starts[j],
       end = (starts[j + 1] ?? duration) - time,
-      p = ease((t - 0.24) / 2.25),
+      p = ease((t - 0.24) / 3.45),
       a = accent[n];
     const T = (f, b) => (english ? b : f),
       num = (x, d = 0) => x.toFixed(d).replace(".", T(",", "."));
@@ -1207,6 +2086,9 @@ const Films = (() => {
       const m = AtlasMetrics.lora(4096, 8, 1, 1);
       const matrix = (x, y, w, h, col) => {
         rect(x, y, w, h, col + "35", 3, col);
+        const focus = ease((t - 0.8) / 4);
+        rect(x + 1, y + 1, (w - 2) * focus, h - 2, col + "20", 1);
+        line(x + focus * w, y, x + focus * w, y + h, col, 2);
         for (let i = 1; i < Math.round(w / 19); i++)
           line(x + i * 19, y, x + i * 19, y + h, col + "70", 1.3);
         for (let i = 1; i < Math.round(h / 19); i++)
@@ -1317,7 +2199,31 @@ const Films = (() => {
     c.lineJoin = "round";
     c.lineCap = "round";
     const cover = j === 0 || j === 5;
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, 1280, 540);
+    c.clip();
+    // Gentle camera move and depth layers, bounded by the artwork.
+    const zoom = 1 + 0.022 * ease(t / 8);
+    c.translate(640, 270);
+    c.scale(zoom, zoom);
+    c.translate(-640, -270);
     skyScene(cover);
+    if (cover) {
+      const orbit = 193,
+        ox = 949 + Math.cos(time * 0.12 + n) * 16,
+        oy = 225 + Math.sin(time * 0.12) * 12;
+      for (let d = 0; d < 3; d++) {
+        const angle = time * 0.34 + d * 2.094;
+        const x = ox + orbit * Math.cos(angle),
+          y = oy + orbit * Math.sin(angle);
+        glow(x, y, 18, gold + "70");
+        star(x, y, 5 + Math.sin(time * 2 + d) * 2, gold);
+      }
+    }
+    const slide = 1 - ease(t / 1.1);
+    c.translate(0, slide * (cover ? 7 : 13));
+
     if (cover) {
       const offset = 18 * (1 - ease(t / 1.1));
       text("ATLAS   /   " + two(n + 1), 72, 87, 28, gold, "left");
@@ -1370,6 +2276,9 @@ const Films = (() => {
         latency,
       ][n]();
     }
+    c.restore();
+    // The pen trace doubles as a cue for the next term.
+    equation(c, episode, time, english);
     if (j && t < 0.42)
       rect(0, 0, 1280, 540, "#081926" + twoHex(1 - ease(t / 0.42)));
     if (j < 5 && end < 0.26)
@@ -1448,5 +2357,5 @@ const Films = (() => {
     });
     return data;
   }
-  return { info, paint, ids, starts, duration, shot, score, rate };
+  return { info, paint, notation, ids, starts, duration, shot, score, rate };
 })();
