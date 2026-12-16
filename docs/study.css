@@ -582,16 +582,24 @@
     width: 55%;
   }
 }
+.catalog .initialFilter {
+  display: none;
+}
 @media (max-width: 750px) {
   .catalog {
-    margin-top: 24px;
+    margin-top: 20px;
   }
+  /* Separate grid rows keep the sky clear of controls at any text size. */
   .studyHero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     border-radius: 16px;
-    padding: 22px 22px 32%;
+    padding: 0;
   }
   .studyCopy {
+    grid-row: 1;
     width: 100%;
+    padding: 20px 21px 4px;
   }
   .studyHero .over {
     font-size: 0.68rem;
@@ -604,7 +612,10 @@
     max-width: 48ch;
   }
   .studyArt {
-    width: 82%;
+    position: static;
+    grid-row: 2;
+    justify-self: end;
+    width: min(74%, 360px);
   }
   .studyLaunch {
     gap: 9px;
@@ -660,13 +671,21 @@
     padding-inline: 12px;
   }
   .letters {
-    gap: 3px;
+    display: none;
   }
-  .letters button,
-  .letters > span {
-    min-height: 39px;
-    min-width: 36px;
-    font-size: 0.88rem;
+  .library + .catalog .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-bottom: 15px;
+  }
+  .library + .catalog .field {
+    grid-column: 1 / -1;
+  }
+  .catalog .initialFilter {
+    display: flex;
+  }
+  .initialFilter select {
+    min-width: 85px;
   }
   .catalog .bar {
     gap: 8px;
@@ -795,8 +814,23 @@
   }
 }
 @media (max-width: 385px) {
-  .studyHero {
-    padding: 18px 15px 33%;
+  .studyCopy {
+    padding: 17px 15px 4px;
+  }
+  .studyHeading h2 {
+    font-size: 1.37rem;
+  }
+  .studyHeading {
+    gap: 5px 8px;
+  }
+  .studyCount {
+    font-size: 0.78rem;
+  }
+  .catalog .sel svg:first-child {
+    display: none;
+  }
+  .catalog .sel svg + select {
+    padding-left: 11px;
   }
   .studyHero h1 {
     font-size: clamp(1.6rem, 7.55vw, 1.92rem);
