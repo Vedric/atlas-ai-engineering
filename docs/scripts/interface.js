@@ -97,6 +97,8 @@ const AtlasUI = (() => {
                 tr("Crédits et origines", "Attribution"),
               ],
               ["./assets/micropython.txt", "MicroPython · MIT"],
+              ["./assets/engine-js.txt", "QuickJS · MIT"],
+              ["./assets/engine-sql.txt", "SQLite"],
             ],
           ],
         ],
@@ -107,15 +109,15 @@ const AtlasUI = (() => {
           [
             tr("Sur ton appareil", "On your device"),
             tr(
-              "Atlas mémorise la langue, le thème, la vue, les favoris, les modules ouverts, les tests réussis et les autoévaluations dans le stockage local du navigateur. Le cache conserve une copie du site pour la lecture hors connexion. Ces données ne sont pas synchronisées entre appareils.",
-              "Atlas stores language, theme, layout, bookmarks, opened modules, quiz completions and self-assessments in browser storage. The cache keeps a copy of the site for offline use. There is no cross-device sync.",
+              "Atlas mémorise la langue, le thème, la vue, les favoris, les modules ouverts, les tests réussis et les autoévaluations dans le stockage local du navigateur. Le cache conserve les cours hors connexion. Les voix et visuels documentaires sont mis en cache à la demande. Ces données ne sont pas synchronisées entre appareils.",
+              "Atlas stores language, theme, layout, bookmarks, opened modules, quiz completions and self-assessments in browser storage. The cache keeps lessons offline and stores narration and documentary images on demand. There is no cross-device sync.",
             ),
           ],
           [
             tr("Réponses et code", "Answers and code"),
             tr(
-              "Les brouillons d’entretien et le code modifié restent en mémoire dans la page. Le moteur Python local ne reçoit que ton code au moment où tu l’exécutes. Ne saisis aucun secret. Seul un partage volontaire, par exemple un collage dans un assistant externe, transmet ton texte à ce service.",
-              "Interview drafts and edits stay in page memory. The local Python runtime receives your code when you run it. Never enter secrets. Pasting content into an external assistant shares it with that service.",
+              "Les brouillons d’entretien et le code modifié restent en mémoire dans la page. Python, JavaScript et SQL s’exécutent localement. Les brouillons disparaissent au rechargement. Ne saisis aucun secret. Seul un partage volontaire, par exemple un collage dans un assistant externe, transmet ton texte à ce service.",
+              "Interview drafts and edits stay in page memory. Python, JavaScript and SQL run locally. Drafts disappear on reload. Never enter secrets. Pasting content into an external assistant shares it with that service.",
             ),
           ],
           [
