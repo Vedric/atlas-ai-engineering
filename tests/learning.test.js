@@ -12,6 +12,8 @@ const sources = [
   "films",
   "studio",
   "connections",
+  "academy",
+  "guidance",
   "learning",
 ]
   .map(load)
@@ -28,7 +30,8 @@ function suite(EN = false) {
     seen: [],
   };
   return vm.runInNewContext(
-    sources + ";({Learn,Connections,Toolkit,Films,course,logos,state})",
+    sources +
+      ";({Learn,Academy,Guidance,Connections,Toolkit,Films,course,logos,state})",
     {
       tr: (fr, en) => (EN ? en : fr),
       EN,
@@ -102,6 +105,7 @@ test("A passed unit counts once, projects need three decisions, path changes ret
   state.cloud = [0, 1, 2];
   state.done = Array.from({ length: 9 }, (_, i) => i);
   state.projects = state.done;
+  state.academy = Learn.plans.slice(5).flatMap((plan) => plan[2].flat());
   for (let i = 0; i < Learn.plans.length; i++) {
     state.track = i;
     assert.equal(Learn.stats().percent, 100);
@@ -260,4 +264,182 @@ test("Narration, caption intervals and notation agree with the film clock", () =
       assert.ok(Math.abs(duration - Films.duration) < 0.1);
     });
   }
+});
+test("Fresh learners start at lesson one and saved credits never migrate between paths", () => {
+  const { Learn, Academy, state } = suite();
+  Learn.restore({});
+  assert.equal(Learn.next(), "debutant/0");
+  assert.equal(Learn.stats().total, 9);
+  assert.equal(Learn.plans.length, 7);
+  Learn.restore({
+    track: 6,
+    current: "expert/2",
+    seen: ["expert/2", "bad"],
+    academy: [
+      "expert/0",
+      "expert/0",
+      "debutant/1",
+      "module/0",
+      true,
+      "expert/9",
+    ],
+  });
+  assert.equal(Learn.next(), "expert/2");
+  assert.deepEqual([...state.academy], ["debutant/1", "expert/0"]);
+  assert.equal(Learn.stats().passed, 1);
+  assert.equal(Learn.stats().total, 8);
+  state.track = 0;
+  assert.equal(Learn.stats().passed, 0);
+  assert.equal(Learn.next(), "module/3");
+  assert.equal(Academy.lessons.size, 17);
+});
+
+test("Every bilingual experiment has a valid quiz, useful follow-up and finite boundary calculations", () => {
+  const a = suite(),
+    b = suite(true);
+  for (const [key, u] of a.Academy.lessons) {
+    const v = b.Academy.get(key);
+    assert.ok(v && u.concept !== v.concept && u.brief !== v.brief);
+    assert.equal(u.right, v.right);
+    assert.ok(
+      a.Learn.keyOf(u.to) !== undefined ||
+        /^(schemas\/[0-8]|systems\/[0-5]|studio\/python-0|films\/memory)$/.test(
+          u.to,
+        ),
+      u.to,
+    );
+    for (const item of [u, v]) {
+      assert.equal(item.quiz.length, 4);
+      assert.ok(item.quiz[item.right + 1]);
+      assert.equal(new Set(item.quiz).size, 4);
+      assert.doesNotMatch(JSON.stringify(item), /[\u2013\u2014]/);
+      assert.ok(item.why.length > 45 && item.limit.length > 55);
+    }
+    const axes = u.inputs.map(([, lo, hi, step, init]) => [
+      lo,
+      hi,
+      init,
+      lo + step,
+    ]);
+    for (const p of axes[0])
+      for (const q of axes[1] || [0]) {
+        const values = u.calc(p, q);
+        assert.equal(values.length, u.labels.length);
+        assert.deepEqual([...values], [...v.calc(p, q)]);
+        assert.ok(
+          values.every(
+            (x) => Number.isFinite(x) && x >= 0 && (!u.scale || x <= u.scale),
+          ),
+          key,
+        );
+        for (const item of [u, v])
+          assert.doesNotMatch(
+            item.explain(p, q),
+            /NaN|Infinity|undefined|[\u2013\u2014]/,
+          );
+      }
+  }
+});
+test("Worked examples and edge cases agree with the lab numbers", () => {
+  const { Academy } = suite();
+  const run = (i, ...args) => [...Academy.get("expert/" + i).calc(...args)];
+  assert.deepEqual(run(0, 120, 100), [7200, 6000, 1200]);
+  assert.deepEqual(run(0, 90, 100), [5400, 5400, 0]);
+  assert.equal(run(1, 4096, 12)[2].toFixed(2), "23.90");
+  assert.equal(run(1, 4096, 13)[2].toFixed(2), "24.40");
+  assert.deepEqual(run(2, 20, 2), [120, 40, 40]);
+  assert.deepEqual(run(3, 3, 12), [12, 9, 21]);
+  assert.deepEqual(run(3, 3, 0), [0, 5, 5]);
+  assert.deepEqual(run(3, 1, 25), [7, 12, 19]);
+  assert.equal(run(5, 2, 10)[0], 120);
+  assert.equal(run(6, 5, 8)[2], 1.35);
+  assert.deepEqual(run(7, 80, 30), [100, 110, 10]);
+  assert.deepEqual(
+    [...Academy.get("debutant/8").calc(513, 128)],
+    [640, 513, 127],
+  );
+  assert.deepEqual([...Academy.get("debutant/3").calc(50, 15)], [40, 80, 65]);
+});
+test("Cloud labs separate read-only CLI checks from local Terraform calculations", () => {
+  const { Guidance } = suite();
+  assert.equal(Guidance.cloudSteps.length, 3);
+  assert.equal(Guidance.tf.length, 3);
+  assert.equal(Guidance.exercises.length, 6);
+  for (const config of Guidance.tf) {
+    assert.match(config, /output "/);
+    assert.doesNotMatch(
+      config,
+      /\b(resource|provider|data|module|backend|provisioner)\s+"/,
+    );
+  }
+  for (const steps of Guidance.cloudSteps) {
+    assert.equal(steps.length, 3);
+    for (const [cmd, expected, help] of steps) {
+      assert.doesNotMatch(
+        cmd,
+        /\b(create|delete|update|enable|invoke|apply|destroy)\b/i,
+      );
+      assert.ok(expected.length > 9 && help.length > 36);
+    }
+  }
+});
+test("The six preset pairs match their worked results, including the fourth-ranked RAG document", () => {
+  const { Guidance } = suite();
+  const M = require("../docs/scripts/metrics.js");
+  const [rag, claims, threshold, gpu, agent, lora] = Guidance.exercises;
+  assert.deepEqual(
+    Array.from(rag, ([[k, rerank]]) => {
+      const { r, order } = M.retrieval(k, Boolean(rerank));
+      return [k, r, order.slice(0, k)];
+    }),
+    [
+      [4, 2, [1, 2, 3, 4]],
+      [4, 3, [2, 4, 1, 7]],
+    ],
+  );
+  assert.deepEqual(
+    Array.from(claims, ([v]) => {
+      const hits = v.slice(0, 3).filter((n) => !n).length;
+      return [
+        hits,
+        v.slice(0, 3).filter((n) => n !== 2).length + Number(v[3] > 0),
+      ];
+    }),
+    [
+      [2, 2],
+      [3, 4],
+    ],
+  );
+  assert.deepEqual(
+    Array.from(threshold, ([[t, a, b]]) => {
+      const [, fp, fn] = M.classify(t);
+      return a * fp + b * fn;
+    }),
+    [39, 36],
+  );
+  assert.deepEqual(
+    Array.from(gpu, ([[n, b, t, c, limit, r]]) =>
+      Number((M.memory(n, [4, 8, 16][b], t, c, r).total - limit).toFixed(2)),
+    ),
+    [-0.1, 0.4],
+  );
+  assert.deepEqual(
+    Array.from(agent, ([[access, price, approval, status]]) => [
+      access,
+      price > 100,
+      approval,
+      status,
+    ]),
+    [
+      [0, true, 0, 0],
+      [0, true, 1, 2],
+    ],
+  );
+  assert.deepEqual(
+    Array.from(
+      lora,
+      ([[d, r, p, l]]) => M.lora(1024 * 2 ** d, 2 ** (r + 1), p, l).add,
+    ),
+    [4194304, 8388608],
+  );
 });

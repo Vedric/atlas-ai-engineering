@@ -1,0 +1,32 @@
+# Atlas AI Engineering
+
+[Journal en français](https://ai.atlaspath.dev/?lang=fr#journal) · [English release notes](https://ai.atlaspath.dev/?lang=en#journal)
+
+## 2026-12-16
+
+### Learning paths
+
+* Added an optional three-question orientation and two paths. The nine beginner lessons require no coding background. Eight expert lessons cover operational decisions with explicit assumptions, formulas and limits.
+* Added CPU, GPU and CUDA indexing, KV cache sizing, Roofline bounds, batching, offered load, trace timing, corpus WER, canary errors and SLO budgets.
+* Preserved existing course links and local credits. Beginner and expert progress are tracked separately. A credit records completion of an exercise, with no certification attached.
+
+### Practice
+
+* Added two reproducible settings to each of six browser labs, with expected results and troubleshooting. In the retrieval lab, reranking places the final useful passage fourth.
+* Added guided checks and local command examples to all fifteen Python workshops.
+* Added read-only CLI walkthroughs for AWS, Azure and Google Cloud. Three standalone Terraform examples calculate simulated outcomes locally without providers or resource creation.
+
+### Visuals and narration
+
+* Added side-by-side final-state comparisons to all nine interactive diagrams, with reset and keyboard-accessible controls.
+* Re-recorded both synthetic narration tracks for each of the twelve films. Each film now runs for 46 seconds, with six scenes, revised captions, a full transcript and a review link to the key scene.
+* Updated the offline manifest. Voice bundles are loaded on demand. Save any open code drafts before reloading for an update.
+
+### Container build
+
+* Use the public Google mirror for the same digest-pinned Node base image. The build argument `NODE_REGISTRY=docker.io` selects the upstream registry.
+
+### Verification
+
+* Added regression checks for credit isolation, bilingual boundary values, GPU capacity, WER above 100%, guided lab outputs and the scope of Terraform examples.
+* The in-browser exercises use fictional inputs. Live cloud access and hardware measurements remain environment-specific.

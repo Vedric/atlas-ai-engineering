@@ -220,7 +220,7 @@ const Learn = (() => {
   const clouds = ["aws", "azure", "gcp"];
   const plans = [
     [
-      T("Parcours complet", "Complete path"),
+      T("Tronc commun", "Core curriculum"),
       T(
         "Des données à l’exploitation d’une plateforme IA.",
         "From data preparation to operating an AI platform.",
@@ -275,8 +275,12 @@ const Learn = (() => {
       ),
       [[3, 4], [0, 1, 7, 8], clouds],
     ],
+    ...Academy.plans,
   ];
+  const allKeys = [...plans[0][2].flat(), ...Academy.lessons.keys()];
+  const labels = () => Academy.stages[state.track - 5] || stages;
   function route(k) {
+    if (Academy.get(k)) return k;
     return typeof k === "number"
       ? "module/" + k
       : clouds.includes(k)
@@ -284,17 +288,19 @@ const Learn = (() => {
         : "project/" + k[1];
   }
   function title(k) {
+    if (Academy.get(k)) return Academy.get(k).title;
     return typeof k === "number"
       ? course[k].title
       : clouds.includes(k)
         ? Cloud.title(k)
         : projects[k[1]].title;
   }
-  const keyOf = (path) => plans[0][2].flat().find((k) => route(k) === path);
+  const keyOf = (path) => allKeys.find((k) => route(k) === path);
   const isProject = (k) => typeof k === "string" && k.startsWith("p");
   const projectScore = (i) =>
     [0, 1, 2].filter((j) => state.projects.includes(3 * i + j)).length;
   function done(k) {
+    if (Academy.get(k)) return state.academy?.includes(k) || false;
     return typeof k === "number"
       ? state.done.includes(k)
       : isProject(k)
@@ -329,15 +335,21 @@ const Learn = (() => {
         (i) => Array.isArray(stored.systems) && stored.systems.includes(i),
       );
     state.track =
-      Number.isInteger(stored.track) && plans[stored.track] ? stored.track : 0;
+      Object.keys(stored).length === 0
+        ? 5
+        : Number.isInteger(stored.track) && plans[stored.track]
+          ? stored.track
+          : 0;
     state.current =
       keyOf(stored.current) !== undefined
         ? stored.current
         : stored.current === null || state.last === null
           ? null
           : "module/" + state.last;
-    state.seen = plans[0][2]
-      .flat()
+    state.academy = [...Academy.lessons.keys()].filter(
+      (k) => Array.isArray(stored.academy) && stored.academy.includes(k),
+    );
+    state.seen = allKeys
       .map(route)
       .filter(
         (path) => Array.isArray(stored.seen) && stored.seen.includes(path),
@@ -370,7 +382,7 @@ const Learn = (() => {
   <div class="goalField">
     <label for="track">${T("Mon objectif", "My goal")}</label>
     <div class="goalMenu">
-      <span class="goalIcon">${I(["layers", "code", "flow", "mark", "cloud"][state.track], 17)}</span>
+      <span class="goalIcon">${I(["layers", "code", "flow", "mark", "cloud", "book", "lab"][state.track], 17)}</span>
       <select id="track" aria-describedby="trackDescription" aria-label="${T("Choisir mon parcours", "Choose my path")}">${plans.map(([l], i) => `<option value="${i}" ${i === state.track ? "selected" : ""}>${l}</option>`).join("")}</select>
       <span class="goalArrow">${I("down", 18)}</span>
     </div>
@@ -380,7 +392,7 @@ const Learn = (() => {
     <div class="nextAction"><span>${percent === 100 ? T("Parcours terminé", "Path complete") : started(target) ? T("Reprendre", "Resume") : T("Prochaine étape", "Up next")}</span>${forward()}</div>
   </div>
 </div>
-<div class="boardLevels">${levels.map((keys, i) => `<a href="#paths/${i}">${badge(keys, stages[i])}</a>`).join("")}</div>
+<div class="boardLevels">${levels.map((keys, i) => `<a href="#paths/${i}">${badge(keys, labels()[i])}</a>`).join("")}</div>
 ${full ? "" : more()}</section>`;
   }
   const status = (k) =>
@@ -399,13 +411,14 @@ ${full ? "" : more()}</section>`;
           "Choose a goal. Shared credits carry over and all steps stay available.",
         ),
       ) +
+      Academy.levels() +
       dashboard(true) +
       Connections.banner() +
       `<p class="trackNote">${T("Une étape vaut un point. Réussis le test du module, résous l’incident Cloud ou valide les trois décisions du projet. Les films et fiches sont en accès libre.", "Each step earns one point. Pass a module quiz, solve a cloud incident or get all three project decisions right. Films and guides are open resources.")} ${persistent ? T("Progression enregistrée sur ce navigateur.", "Saved in this browser.") : T("Stockage indisponible. Progression limitée à cette session.", "Storage unavailable. Progress lasts for this session only.")}</p>` +
       plans[state.track][2]
         .map(
           (keys, i) =>
-            `<section class="trackSection" id="level${i}" tabindex="-1"><div class="over">${T("Niveau", "Level")} 0${i + 1}</div><h2>${stages[i]}</h2>${keys.map((k) => `<a href="#${route(k)}" class="pathStep ${k === target ? "upNext" : ""}"><span>${I(done(k) ? "check" : isProject(k) ? "lab" : typeof k === "number" ? "book" : "cloud", 21)}</span><div><small>${typeof k === "number" ? "Module" : isProject(k) ? T("Projet guidé", "Guided project") + " · " + projectScore(+k[1]) + "/3" : "Cloud"}</small><b>${title(k)}</b></div><small>${k === target ? T("À suivre", "Up next") : status(k)}</small>${I("chev", 16)}</a>`).join("")}</section>`,
+            `<section class="trackSection" id="level${i}" tabindex="-1"><div class="over">${T("Niveau", "Level")} 0${i + 1}</div><h2>${labels()[i]}</h2>${keys.map((k) => `<a href="#${route(k)}" class="pathStep ${k === target ? "upNext" : ""}"><span>${I(done(k) ? "check" : isProject(k) ? "lab" : typeof k === "number" || Academy.get(k) ? "book" : "cloud", 21)}</span><div><small>${typeof k === "number" || Academy.get(k) ? "Module" : isProject(k) ? T("Projet guidé", "Guided project") + " · " + projectScore(+k[1]) + "/3" : "Cloud"}</small><b>${title(k)}</b></div><small>${k === target ? T("À suivre", "Up next") : status(k)}</small>${I("chev", 16)}</a>`).join("")}</section>`,
         )
         .join("") +
       more();
@@ -481,14 +494,14 @@ ${full ? "" : more()}</section>`;
       intro(
         filmsName,
         T(
-          "Douze cas en 52 secondes chacun. Choisis une question, explore les étapes puis teste le mécanisme.",
-          "Twelve cases, each in 52 seconds. Pick a question, explore the steps and try the mechanism.",
+          "Douze cas en 46 secondes chacun. Choisis une question, explore les étapes puis teste le mécanisme.",
+          "Twelve cases, each in 46 seconds. Pick a question, explore the steps and try the mechanism.",
         ),
       ) +
       `<div class="learnGrid">${Films.ids
         .map((id, i) => {
           const f = episode(id);
-          return `<a class="filmCard" href="#films/${id}"><canvas aria-hidden="true" width="640" height="360"></canvas><div><div class="over">${f.category}</div><h2>${f.title}</h2><p>${f.chapters[0].text}</p><small>${I("play", 13)} 00:52 · 6 ${T("séquences", "scenes")}</small></div></a>`;
+          return `<a class="filmCard" href="#films/${id}"><canvas aria-hidden="true" width="640" height="360"></canvas><div><div class="over">${f.category}</div><h2>${f.title}</h2><p>${f.chapters[0].text}</p><small>${I("play", 13)} ${stamp(Films.duration)} · 6 ${T("séquences", "scenes")}</small></div></a>`;
         })
         .join("")}</div>` +
       more();
@@ -891,11 +904,12 @@ ${full ? "" : more()}</section>`;
   }
 
   function setup() {
+    state.academy ??= [];
     state.systems ??= [];
     state.puzzles ??= [];
     $(".colophon section")?.insertAdjacentHTML(
       "beforeend",
-      `<a href="#paths">${pathName}</a><a href="#studio">${I("code", 17)}${Studio.title}</a><a href="#systems">${Connections.title}</a><a href="#tools">${Toolkit.title}</a><a href="#films">${filmsName}</a>`,
+      `<a href="#debutant">${T("Débutant", "Beginner")}</a><a href="#expert">${T("Expert", "Expert")}</a><a href="#paths">${pathName}</a><a href="#studio">${I("code", 17)}${Studio.title}</a><a href="#systems">${Connections.title}</a><a href="#tools">${Toolkit.title}</a><a href="#films">${filmsName}</a>`,
     );
     main.addEventListener("change", (ev) => {
       if (ev.target.id !== "track") return;
@@ -932,6 +946,8 @@ ${full ? "" : more()}</section>`;
     });
   }
   function view(p, n) {
+    const level = Academy.view(p, n);
+    if (level) return level;
     if (p === "studio") return Studio.view(n);
     if (p === "systems") return Connections.view(n);
     if (p === "tools") return Toolkit.view(n);
@@ -1066,9 +1082,155 @@ ${full ? "" : more()}</section>`;
     );
   }
 
+  function filmReview(id) {
+    const film = episode(id);
+    const review = T(
+      [
+        [
+          "Le lecteur est-il autorisé ?",
+          4,
+          "Rejoue le retrait du droit et vérifie aussi le cache.",
+        ],
+        [
+          "Pourquoi CR-42 remonte-t-il ?",
+          3,
+          "Additionne ses deux contributions. La fusion ne garantit pas la pertinence.",
+        ],
+        [
+          "Le délai de reprise tient-il ?",
+          4,
+          "Compare les 410 ms d’attente aux 300 ms restantes.",
+        ],
+        [
+          "Que devient une projection à 90° ?",
+          4,
+          "La projection tombe à zéro, la norme reste unitaire.",
+        ],
+        [
+          "Quelle information reste absente ?",
+          2,
+          "Le résumé omet la marge. Sa fidélité seule ne le révèle pas.",
+        ],
+        [
+          "Le délai expiré prouve-t-il un échec ?",
+          2,
+          "Le paiement peut déjà être enregistré. Rapproche le reçu et la référence.",
+        ],
+        [
+          "Quel seuil minimise le coût ici ?",
+          4,
+          "Parmi les trois seuils comparés, 30 % coûte 36 €.",
+        ],
+        [
+          "Pourquoi soustraire le maximum ?",
+          2,
+          "La distribution est inchangée, le risque de débordement numérique diminue.",
+        ],
+        [
+          "Que change le rang ?",
+          4,
+          "Refais le calcul des paramètres pour une projection, puis double le rang.",
+        ],
+        [
+          "À quel moment dépasse-t-on 24 Gio ?",
+          4,
+          "À treize séquences, la somme atteint environ 24,40 Gio.",
+        ],
+        [
+          "L’identité suffit-elle ?",
+          3,
+          "Vérifie aussi l’établissement et l’autorisation explicite.",
+        ],
+        [
+          "Quel appel ralentit la réponse ?",
+          4,
+          "La recherche de 500 ms termine après le catalogue. Le total atteint 900 ms.",
+        ],
+      ],
+      [
+        [
+          "Is this reader authorized?",
+          4,
+          "Replay revocation and check cached data as well.",
+        ],
+        [
+          "Why does CR-42 move up?",
+          3,
+          "Add the two contributions. Fusion does not guarantee relevance.",
+        ],
+        [
+          "Does the retry fit?",
+          4,
+          "Compare the 410 ms wait with 300 ms remaining.",
+        ],
+        [
+          "What happens at 90°?",
+          4,
+          "The projection drops to zero while the vector still has unit length.",
+        ],
+        [
+          "What is still missing?",
+          2,
+          "The summary omits margin. Faithfulness alone cannot reveal that.",
+        ],
+        [
+          "Does a timeout prove failure?",
+          2,
+          "The payment might already be recorded. Reconcile the receipt with the reference.",
+        ],
+        [
+          "Which threshold costs least here?",
+          4,
+          "Of the three thresholds tested, 30% costs €36.",
+        ],
+        [
+          "Why subtract the maximum?",
+          2,
+          "The distribution stays the same while numerical overflow becomes less likely.",
+        ],
+        [
+          "What changes with rank?",
+          4,
+          "Recalculate the parameter count for a projection and double the rank.",
+        ],
+        [
+          "When do we exceed 24 GiB?",
+          4,
+          "Thirteen sequences bring the total to about 24.40 GiB.",
+        ],
+        [
+          "Is identity enough?",
+          3,
+          "Check the school and an explicit permission as well.",
+        ],
+        [
+          "Which call holds up the answer?",
+          4,
+          "At 500 ms search finishes after the catalog. Total time reaches 900 ms.",
+        ],
+      ],
+    )[film.n];
+    $(".formulaKey").insertAdjacentHTML(
+      "afterend",
+      `<details class="acSteps"><summary>${review[0]}</summary><p>${review[2]}</p><button class="link" id="acReplay">${I("repeat", 15)} ${T("Revoir le passage", "Revisit the scene")} · ${stamp(film.chapters[review[1]].at)}</button></details>`,
+    );
+    $("#acReplay").onclick = () => {
+      const btn = document.querySelectorAll(".shotList button")[review[1]];
+      btn.click();
+      moveTo($(".screen"));
+      $("#transport").focus({ preventScroll: true });
+    };
+  }
   function enhance(p, n) {
     if (p === "module" && course[+n]) toolDecision(+n);
     Connections.enhance(p, n);
+    if (p === "cloud") Guidance.cloud(n);
+    if ($("#workshop")) Guidance.python();
+    if ((p === "schemas" || p === "animations") && $("#screen"))
+      Guidance.diagram(scenes[+n] ? +n : 0);
+    if (p === "module" && course[+n])
+      $(".modHero")?.insertAdjacentHTML("afterend", Academy.bridge(+n));
+    if (p === "films" && Films.ids.includes(n)) filmReview(n);
     const path = p + "/" + n,
       k = keyOf(path);
     if (k !== undefined) {
@@ -1084,7 +1246,7 @@ ${full ? "" : more()}</section>`;
       if (f)
         head.insertAdjacentHTML(
           "afterend",
-          `<div class="lessonStrip">${mini()}<a href="#films/${id}" class="filmJump">${I("play", 16)}<span><small>${T("Film", "Film")} · 00:52</small>${f.title}</span></a>${p === "cloud" ? `<a class="link" href="#tools/${Toolkit.byKey(n).id}">${Toolkit.byKey(n).name} ${I("chev", 16)}</a>` : ""}</div>`,
+          `<div class="lessonStrip">${mini()}<a href="#films/${id}" class="filmJump">${I("play", 16)}<span><small>${T("Film", "Film")} · ${stamp(Films.duration)}</small>${f.title}</span></a>${p === "cloud" ? `<a class="link" href="#tools/${Toolkit.byKey(n).id}">${Toolkit.byKey(n).name} ${I("chev", 16)}</a>` : ""}</div>`,
         );
     }
     if (p === "journal")
@@ -1092,7 +1254,7 @@ ${full ? "" : more()}</section>`;
         .querySelector(".intro")
         ?.insertAdjacentHTML(
           "afterend",
-          `<section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Six architectures et douze films commentés", "Six architectures and twelve narrated films")}</h2><p>${T("Suis une requête entre les outils, examine les captures documentées et teste les cas limites en Python.", "Follow a request across tools, explore documented interfaces and test edge cases in Python.")}</p>${more()}</section>`,
+          `<section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Des premiers pas à la production", "From first steps to production")}</h2><p>${T("Neuf leçons pour débuter et huit pour approfondir. Explore CUDA, la mémoire GPU et le batching, compare deux réglages dans chaque schéma et reproduis les cas Cloud avec Terraform. Les douze films ont une nouvelle narration bilingue.", "Nine beginner lessons and eight advanced production lessons. Explore CUDA, GPU memory and batching, compare settings in every diagram and reproduce the cloud calculations in Terraform. All twelve films have new bilingual narration.")}</p><div class="studyLinks"><a href="#orientation">${T("Trouver mon niveau", "Find my starting point")}</a><a href="#debutant">${T("Débutant", "Beginner")}</a><a href="#expert">Expert</a><a href="#cloud">Cloud</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Six architectures et douze films commentés", "Six architectures and twelve narrated films")}</h2><p>${T("Suis une requête entre les outils, examine les captures documentées et teste les cas limites en Python.", "Follow a request across tools, explore documented interfaces and test edge cases in Python.")}</p>${more()}</section>`,
         );
     if (["schemas", "cloud"].includes(p) && !head)
       main.insertAdjacentHTML("beforeend", more());
@@ -1102,6 +1264,7 @@ ${full ? "" : more()}</section>`;
       [pathName, "Atlas", "paths", plans.map((v) => v[0]).join(" ")],
       [Toolkit.title, "Atlas", "tools", ""],
       [filmsName, "Atlas", "films", ""],
+      ...Academy.search(),
       ...Toolkit.search(),
       ...Connections.search(),
       ...Studio.search(),

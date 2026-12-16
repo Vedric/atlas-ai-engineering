@@ -152,8 +152,8 @@ const AtlasUI = (() => {
           [
             tr("Reprendre le parcours", "Resume learning"),
             tr(
-              "Ouvre un module pour le commencer. Réussis le test final pour le valider. Les entretiens utilisent ton autoévaluation et les ateliers Python sont facultatifs. Les cas Cloud se rejouent librement, sans incidence sur les neuf modules.",
-              "Open a module to start it. Pass its final quiz to complete it. Interview ratings are self-assessed and Python labs are optional. Replay Cloud cases freely without changing your nine-module progress.",
+              "Choisis ton objectif sur l’accueil. Les leçons débutant et expert demandent de modifier un réglage puis de répondre au quiz. Le tronc commun réunit neuf modules techniques, trois cas Cloud et trois projets. La progression reste sur ton navigateur. Les ateliers Python sont facultatifs.",
+              "Choose your goal on the home page. Beginner and expert lessons require changing a setting and answering a quiz. The core curriculum includes nine technical modules, three cloud cases and three projects. Progress stays in this browser. Python labs are optional.",
             ),
           ],
           [

@@ -4,17 +4,26 @@
 
 ![Atlas carrying a celestial sphere beside Mount Olympus](docs/assets/illustrations/olympus.webp)
 
-A French and English field guide to applied AI engineering, designed for engineers who need to explain decisions in production. Each of the nine modules pairs a figure from Greek mythology with a technical concept, a worked example and a decision under business constraints.
+Atlas is a French and English field guide to applied AI engineering. Its 26 modules range from sorting a shop’s inbox to diagnosing GPU saturation. The nine core modules connect Greek mythology with technical concepts and decisions under business constraints.
+
+[Find your starting point](https://ai.atlaspath.dev/?lang=en#orientation) · [Par où commencer ?](https://ai.atlaspath.dev/?lang=fr#orientation) · [Changelog](CHANGELOG.md)
+
+| Where to start | What to try |
+| :--- | :--- |
+| [Beginner](https://ai.atlaspath.dev/?lang=en#debutant) | Nine lessons from rules and training data to a first Python condition and CUDA indexing |
+| [Core](https://ai.atlaspath.dev/?lang=en#module/3) | Nine technical modules, three cloud incidents and three guided projects |
+| [Architecture](https://ai.atlaspath.dev/?lang=en#systems) | Six cases that follow data between tools |
+| [Expert](https://ai.atlaspath.dev/?lang=en#expert) | Eight production exercises on load, KV memory, Roofline, batching, traces, speech recognition, canaries and SLOs |
 
 Open the [interactive diagrams](https://ai.atlaspath.dev/#schemas) or [business cases](https://ai.atlaspath.dev/#terrain). The home carousel supports touch, trackpad, arrow controls and keyboard navigation. Existing links to the original nine diagrams remain valid. System motion preferences apply to transitions, diagrams and scrolling.
 
 ## Learning paths, films and tools
 
-Choose one of [five paths](https://ai.atlaspath.dev/?lang=en#paths) and move through three levels. The complete path has 15 steps. Each module quiz, cloud incident or guided project earns one credit. Projects require three correct decisions. Switching paths preserves shared credits in this browser.
+Choose one of [seven paths](https://ai.atlaspath.dev/?lang=en#paths) and move through three stages. The core curriculum has 15 steps. New learners start with the beginner path. The orientation quiz is optional. In beginner and expert lessons, change a setting and answer the question correctly to earn a credit. Each module quiz, cloud incident or guided project earns one credit. Projects require three correct decisions. Switching paths preserves shared credits in this browser.
 
 The [tool guide](https://ai.atlaspath.dev/?lang=en#tools) connects each module logo to a worked example, trade-offs, an input-to-output walkthrough and official documentation. [Compare two tools](https://ai.atlaspath.dev/?lang=en#compare/qdrant) before choosing a service.
 
-The [12 short films](https://ai.atlaspath.dev/?lang=en#films) render locally with timed captions, transcripts, playback controls and an optional original score. Reduced motion uses a representative still for each scene. The player pauses when the page is hidden. Watching a film leaves assessment scores unchanged.
+The [12 short films](https://ai.atlaspath.dev/?lang=en#films) run for 46 seconds each and render locally with timed captions, transcripts, playback controls and an optional original score. Reduced motion uses a representative still for each scene. The player pauses when the page is hidden. Watching a film leaves assessment scores unchanged.
 
 ## What to try
 
@@ -23,7 +32,7 @@ The [12 short films](https://ai.atlaspath.dev/?lang=en#films) render locally wit
 * **Inference**. Move from 12 to 13 concurrent sequences in a 24 GiB budget. Separate weights, runtime reserve and KV cache memory.
 * **Reliability**. Decide how to handle 14 ambiguous refund requests during a provider outage. Inspect the new evidence before resuming writes.
 
-The 9 animated diagrams with prediction exercises, 9 decision exercises, 6 labs, 63 glossary entries and 72 interview questions run locally in the browser. Controls support step-by-step playback and reduced motion. All numerical examples use deterministic synthetic inputs. Published case studies have separate source links. No model provider, API key or database is required.
+The 9 animated diagrams with prediction exercises, 9 decision exercises, 6 labs, 63 glossary entries and 72 interview questions run locally in the browser. Pin a diagram’s final state and vary the input to compare two outcomes. Controls support step-by-step playback and reduced motion. All numerical examples use deterministic synthetic inputs. Published case studies have separate source links. No model provider, API key or database is required.
 
 ## Architecture and narrated films
 
@@ -37,7 +46,9 @@ Write free-form code or solve the same six data problems in [Python](https://ai.
 
 ## Cloud and Python
 
-Follow a simulated incident on [AWS](https://ai.atlaspath.dev/?lang=en#cloud/aws), [Azure](https://ai.atlaspath.dev/?lang=en#cloud/azure) or [Google Cloud](https://ai.atlaspath.dev/?lang=en#cloud/gcp). Each case has an architecture walkthrough, adjustable simulation, incident response, two interview questions and links to the provider’s documentation. No cloud calls are made. Provider logos in `docs/scripts/cloud.js` come from [AWS](https://a0.awsstatic.com/libra-css/images/logos/aws_logo_smile_179x109.png), [Azure](https://github.com/Azure) and [Google Cloud](https://github.com/GoogleCloudPlatform). Their owners retain all rights.
+Follow a simulated incident on [AWS](https://ai.atlaspath.dev/?lang=en#cloud/aws), [Azure](https://ai.atlaspath.dev/?lang=en#cloud/azure) or [Google Cloud](https://ai.atlaspath.dev/?lang=en#cloud/gcp). Each case has an architecture walkthrough, adjustable simulation, incident response, two interview questions and links to the provider’s documentation. Atlas makes no cloud calls. The optional CLI instructions are read-only checks in an authorized sandbox. They can contact the provider when run in your terminal. Keep output private and confirm the account, region and project first. Provider logos in `docs/scripts/cloud.js` come from [AWS](https://a0.awsstatic.com/libra-css/images/logos/aws_logo_smile_179x109.png), [Azure](https://github.com/Azure) and [Google Cloud](https://github.com/GoogleCloudPlatform). Their owners retain all rights.
+
+The three Terraform examples reproduce local calculations for tenant filtering, reciprocal rank fusion and a retry budget. Use a separate empty directory for each example. Follow the in-app commands to format, initialize, validate and plan. They need no provider, account or apply. The examples and their variants were checked with Terraform 1.10.5. Service listings, quotas and access policies vary by environment.
 
 The [fifteen Python labs](https://ai.atlaspath.dev/?lang=en#python) support reading, editing, local execution, reset, hints and download. The optional coaching prompt copies only the original exercise. Atlas makes no API calls to AI vendors. See [the security model](SECURITY.md) for runtime limits.
 
@@ -50,6 +61,8 @@ git clone https://github.com/Vedric/atlas-ai-engineering.git
 cd atlas-ai-engineering
 docker compose up --build --wait
 ```
+
+The container uses the official Node Alpine image pinned by SHA-256 through Google's public Docker Hub cache. If your environment requires Docker Hub or the pinned image leaves the cache, run `docker compose build --build-arg NODE_REGISTRY=docker.io` and then `docker compose up --no-build --wait`. Both registries must serve the same digest.
 
 Open [local Atlas](http://127.0.0.1:8080/). Use `docker compose down` to stop. If you already have Node 24, `npm start` serves the same files without Docker. See [deployment and rollback](DEPLOYMENT.md) and [continuous integration](https://github.com/Vedric/atlas-ai-engineering/actions/workflows/verify.yml).
 
@@ -68,6 +81,11 @@ Open [localhost](http://127.0.0.1:8080/index.html) and wait for the offline stat
 | Path | Responsibility |
 | :--- | :--- |
 | `docs/scripts/metrics.js` | Pure functions for diagrams and simulations |
+| `docs/scripts/academy.js` | Beginner and production lessons, entry quiz and experiments |
+| `docs/scripts/guidance.js` | Lab presets, provider CLI steps, local Terraform snippets and diagram comparison |
+| `docs/scripts/learning.js` | Path selection, progress, narrated player and reviews |
+| `docs/scripts/films.js` | Canvas storyboards, equations, cues and optional soundtrack |
+| `docs/academy.css` | Responsive experiment and walkthrough styles |
 | `docs/scripts/course.js` | Core lessons, references and credits |
 | `docs/scripts/scenes.js` | Worked examples, additional concepts and interview cases |
 | `docs/scripts/animation.js` | Interactive SVG illustrations and playback |

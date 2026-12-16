@@ -158,7 +158,7 @@ function gallery() {
 
 let state = {
     visited: [],
-    track: 0,
+    track: 5,
     projects: [],
     seen: [],
     current: null,
@@ -581,13 +581,14 @@ function wireShowcase() {
 
 function home() {
   const next = Learn.next();
-  main.innerHTML = `<section class="hero">${sky()}<div class="eyebrow"><svg width="26" height="24" viewBox="0 0 32 30" fill="currentColor" aria-hidden="true"><g id="bough"><path d="M15.7 26.4C7 24.9 2.4 15 7.8 6.6M15.7 26.4l3.6 1.9" stroke="currentColor" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="M7.1 8.7Q7.9 3.2 13.5 2q-1.6 5-6.4 6.7M5.2 13.7Q1.5 10 4 5q2.9 3 1.2 8.7M5.8 14.5q.7-5.3 6-6.2-2 4.8-6 6.2M6.5 19.7Q1 19 1 13q4.7 2.1 5.5 6.7M7.4 19.7q-1.2-4.8 3.5-7.3.2 4.1-3.5 7.3M11.5 25q-5.7.6-8.3-4.3 5.6-.1 8.3 4.3M12.1 24.5Q8 21 12 16.9q2.2 4.4.1 7.6"/></g><use href="#bough" transform="translate(32 0) scale(-1 1)"/></svg>${tr("Carnet de formation", "Field guide")}</div><h1>AI Engineering</h1><p>${tr("Du RAG aux agents IA, expérimente et résous des incidents de production.", "From RAG to AI agents, test your decisions against real-world production scenarios.")}</p>
-<div class="facts"><span>${I("layers", 17)}9 modules</span><span>${I("book", 17)}${tr("63 notions", "63 concepts")}</span><span>${I("msg", 17)}72 questions</span></div>
-<a class="btn" href="#${next}">${I("play", 16)}${next === "entretiens" ? tr("Préparer un entretien", "Interview practice") : state.current === null ? tr("Commencer le parcours", "Start learning") : tr("Reprendre le parcours", "Continue learning")}</a></section>
+  main.innerHTML = `<section class="hero">${sky()}<div class="eyebrow"><svg width="26" height="24" viewBox="0 0 32 30" fill="currentColor" aria-hidden="true"><g id="bough"><path d="M15.7 26.4C7 24.9 2.4 15 7.8 6.6M15.7 26.4l3.6 1.9" stroke="currentColor" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="M7.1 8.7Q7.9 3.2 13.5 2q-1.6 5-6.4 6.7M5.2 13.7Q1.5 10 4 5q2.9 3 1.2 8.7M5.8 14.5q.7-5.3 6-6.2-2 4.8-6 6.2M6.5 19.7Q1 19 1 13q4.7 2.1 5.5 6.7M7.4 19.7q-1.2-4.8 3.5-7.3.2 4.1-3.5 7.3M11.5 25q-5.7.6-8.3-4.3 5.6-.1 8.3 4.3M12.1 24.5Q8 21 12 16.9q2.2 4.4.1 7.6"/></g><use href="#bough" transform="translate(32 0) scale(-1 1)"/></svg>${tr("Carnet de formation", "Field guide")}</div><h1>AI Engineering</h1><p>${tr("Découvre comment une IA apprend, écris ton premier programme ou résous un incident sur GPU.", "Discover how AI learns, write your first program or troubleshoot a GPU incident.")}</p>
+<div class="facts"><span>${I("layers", 17)}${course.length + Academy.lessons.size} modules</span><span>${I("book", 17)}${tr("63 notions", "63 concepts")}</span><span>${I("msg", 17)}72 questions</span></div>
+<a class="btn" href="#${next}">${I("play", 16)}${next === "entretiens" ? tr("Préparer un entretien", "Interview practice") : state.current === null ? tr("Commencer le parcours", "Start learning") : tr("Reprendre le parcours", "Continue learning")}</a><a class="acOrient" href="#orientation">${tr("Par où commencer ?", "Where should I start?")} ${I("arrow", 15)}</a></section>
+${Academy.levels()}
 ${Learn.dashboard()}
 ${Cloud.explore()}
 ${showcase()}
-${careerGuide()}<div class="row sections"><div class="pair"><h2>${tr("Modules de formation", "Course modules")}</h2>${state.done.length ? `<span class="badge">${state.done.length} / 9</span>` : ""}</div>
+${careerGuide()}<div class="row sections"><div class="pair"><h2>${tr("Modules techniques", "Technical modules")}</h2>${state.done.length ? `<span class="badge">${state.done.length} / 9</span>` : ""}</div>
 <div class="rail">${selector("level", levels, level, tr("Filtrer les modules", "Filter modules"), true)}<div class="switch">${["grid", "list"].map((x, i) => `<button aria-label="${i ? tr("Vue liste", "List view") : tr("Vue grille", "Grid view")}" title="${i ? tr("Vue liste", "List view") : tr("Vue grille", "Grid view")}" aria-pressed="${state.list == Boolean(i)}" data-do="layout:${i}">${I(x, 18)}</button>`).join("")}</div></div></div><div id="grid"></div>`;
   wireShowcase();
   tiles();
@@ -746,7 +747,27 @@ function profile() {
   popup(
     tr("Ma progression", "My progress"),
     `<div class="progressPanel">${Learn.mini()}<p>${tr("Réussis le test de chaque module et évalue tes réponses d’entretien pour enregistrer ta progression.", "Pass the module quizzes and rate your interview answers to track your progress.")}</p>${[
-      [tr("Modules validés", "Modules completed"), n, 9],
+      [
+        tr("Débutant", "Beginner"),
+        Learn.stats(Academy.plans[0][2].flat()).passed,
+        9,
+      ],
+      [tr("Modules techniques", "Technical modules"), n, 9],
+      [
+        tr("Expert", "Expert"),
+        Learn.stats(Academy.plans[1][2].flat()).passed,
+        8,
+      ],
+      [
+        tr("Architectures", "Architecture cases"),
+        state.systems.length,
+        Connections.cases.length,
+      ],
+      [
+        tr("Défis de code", "Coding challenges"),
+        state.puzzles.length,
+        Studio.keys.length,
+      ],
       [tr("Cas Cloud résolus", "Cloud cases solved"), state.cloud.length, 3],
       [
         tr("Décisions de projet", "Project decisions"),
@@ -1256,6 +1277,7 @@ function labView(i) {
     `<a href="#python" class="link gap">${I("code", 18)} ${tr("Ouvrir les ateliers Python", "Open Python labs")} ${I("arrow", 16)}</a>` +
     buttons(labs, labs[i], "lab") +
     `<div class="gap panel case"><h2>${scenarios[i][0]}</h2><p>${scenarios[i][1]}</p></div><div class="labgrid"><section class="panel" id="settings"><div class="row"><h3>${tr("Paramètres", "Parameters")}</h3>${iconBtn("repeat", tr("Réinitialiser le laboratoire", "Reset lab"), "resetLab")}</div>${settings[i]()}</section><section class="panel calc" id="results" aria-live="polite"></section></div><div class="act">${join(course.map((m, j) => (m.lab === i ? `<a class="btn soft" href="#module/${j}">${I("book", 17)}${m.title}</a>` : "")))}</div>`;
+  Guidance.lab(i);
   calc();
 }
 const fmt = (x, n = 1) =>
