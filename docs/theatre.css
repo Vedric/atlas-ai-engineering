@@ -920,7 +920,7 @@ body:has(dialog[open]) {
 @media (max-width: 750px) {
   .constellation {
     top: auto;
-    bottom: 26%;
+    bottom: 27vw;
     right: 5%;
     width: 27%;
   }
@@ -941,7 +941,7 @@ body:has(dialog[open]) {
 }
 @media (max-width: 590px) {
   .constellation {
-    bottom: 38%;
+    bottom: 34vw;
     right: 7%;
     width: 31%;
   }
@@ -1374,7 +1374,7 @@ body:has(dialog[open]) {
 /* One-shot cues. No global scroll handler and no hidden content on failure. */
 @keyframes liftIn {
   from {
-    opacity: 0;
+    opacity: 0.6;
     translate: 0 12px;
   }
   to {
@@ -1384,7 +1384,7 @@ body:has(dialog[open]) {
 }
 @keyframes guideIn {
   from {
-    opacity: 0.1;
+    opacity: 0.6;
     translate: 12px 0;
   }
   to {
@@ -1483,7 +1483,7 @@ body:has(dialog[open]) {
   .stageIntro,
   .trainer,
   .sceneNav {
-    animation: liftIn 0.44s var(--ease) var(--delay, 0ms) backwards;
+    animation: liftIn 0.36s var(--ease) var(--delay, 0ms) backwards;
   }
   .guides .guide.arrived {
     animation-name: guideIn;
