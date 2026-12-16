@@ -421,7 +421,6 @@ const Primers = {
     ),
   },
   "module/0": {
-    review: "debutant/6",
     truth: false,
     ...tr(
       {
@@ -468,7 +467,6 @@ const Primers = {
     ),
   },
   "module/1": {
-    review: "debutant/4",
     truth: true,
     ...tr(
       {
@@ -515,7 +513,6 @@ const Primers = {
     ),
   },
   "module/2": {
-    review: "debutant/5",
     truth: false,
     ...tr(
       {
@@ -563,7 +560,6 @@ const Primers = {
     ),
   },
   "module/3": {
-    review: "debutant/0",
     truth: true,
     ...tr(
       {
@@ -611,7 +607,6 @@ const Primers = {
     ),
   },
   "module/4": {
-    review: "module/3",
     truth: false,
     ...tr(
       {
@@ -658,7 +653,6 @@ const Primers = {
     ),
   },
   "module/5": {
-    review: "module/4",
     truth: true,
     ...tr(
       {
@@ -706,7 +700,6 @@ const Primers = {
     ),
   },
   "module/6": {
-    review: "debutant/8",
     truth: false,
     ...tr(
       {
@@ -756,7 +749,6 @@ const Primers = {
     ),
   },
   "module/7": {
-    review: "module/2",
     truth: false,
     ...tr(
       {
@@ -804,7 +796,6 @@ const Primers = {
     ),
   },
   "module/8": {
-    review: "debutant/3",
     truth: true,
     ...tr(
       {
@@ -851,7 +842,6 @@ const Primers = {
     ),
   },
   "expert/0": {
-    review: "debutant/7",
     truth: false,
     ...tr(
       {
@@ -898,7 +888,6 @@ const Primers = {
     ),
   },
   "expert/1": {
-    review: "module/6",
     truth: true,
     ...tr(
       {
@@ -946,7 +935,6 @@ const Primers = {
     ),
   },
   "expert/2": {
-    review: "debutant/8",
     truth: true,
     ...tr(
       {
@@ -994,7 +982,6 @@ const Primers = {
     ),
   },
   "expert/3": {
-    review: "expert/0",
     truth: false,
     ...tr(
       {
@@ -1042,7 +1029,6 @@ const Primers = {
     ),
   },
   "expert/4": {
-    review: "module/8",
     truth: false,
     ...tr(
       {
@@ -1089,7 +1075,6 @@ const Primers = {
     ),
   },
   "expert/5": {
-    review: "debutant/3",
     truth: true,
     ...tr(
       {
@@ -1137,7 +1122,6 @@ const Primers = {
     ),
   },
   "expert/6": {
-    review: "module/8",
     truth: false,
     ...tr(
       {
@@ -1184,7 +1168,6 @@ const Primers = {
     ),
   },
   "expert/7": {
-    review: "module/8",
     truth: true,
     ...tr(
       {
@@ -1232,7 +1215,6 @@ const Primers = {
     ),
   },
   "cloud/aws": {
-    review: "debutant/6",
     truth: false,
     ...tr(
       {
@@ -1280,7 +1262,6 @@ const Primers = {
     ),
   },
   "cloud/azure": {
-    review: "module/0",
     truth: true,
     ...tr(
       {
@@ -1328,7 +1309,6 @@ const Primers = {
     ),
   },
   "cloud/gcp": {
-    review: "expert/0",
     truth: false,
     ...tr(
       {
@@ -1376,7 +1356,6 @@ const Primers = {
     ),
   },
   "project/0": {
-    review: "debutant/2",
     truth: true,
     ...tr(
       {
@@ -1424,7 +1403,6 @@ const Primers = {
     ),
   },
   "project/1": {
-    review: "debutant/6",
     truth: false,
     ...tr(
       {
@@ -1470,7 +1448,6 @@ const Primers = {
     ),
   },
   "project/2": {
-    review: "expert/6",
     truth: true,
     ...tr(
       {

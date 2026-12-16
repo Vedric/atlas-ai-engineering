@@ -768,6 +768,11 @@ function profile() {
         state.puzzles.length,
         Studio.keys.length,
       ],
+      [
+        tr("Diagnostics outils", "Tool diagnostics"),
+        state.toolPass.length,
+        Toolkit.items.length,
+      ],
       [tr("Cas Cloud résolus", "Cloud cases solved"), state.cloud.length, 3],
       [
         tr("Décisions de projet", "Project decisions"),

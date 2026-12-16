@@ -1,6 +1,7 @@
 // Each entry describes a decision and a specific input, operation and outcome.
 const Toolkit = (() => {
   const sources = {
+    litellm: "https://docs.litellm.ai/docs/proxy/architecture",
     qdr: "https://qdrant.tech/documentation/concepts/filtering/",
     neoa: "https://neo4j.com/docs/cypher-manual/current/patterns/",
     hf: "https://huggingface.co/docs/huggingface_hub/guides/download",
@@ -562,6 +563,31 @@ const Toolkit = (() => {
       "Inject simulated 429 responses and monitor calls per request, interactive p95 and cost per successful summary.",
     ],
   );
+  entry(
+    "litellm",
+    "litellm",
+    2,
+    [
+      "LiteLLM fournit un SDK Python et une AI Gateway. Une gateway est un service intermédiaire qui reçoit une demande, vérifie qui peut appeler quel modèle et choisit où la transmettre.",
+      "Partager des modèles entre une application de support et un service de résumé sans distribuer les clés fournisseur.",
+      "Le support envoie son alias et une virtual key. Un lot de résumés vient de saturer sa propre limite. Les équipes disposent de plafonds distincts.",
+      "Le proxy contrôle la clé du support et son budget. Le Router choisit une cible autorisée. En cas de panne, l’application vérifie si une reprise compatible tient dans le délai.",
+      "Compare les tentatives fournisseur aux demandes métier. Une erreur de quota du lot ne doit pas consommer la limite du support. Une saturation du fournisseur partagé peut encore les affecter tous deux.",
+      "Une interface commune facilite les changements de fournisseur et la répartition des coûts. Une application isolée peut démarrer avec le SDK seul.",
+      "Une API commune ne garantit ni les mêmes capacités ni les mêmes résultats. Une gateway partagée concentre le risque de panne et doit être dimensionnée et surveillée.",
+      "Teste cible indisponible, clé révoquée, quota local, bascule interdite et flux interrompu. Observe les tentatives, les réponses utiles et leur coût.",
+    ],
+    [
+      "LiteLLM provides a Python SDK and an AI Gateway. A gateway sits between clients and models, checks who may call which model and selects a destination.",
+      "Share models across a support application and a summarization service without distributing provider credentials.",
+      "Support sends a model alias and virtual key. A batch job just hit its own limit. The teams have separate caps.",
+      "The proxy checks the support key and budget. The Router selects a permitted deployment. On failure the app checks whether a compatible recovery fits the remaining time.",
+      "Compare provider attempts with business requests. The batch limit should not consume the support allowance. Saturation at a shared provider can still affect both.",
+      "A common interface simplifies switching providers and attributing costs. A single application can start with the SDK alone.",
+      "A common API cannot guarantee equivalent features or outputs. A shared gateway concentrates availability risk and needs monitoring and capacity planning.",
+      "Test an unavailable deployment, revoked key, local limit, blocked failover and interrupted stream. Track attempts, useful replies and cost.",
+    ],
+  );
   const roles = [
       [
         "Filtrer les passages par tenant",
@@ -667,13 +693,24 @@ const Toolkit = (() => {
       })
       .join("");
   }
-  function search() {
-    return items.map((t) => [
+  function keywords(t) {
+    return [
       t.name,
-      title,
-      "tools/" + t.id,
-      [groups[t.group], t.role, t.when, t.operation, t.limit].join(" "),
-    ]);
+      t.role,
+      t.when,
+      groups[t.group],
+      t.operation,
+      t.limit,
+      ...Workbenches[t.id].steps.map((s) => s.label + " " + s.reason),
+      ...(t.id === "litellm"
+        ? gatewayTopics.flatMap((g) =>
+            g.topics.map((s) => s.title + " " + s.body),
+          )
+        : []),
+    ].join(" ");
+  }
+  function search() {
+    return items.map((t) => [t.name, title, "tools/" + t.id, keywords(t)]);
   }
   const back = () => `<a class="link" href="#tools">${I("back")}${title}</a>`;
   function catalog() {
@@ -685,14 +722,11 @@ const Toolkit = (() => {
           "Start with a problem. Follow the data, compare options and check the outcome.",
         ),
       ) +
-      `<div class="toolFilter">${field("toolQuery", tr("Chercher un outil ou un usage", "Search by tool or use case"), "")}<a class="btn" href="#compare">${I("layers")}${tr("Comparer deux outils", "Compare two tools")}</a></div><div id="toolList"></div>`;
+      Architecture.progress() +
+      `<a href="#tools/litellm" class="gatewayStart">${badge(get("litellm"))}<span><b>LiteLLM · AI Gateway</b><small>${tr("6 chapitres, 24 sujets et un simulateur de bascule", "6 chapters, 24 topics and a failover simulator")}</small></span>${I("arrow", 20)}</a><div class="toolFilter">${field("toolQuery", tr("Chercher un outil ou un usage", "Search by tool or use case"), "")}<a class="btn" href="#compare">${I("layers")}${tr("Comparer deux outils", "Compare two tools")}</a></div><div id="toolList"></div>`;
     function filter() {
       const q = fold($("#toolQuery").value);
-      const found = items.filter((t) =>
-        fold(
-          [t.name, t.role, t.when, groups[t.group], t.operation].join(" "),
-        ).includes(q),
-      );
+      const found = items.filter((t) => fold(keywords(t)).includes(q));
       $("#toolList").innerHTML =
         `<small role="status">${found.length} / ${items.length}</small>` +
         (found.length
@@ -700,7 +734,7 @@ const Toolkit = (() => {
               .map((label, j) => {
                 const rows = found.filter((t) => t.group === j);
                 return rows.length
-                  ? `<section class="toolSection"><h2>${label}</h2><div class="learnGrid">${rows.map((t) => `<a class="toolCard" href="${href(t)}"><div>${badge(t)}<b>${t.name}</b>${I("chev", 16)}</div><p>${t.role}</p><small>${t.when}</small></a>`).join("")}</div></section>`
+                  ? `<section class="toolSection"><h2>${label}</h2><div class="learnGrid">${rows.map((t) => `<a class="toolCard" href="${href(t)}"><div>${badge(t)}<b>${t.name}</b>${state.toolPass.includes(t.id) ? I("check", 16) : I("chev", 16)}</div><p>${t.role}</p><small>${t.when}</small></a>`).join("")}</div></section>`
                   : "";
               })
               .join("")
@@ -768,6 +802,14 @@ const Toolkit = (() => {
           ]
         : [],
     );
+    if (t.id === "litellm") {
+      const flow = Connections.cases.findIndex((c) =>
+        c.chain.some(([key]) => key === t.key),
+      );
+      links.push(
+        `<a class="link" href="#systems/${flow}">${tr("Orchestration et autorisations", "Orchestration and permissions")}</a>`,
+      );
+    }
     if (t.group === 3)
       links.push(
         `<a class="link" href="#cloud/${t.key}">${tr("Résoudre le cas Cloud", "Solve the cloud case")}${I("arrow")}</a>`,
@@ -787,6 +829,7 @@ const Toolkit = (() => {
     }
     stepsUI.forEach((b, i) => (b.onclick = () => show(i)));
     show(0);
+    Architecture.tool(t);
     return t.name;
   }
   return { items, get, byKey, moduleLinks, view, compare, search, title };
