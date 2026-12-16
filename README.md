@@ -27,7 +27,13 @@ Search includes the new terms in the selected language. Write out your reasoning
 
 Choose one of [seven paths](https://ai.atlaspath.dev/?lang=en#paths) and move through three stages. The core curriculum has 15 steps. New learners start with the beginner path. The orientation quiz is optional. In beginner and expert lessons, change a setting and answer the question correctly to earn a credit. Each module quiz, cloud incident or guided project earns one credit. Projects require three correct decisions. Switching paths preserves shared credits in this browser.
 
-The [tool guide](https://ai.atlaspath.dev/?lang=en#tools) connects each module logo to a worked example, trade-offs, an input-to-output walkthrough and official documentation. [Compare two tools](https://ai.atlaspath.dev/?lang=en#compare/qdrant) before choosing a service.
+The [concept map](https://ai.atlaspath.dev/?lang=en#carte/project/2) builds an ordered path for any of the 32 lessons, places independent prerequisites on the same level and reuses local credits. Open a lesson to recall a prerequisite or see where a concept is used next.
+
+The [tool guide](https://ai.atlaspath.dev/?lang=en#tools) contains 21 short courses. Each connects principles, a labeled architecture, a technical example and a diagnostic with feedback. Tool scores have a separate progress count. [Compare two tools](https://ai.atlaspath.dev/?lang=en#compare/litellm) to identify complementary responsibilities.
+
+Across the 32 lessons and 21 tool courses, 53 interactive diagrams explain the purpose of each component and label the information passed between stages. Follow the arrows manually or start and pause the walkthrough. The arrows show logical relationships, which may include offline preparation and evaluation.
+
+[LiteLLM](https://ai.atlaspath.dev/?lang=en#tools/litellm) covers 24 topics in six chapters. Try the five local gateway scenarios, change the remaining time after a 429 and withdraw approval for a backup. The workshop uses a separate Azure example. Its YAML and Python snippets are for a private test environment with the required packages and credentials. Live inference may incur charges. Never enter credentials in Atlas. Check feature availability against your provider, edition and deployed version.
 
 The [12 short films](https://ai.atlaspath.dev/?lang=en#films) run for 46 seconds each and render locally with timed captions, transcripts, playback controls and an optional original score. Reduced motion uses a representative still for each scene. The player pauses when the page is hidden. Watching a film leaves assessment scores unchanged.
 
@@ -42,7 +48,7 @@ The 9 animated diagrams with prediction exercises, 9 decision exercises, 6 labs,
 
 ## Architecture and narrated films
 
-[Six case studies](https://ai.atlaspath.dev/?lang=en#systems) trace data across tools, with independent progress and a runnable Python exercise in each. The 21 annotated interfaces and figures are attributed in [CREDITS.md](CREDITS.md). [Twelve short films](https://ai.atlaspath.dev/?lang=en#films) include optional French or English synthetic narration, captions, transcripts and worked equations.
+[Six case studies](https://ai.atlaspath.dev/?lang=en#systems) trace data across tools, with independent progress and a runnable Python exercise in each. The 22 annotated interfaces and figures are attributed in [CREDITS.md](CREDITS.md). [Twelve short films](https://ai.atlaspath.dev/?lang=en#films) include optional French or English synthetic narration, captions, transcripts and worked equations.
 
 The optional local WebP and AAC bundles are Base64 text in `docs/assets`. Images are keyed by ID. Each audio file holds three clips in film order separated by a blank line. The service worker caches these on demand. The first visit to a new media bundle requires connectivity.
 
@@ -87,6 +93,10 @@ Open [localhost](http://127.0.0.1:8080/index.html) and wait for the offline stat
 | Path | Responsibility |
 | :--- | :--- |
 | `docs/scripts/metrics.js` | Pure functions for diagrams and simulations |
+| `docs/scripts/mechanisms.js` | Prerequisite links and architectural stages for the 32 lessons |
+| `docs/scripts/architecture.js` | Concept map, recall, diagram controls and tool course navigation |
+| `docs/scripts/workbenches.js` | Technical examples, exchanges and diagnostics for the 21 tools |
+| `docs/scripts/topics.js` and `docs/scripts/gateway.js` | LiteLLM reference chapters and local routing simulator |
 | `docs/scripts/primers.js` | Bilingual concept cards, prerequisite links and ungraded checks for 32 lessons |
 | `docs/scripts/foundations.js` | Lesson stages, worked examples, practice and scratchpads |
 | `docs/scripts/academy.js` | Beginner and production lessons, entry quiz and experiments |

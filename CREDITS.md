@@ -6,6 +6,8 @@ Fonts are bundled locally. The original SIL Open Font License notices are includ
 
 Brand marks identify their respective projects. No affiliation or endorsement is implied. Review current brand usage terms before redistributing assets.
 
+[LiteLLM](https://docs.litellm.ai/img/brand/litellm-monogram-blue.svg)
+
 [Qdrant](https://avatars.githubusercontent.com/u/73504361?s=128)
 
 [Neo4j](https://github.com/neo4j.png?size=128)
@@ -45,8 +47,9 @@ Brand marks identify their respective projects. No affiliation or endorsement is
 
 Original Atlas storyboards, narration scripts, captions, score and motion graphics. Synthetic speech generated offline with [Kokoro 82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) using ff_siwis for French and a blend of af_heart (72%) and af_bella (28%) for English. The 24 local AAC tracks use custom scripts, pronunciation adjustments and pauses aligned with the six scenes. No voice model, user recording or third-party speech service is loaded at runtime.
 
-The following screenshots and figures are attributed to their original publishers. They document specific versions and are shown in WebP for study. No affiliation or endorsement is implied. Third-party rights remain with their respective holders. Review applicable permissions and brand terms before commercial distribution.
+The following screenshots and figures are attributed to their original publishers. They document specific versions and are shown in WebP or PNG for study. No affiliation or endorsement is implied. Third-party rights remain with their respective holders. Review applicable permissions and brand terms before commercial distribution.
 
+* [LiteLLM · Virtual Keys](https://docs.litellm.ai/docs/proxy/ui) · [image](https://docs.litellm.ai/assets/ideal-img/litellm_ui_create_key.7fc5236.1280.png)
 * [Amazon Bedrock · Knowledge Bases](https://github.com/aws-samples/bedrock-kb-rag-workshop/blob/main/blog_post.md) · [image](https://raw.githubusercontent.com/aws-samples/bedrock-kb-rag-workshop/main/img/ML-15729-kb10.jpg)
 * [Azure AI Search · Search explorer](https://learn.microsoft.com/en-us/azure/search/search-explorer) · [image](https://learn.microsoft.com/en-us/azure/search/media/search-explorer/search-explorer-example-freetext.png)
 * [Google Cloud · Vertex AI Studio](https://codelabs.developers.google.com/2025-gcloud-intro?hl=en) · [image](https://codelabs.developers.google.com/static/2025-gcloud-intro/img/01-vaistudio.png)

@@ -2,6 +2,15 @@
 
 [Journal en français](https://ai.atlaspath.dev/?lang=fr#journal) · [English release notes](https://ai.atlaspath.dev/?lang=en#journal)
 
+## 2026-12-17
+
+### Connected learning and tool courses
+
+* Added a prerequisite map, optional recall and 96 deeper explanations across 32 lessons in French and English. Existing course credits stay valid.
+* Added 53 interactive architecture walkthroughs with labeled handoffs, source links and manual controls. Each tool course has a workshop and a diagnostic with separate local progress.
+* Added LiteLLM to the 20 existing tools, the comparison view, search and the support agent case. Six chapters link to 24 official documentation pages. Five local scenarios distinguish rate limits, provider retries, interrupted streams and response caching.
+* Added diagram coverage, prerequisite ordering, localization, score restoration and fallback boundary checks. Updated the offline manifest.
+
 ## 2026-12-16
 
 ### Concepts before examples

@@ -125,10 +125,6 @@ test("Every route opens on an explanation with three concepts before cases or pr
       const intro = Primers[route],
         html = Foundations.render(route);
       assert.equal(intro.truth, fr.Primers[route].truth);
-      if (intro.review) {
-        assert.ok(routes.includes(intro.review));
-        assert.notEqual(intro.review, route);
-      }
       assert.equal(typeof intro.truth, "boolean");
       assert.match(intro.question, /\?$/);
       assert.equal(intro.points.length, 3);

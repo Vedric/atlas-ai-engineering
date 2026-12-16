@@ -1620,17 +1620,7 @@ const Foundations = (() => {
       label.remove();
       foot.prepend(more);
     }
-    if (primer.review) {
-      const earlier = Learn.keyOf(primer.review);
-      const review = document.createElement("a");
-      review.className = "link revisit";
-      review.href = "#" + primer.review;
-      review.textContent =
-        tr("Revoir les bases", "Review the basics") +
-        " · " +
-        Learn.title(earlier);
-      foot.before(review);
-    }
+    Architecture.lesson(route);
     const focus = (el, top) => {
       el.focus({ preventScroll: true });
       const box = top.getBoundingClientRect();

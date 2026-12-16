@@ -916,6 +916,7 @@ const course = [
   },
 ];
 const logos = {
+  litellm: ["LiteLLM", "assets/litellm.svg", "https://docs.litellm.ai/img/brand/litellm-monogram-blue.svg"],
   qdr: [
     "Qdrant",
     "assets/brands/qdrant.png",

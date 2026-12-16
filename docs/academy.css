@@ -1133,18 +1133,781 @@ main .practiceOnly[hidden],
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.basics .revisit {
-  margin-top: 12px;
-  max-width: 100%;
-  color: var(--dim);
-  text-decoration: underline;
-  text-underline-offset: 0.21em;
-  text-decoration-color: var(--line);
+/* Architecture diagrams, tool courses and prerequisite map */
+.mechanism {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  max-width: 67ch;
 }
-.basics .revisit:hover {
+.mechanism b,
+.archLegend strong,
+.tierGrid small,
+.lessonConnections > small,
+.mapSelect label {
   color: var(--foam);
-  text-decoration-color: currentColor;
+  font-weight: 700;
 }
-.basics .revisit + .wordFoot {
-  margin-top: 0;
+.mechanism p {
+  margin-top: 5px;
+}
+.toolClass,
+.archGraph,
+.openArch,
+.lessonConnections,
+.gatewayStart,
+.toolsProgress,
+.toolAfter,
+.tiers,
+.mapSelect {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 112px;
+}
+.archTitle,
+.archLinks,
+.branchModes,
+.pathLead,
+.toolTabs button,
+.toolAnswers,
+.branchNode,
+.gatewayStart {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.archTitle,
+.pathLead {
+  justify-content: space-between;
+}
+.archTitle .link,
+.toolClass .link,
+.lessonConnections .link,
+.archLinks a,
+.pathLead a {
+  max-width: 100%;
+  min-height: 44px;
+  white-space: normal;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.toolClass button,
+.mapSelect button,
+.archGraph button {
+  font: inherit;
+  white-space: normal;
+  line-height: 1.35;
+  min-width: 0;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+.toolClass .unit[hidden],
+.routerDemo [hidden] {
+  display: none !important;
+}
+.toolClass h2,
+.archGraph h3,
+.pathLead h2,
+.lessonConnections h3,
+.toolAfter h3 {
+  margin: 8px 0 12px;
+  line-height: 1.18;
+}
+.toolClass h2,
+.pathLead h2 {
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+}
+.toolClass h3,
+.basics .archReadout h3,
+.lessonConnections h3 {
+  font-size: clamp(1.14rem, 1.8vw, 1.4rem);
+}
+.toolClass p,
+.gatewayBook p,
+.archGraph p,
+.archReadout p {
+  max-width: 74ch;
+  margin: 9px 0 14px;
+  line-height: 1.64;
+}
+.toolClass p,
+.archGraph p,
+.toolAfter p,
+.pathLead {
+  color: var(--ink);
+}
+.toolClass .unit,
+.toolClass article,
+.archReadout,
+.toolClass details {
+  min-width: 0;
+}
+.toolClass .unit > .btn {
+  margin-top: 22px;
+  max-width: 100%;
+}
+.toolTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  background: var(--lift);
+  border-radius: 14px;
+  padding: 5px;
+  margin-bottom: 26px;
+}
+.toolTabs button,
+.branchModes button,
+.toolAnswers button {
+  justify-content: center;
+  color: var(--dim);
+  padding: 11px 15px;
+  border-radius: 10px;
+  background: transparent;
+}
+.branchModes button,
+.toolAnswers button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.toolTabs button[aria-pressed="true"],
+.branchModes button[aria-pressed="true"],
+.toolAnswers button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+.toolAnswers {
+  align-items: stretch;
+}
+.toolAnswers button {
+  flex: 1 1 255px;
+  text-align: start;
+}
+.toolPrinciple,
+.gatewayBook,
+.routerDemo,
+.lessonConnections,
+.workCode {
+  margin-top: 22px;
+  padding-top: 21px;
+  border-top: 1px solid var(--line);
+}
+.toolPrinciple h3,
+.gatewayBook h3,
+.archReadout h3,
+.toolClass .toolReview h3 {
+  margin: 6px 0 4px;
+  line-height: 1.3;
+}
+.edgeNote,
+.archReadout {
+  background: var(--seaGlass);
+  border-radius: 14px;
+  padding: clamp(16px, 2.2vw, 27px);
+  margin: 18px 0 10px;
+}
+.edgeNote {
+  background: var(--sand);
+}
+.edgeNote p {
+  margin-bottom: 0;
+}
+.whyThis summary,
+.topicGroup summary,
+.openArch > summary {
+  cursor: pointer;
+  min-height: 46px;
+  color: var(--foam);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.whyThis summary {
+  padding: 10px 0;
+}
+.topicGroup {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  margin: 10px 0;
+  background: var(--surface);
+}
+.topicGroup summary,
+.openArch > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+}
+.topicGroup summary span {
+  color: var(--spice);
+  font-size: 0.86rem;
+}
+.topicGroup summary:after {
+  content: "+";
+  margin-left: auto;
+  font-size: 1.3rem;
+}
+.topicGroup[open] summary:after {
+  content: "−";
+}
+.topicGroup article {
+  margin-inline: clamp(14px, 2vw, 24px);
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.gatewayBook small,
+.routerDemo small,
+.workCode small {
+  display: block;
+  color: var(--dim);
+  line-height: 1.56;
+  margin: 12px 0;
+}
+.gatewayStart {
+  border: 1px solid var(--line);
+  padding: 17px 22px;
+  background: var(--seaGlass);
+  border-radius: 16px;
+  flex-wrap: nowrap;
+  margin: 18px 0;
+}
+.gatewayStart > span {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.gatewayStart small {
+  color: var(--dim);
+  line-height: 1.45;
+}
+.gatewayStart .vendorMark {
+  background: white;
+  border-radius: 12px;
+  padding: 7px;
+  object-fit: contain;
+}
+.toolsProgress {
+  margin: 18px 0;
+}
+.toolsProgress progress {
+  max-width: 100%;
+  height: 0.65rem;
+  accent-color: var(--foam);
+}
+.toolAfter {
+  margin-top: 22px;
+}
+.toolAfter .source,
+.openArch .link {
+  margin-top: 10px;
+}
+.archLinks {
+  gap: 9px;
+  margin: 9px 0 16px;
+}
+.archLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 0.95rem;
+  background: var(--surface);
+}
+.archLinks .vendorMark {
+  width: 32px;
+  height: 29px;
+  object-fit: contain;
+  padding: 3px;
+  background: white;
+  border-radius: 6px;
+}
+.openArch {
+  background: var(--lift);
+  border-radius: 14px;
+  margin-top: 20px;
+}
+.openArch > summary > span {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.openArch > summary small {
+  font-weight: 500;
+  color: var(--dim);
+}
+.openArch > summary svg:last-child {
+  transition: transform 0.2s;
+}
+.openArch[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.openArch .archGraph {
+  padding: 0 clamp(12px, 1.8vw, 22px) 12px;
+}
+.archNodes {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(95px, 0.48fr) minmax(0, 1fr)
+    minmax(95px, 0.48fr) minmax(0, 1fr);
+  margin: 14px 0;
+}
+.archNodes button {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 18px;
+  border-radius: 14px;
+  text-align: start;
+  color: var(--ink);
+  position: relative;
+}
+.archNodes button > span {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 120px;
+  gap: 5px;
+}
+.archNodes button small {
+  color: var(--dim);
+  font-size: 0.84rem;
+  line-height: 1.36;
+}
+.archNodes button[aria-pressed="true"],
+.tierGrid [aria-current="step"],
+.branchNode.used {
+  background: var(--seaGlass);
+  border-color: var(--foam);
+  box-shadow: inset 0 0 0 1px var(--foam);
+}
+.archNodes button[aria-pressed="true"] small {
+  color: var(--foam);
+}
+.archNodes img,
+.branchNode img {
+  object-fit: contain;
+  border-radius: 9px;
+  padding: 5px;
+  background: white;
+  flex: none;
+}
+.archEdge {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 5px;
+  color: var(--dim);
+  font-size: 0.84rem;
+  line-height: 1.3;
+  gap: 4px;
+}
+.archEdge.passed {
+  color: var(--foam);
+}
+.archGraph .archLegend {
+  max-width: none;
+  color: var(--dim);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.archGraph button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.archReadout .over {
+  color: var(--foam);
+}
+.branchModes {
+  gap: 7px;
+  margin: 18px 0;
+}
+.serviceBranch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  align-items: stretch;
+  position: relative;
+}
+.branchNode {
+  flex-direction: column;
+  justify-content: center;
+  flex-wrap: nowrap;
+  background: var(--lift);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  gap: 3px;
+  padding: 16px 12px;
+  min-width: 0;
+  text-align: center;
+}
+.branchNode:nth-child(-n + 2) {
+  grid-column: 1/-1;
+}
+.branchNode + .branchNode:before {
+  content: "↓";
+  color: var(--dim);
+  line-height: 1.2;
+}
+.branchNode small {
+  margin: 4px 0;
+}
+.branchNode span {
+  color: var(--dim);
+  font-size: 0.92rem;
+}
+.branchNode.used span {
+  color: var(--foam);
+  font-weight: 700;
+}
+#backupPolicy {
+  border: 1px solid var(--line);
+  padding: 18px;
+  border-radius: 14px;
+  display: grid;
+  gap: 14px;
+}
+#backupPolicy input[type="range"] {
+  width: 100%;
+  accent-color: var(--foam);
+  min-height: 36px;
+}
+#backupPolicy label {
+  line-height: 1.45;
+  font-weight: 650;
+}
+#approvedBackup {
+  height: 20px;
+  width: 20px;
+  vertical-align: middle;
+  accent-color: var(--foam);
+}
+.snippet {
+  margin: 16px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.snippet .row {
+  background: var(--lift);
+  padding: 3px 14px;
+  flex-wrap: wrap;
+}
+.snippet .solutionSrc {
+  display: block;
+  margin: 0;
+  padding: 16px;
+  border: none;
+  border-radius: 0;
+  max-width: 100%;
+  overflow: auto;
+  white-space: pre;
+  line-height: 1.65;
+  background: #112536;
+  color: #f5f8fe;
+}
+.snippet code {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  white-space: inherit;
+}
+.mapSelect select {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 10px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  border-radius: 12px;
+  background: var(--lift);
+  text-overflow: ellipsis;
+}
+.pathLead {
+  margin-top: 32px;
+}
+.tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 26px 0;
+}
+.tiers section {
+  padding: 15px 20px;
+  background: var(--lift);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.tiers section + section:before {
+  content: "↓";
+  margin-right: 9px;
+  color: var(--spice);
+  font-weight: 700;
+}
+.tiers section > .over {
+  display: inline;
+}
+.tierGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.tierGrid a {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--surface);
+}
+.tierGrid span {
+  font-size: 0.92rem;
+  color: var(--dim);
+  line-height: 1.5;
+}
+@media (hover: hover) {
+  .tierGrid a:hover,
+  .archLinks a:hover,
+  .toolTabs button:hover,
+  .archNodes button:hover,
+  .toolAnswers button:hover,
+  .branchModes button:hover {
+    box-shadow: inset 0 0 0 2px var(--foam);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .archNodes button,
+  .branchNode,
+  .toolTabs button,
+  .tierGrid a,
+  .archLinks a,
+  .branchModes button {
+    transition:
+      background 0.22s ease,
+      color 0.18s ease,
+      box-shadow 0.25s ease;
+  }
+  .archEdge.passed svg {
+    animation: moveEdge 0.55s both;
+  }
+  .archReadout h3,
+  .branchNode.used img,
+  .toolClass .unit:not([hidden]),
+  .tierGrid,
+  .openArch[open] .archGraph,
+  .topicGroup[open] article {
+    animation: readIn 0.28s ease both;
+  }
+  @keyframes moveEdge {
+    from {
+      transform: translateX(-4px);
+      opacity: 0.2;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 850px) {
+  .archNodes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .archNodes button {
+    padding: 12px 14px;
+  }
+  .archEdge {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+  }
+  .archEdge svg {
+    transform: rotate(90deg);
+    flex: none;
+  }
+  .archNodes .archEdge.passed svg {
+    animation: none;
+  }
+  .toolTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .toolClass,
+  .openArch,
+  .lessonConnections {
+    scroll-margin-top: 126px;
+  }
+}
+@media (max-width: 610px) {
+  .toolClass {
+    padding: 13px;
+  }
+  .toolClass .unit > .panel,
+  .toolClass .unit .exhibit,
+  .toolClass .toolWalk,
+  .toolReview > div {
+    padding: 13px;
+  }
+  .toolTabs button {
+    padding: 10px 4px;
+    font-size: 0.94rem;
+  }
+  .archNodes img {
+    width: 36px;
+    height: 35px;
+  }
+  .archTitle .link,
+  .branchModes button {
+    font-size: 0.93rem;
+  }
+  .archTitle {
+    gap: 6px;
+  }
+  .archReadout {
+    padding: 14px;
+  }
+  .branchModes button {
+    flex: 1 1 135px;
+  }
+  .serviceBranch {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .branchNode {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: 5px 8px;
+    align-items: center;
+    text-align: left;
+    padding: 10px;
+  }
+  .branchNode img,
+  .branchNode svg {
+    width: 28px;
+    height: 28px;
+    grid-row: 1/3;
+    grid-column: 1;
+  }
+  .branchNode small {
+    grid-column: 2/4;
+    margin: 0;
+  }
+  .branchNode span {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .branchNode + .branchNode:before {
+    display: none;
+  }
+  .toolHead {
+    gap: 12px;
+    overflow-wrap: anywhere;
+  }
+  .toolHead > div {
+    min-width: 0;
+  }
+  .toolHead img {
+    width: 62px;
+    height: 56px;
+    padding: 7px;
+  }
+  .gatewayStart {
+    padding: 13px;
+  }
+  .tiers section {
+    padding: 12px;
+  }
+}
+.exchanges {
+  display: flex;
+  gap: 8px 22px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.exchanges span {
+  display: grid;
+  gap: 4px;
+  line-height: 1.45;
+  flex: 1 1 150px;
+  border-left: 3px solid var(--foam);
+  padding-left: 12px;
+}
+.exchanges b {
+  color: var(--foam);
+  font-size: 0.88rem;
+}
+@media (min-width: 1100px) {
+  .learnBoard .studyLinks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.recall {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 4px 16px;
+  overflow-wrap: anywhere;
+}
+.recall summary {
+  font-weight: 700;
+  color: var(--spice);
+  padding: 13px 0;
+  cursor: pointer;
+  line-height: 1.35;
+}
+.recall > small {
+  color: var(--dim);
+  line-height: 1.5;
+}
+.recall article {
+  margin-top: 15px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.recall p {
+  max-width: 70ch;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+.recall .link {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+}
+.recall .wordChoices {
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+.recall .wordChoices button {
+  min-height: 44px;
+  padding: 8px 16px;
+}
+.recall [role="status"]:empty {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .openArch > summary svg:last-child {
+    transition: none;
+  }
 }

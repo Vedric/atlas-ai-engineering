@@ -8,6 +8,11 @@ const load = (key) =>
 const sources = [
   "course",
   "cloud",
+  "mechanisms",
+  "workbenches",
+  "topics",
+  "gateway",
+  "architecture",
   "tools",
   "films",
   "studio",
@@ -31,7 +36,7 @@ function suite(EN = false) {
   };
   return vm.runInNewContext(
     sources +
-      ";({Learn,Academy,Guidance,Connections,Toolkit,Films,course,logos,state})",
+      ";({Learn,Academy,Guidance,Connections,Toolkit,Films,course,logos,state,Mechanisms,Workbenches,Architecture,GatewayLab,gatewayTopics})",
     {
       tr: (fr, en) => (EN ? en : fr),
       EN,
@@ -45,8 +50,8 @@ function suite(EN = false) {
 test("Each module mark teaches a concrete use in both languages", () => {
   for (const lang of [false, true]) {
     const { Toolkit, course, logos } = suite(lang);
-    assert.equal(Toolkit.items.length, 20);
-    assert.equal(new Set(Toolkit.items.map((x) => x.id)).size, 20);
+    assert.equal(Toolkit.items.length, 21);
+    assert.equal(new Set(Toolkit.items.map((x) => x.id)).size, 21);
     assert.deepEqual(
       new Set(Toolkit.items.map((x) => x.key)),
       new Set([...Object.keys(logos), "aws", "azure", "gcp"]),
@@ -186,13 +191,21 @@ test("All documented tools have an attributed, locally decodable image", () => {
           }),
       ),
   );
-  assert.equal(new Set(figures.map((f) => f.id)).size, 21);
+  assert.equal(new Set(figures.map((f) => f.id)).size, 22);
   assert.deepEqual(
     new Set(figures.map((f) => f.key)),
     new Set(Toolkit.items.map((t) => t.key)),
   );
   for (const f of figures) {
     assert.match(f.href, /^https:\/\//);
+    if (f.id === "litellm") {
+      const png = fs.readFileSync(
+        path.join(__dirname, "../docs/assets/litellm.png"),
+      );
+      assert.equal(png.toString("ascii", 1, 4), "PNG");
+      assert.equal(png.readUInt32BE(16), 1280);
+      continue;
+    }
     const bytes = bundles[f.pack].get(f.id);
     assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
     assert.equal(bytes.readUInt32LE(4) + 8, bytes.length);
@@ -442,4 +455,115 @@ test("The six preset pairs match their worked results, including the fourth-rank
     ),
     [4194304, 8388608],
   );
+});
+test("The prerequisite map has a single starting point and no cycles, skips or dead links", () => {
+  for (const en of [false, true]) {
+    const { Learn, Academy, Architecture, Mechanisms, course } = suite(en);
+    const all = [
+      ...Academy.lessons.keys(),
+      ...course.map((_, i) => "module/" + i),
+      ...Learn.projects.map((_, i) => "project/" + i),
+      "cloud/aws",
+      "cloud/azure",
+      "cloud/gcp",
+    ];
+    assert.deepEqual(new Set(Object.keys(Mechanisms)), new Set(all));
+    for (const r of all) {
+      const order = Architecture.ordered(r);
+      assert.equal(order[0], "debutant/0", r);
+      assert.equal(order.at(-1), r);
+      assert.equal(new Set(order).size, order.length);
+      for (const k of order) {
+        assert.ok(Learn.title(Learn.keyOf(k)));
+        for (const p of Mechanisms[k].requires) {
+          assert.ok(
+            order.includes(p) && order.indexOf(p) < order.indexOf(k),
+            p + " to " + k,
+          );
+          assert.ok(Architecture.next(p).includes(k));
+        }
+      }
+    }
+  }
+});
+test("All 53 diagrams have three explained stages, two labeled exchanges and working catalog references", () => {
+  const fr = suite(false),
+    en = suite(true);
+  for (const { Toolkit, Workbenches, Mechanisms } of [fr, en]) {
+    assert.deepEqual(
+      new Set(Object.keys(Workbenches)),
+      new Set(Toolkit.items.map((t) => t.id)),
+    );
+    const unique = new Set();
+    for (const [route, w] of Object.entries({
+      ...Mechanisms,
+      ...Workbenches,
+    })) {
+      assert.equal(w.steps.length, 3, route);
+      w.steps.forEach((s, i) => {
+        assert.ok(Toolkit.get(s.id), s.id);
+        assert.ok(s.reason.length > 85, s.label);
+        assert.ok(s.label.length > 2);
+        if (i < 2) assert.ok(s.transfer?.length >= 3, s.label);
+        else assert.equal(s.transfer, undefined);
+        unique.add(s.reason);
+      });
+      assert.doesNotMatch(
+        JSON.stringify(w),
+        /[\u2013\u2014]|NaN|undefined(?![.])/,
+      );
+      if (w.quiz) {
+        assert.ok(Mechanisms[w.base]);
+        assert.ok(
+          w.steps.some((s) => s.id === route),
+          route,
+        );
+        assert.ok(
+          w.quiz.answers[w.correct] && new Set(w.quiz.answers).size === 2,
+        );
+        assert.ok(w.quiz.feedback.length > 45 && w.quiz.expected.length > 45);
+        assert.ok(w.code.length >= 40);
+        if (w.language === "JSON") JSON.parse(w.code);
+        assert.equal(fr.Workbenches[route].code, en.Workbenches[route].code);
+        assert.equal(
+          fr.Workbenches[route].correct,
+          en.Workbenches[route].correct,
+        );
+      }
+    }
+    assert.equal(unique.size, 159);
+  }
+});
+test("Virtual key, routing, cache and failover cases respect policy and deadlines", () => {
+  const { GatewayLab, gatewayTopics, Toolkit, Learn, state } = suite();
+  assert.equal(gatewayTopics.length, 6);
+  const topics = gatewayTopics.flatMap((g) => g.topics);
+  assert.equal(new Set(topics.map((t) => t.url)).size, 24);
+  for (const t of topics) {
+    assert.equal(new URL(t.url).hostname, "docs.litellm.ai");
+    assert.ok(t.body.length > 115);
+  }
+  assert.equal(
+    Toolkit.search().find((t) => t[2] === "tools/litellm")[0],
+    "LiteLLM",
+  );
+  for (const ms of [0, 300, 649, 650, 651, 1500]) {
+    for (const approved of [true, false]) {
+      for (const [i, hits] of [
+        1,
+        0,
+        approved && ms >= 650 ? 2 : 1,
+        1,
+        0,
+      ].entries()) {
+        const result = GatewayLab.decide(i, ms, approved);
+        assert.equal(result.hits, hits);
+        assert.equal(result.path.includes(4), hits === 2);
+        assert.equal(result.path.includes(2), i === 4);
+      }
+    }
+  }
+  Learn.restore({ toolPass: ["litellm", "litellm", "bad", 42] });
+  assert.deepEqual([...state.toolPass], ["litellm"]);
+  assert.equal(Learn.stats().passed, 0);
 });

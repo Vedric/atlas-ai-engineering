@@ -3,6 +3,15 @@ const Connections = (() => {
   const T = tr;
   const figures = [
     [
+      "litellm",
+      "litellm",
+      null,
+      "LiteLLM · Virtual Keys",
+      "https://docs.litellm.ai/docs/proxy/ui",
+      "Repère Team et Spend / Budget. Un statut actif ne prouve pas qu’une clé est limitée au bon modèle. Vérifie aussi les modèles autorisés, les plafonds et l’expiration.",
+      "Find Team and Spend / Budget. Active status alone cannot establish that a key is restricted to the intended model. Check allowed models, caps and expiry.",
+    ],
+    [
       "aws",
       "aws",
       0,
@@ -417,6 +426,14 @@ const Connections = (() => {
       ),
       chain: [
         [
+          "litellm",
+          "model",
+          T(
+            "La gateway choisit le modèle autorisé pour le support et enregistre la tentative d’inférence. Son éventuel retry ne doit jamais provoquer une nouvelle écriture dans le système de remboursement.",
+            "The gateway selects the approved support model and records the inference attempt. An inference retry must never trigger another write in the refund system.",
+          ),
+        ],
+        [
           "langchain",
           "intent",
           T(
@@ -625,6 +642,7 @@ const Connections = (() => {
   ];
   const bundles = new Map();
   async function picture(f) {
+    if (f.id === "litellm") return "./assets/litellm.png";
     if (!bundles.has(f.pack))
       bundles.set(
         f.pack,
@@ -812,7 +830,7 @@ const Connections = (() => {
   function enhance(p, n) {
     if (p === "module" && course[+n]) exhibit($(".toolWalk"), course[+n].logos);
     if (p === "tools" && Toolkit.get(n))
-      exhibit($(".toolHead"), [Toolkit.get(n).key]);
+      exhibit($(".interfaceSlot"), [Toolkit.get(n).key]);
     if (p === "cloud" && ["aws", "azure", "gcp"].includes(n))
       exhibit($(".cloudHero"), [n]);
   }
