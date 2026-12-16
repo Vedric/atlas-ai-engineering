@@ -1624,20 +1624,79 @@ main .practiceOnly[hidden],
   padding: 0;
   white-space: inherit;
 }
+.mapSelect {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 24px;
+  align-items: center;
+}
 .mapSelect select {
-  display: block;
+  min-width: 0;
   max-width: 100%;
   width: 100%;
   min-height: 50px;
-  margin-top: 10px;
-  padding: 10px 13px;
+  padding: 11px 16px;
   border: 1px solid var(--line);
+  border-color: color-mix(in srgb, var(--foam) 36%, var(--surface));
   color: var(--ink);
-  font: inherit;
-  font-weight: 650;
-  border-radius: 12px;
-  background: var(--lift);
+  font: 700 1rem/1.42 var(--ui);
+  border-radius: 14px;
+  background-color: var(--surface);
   text-overflow: ellipsis;
+}
+.mapSelect select:hover,
+.mapSelect select:focus-visible {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--seaGlass);
+}
+.mapSelect .branchModes {
+  margin: 0;
+  min-width: 0;
+}
+.mapSelect .branchModes button {
+  text-align: center;
+}
+/* Keep the selected text and its indicator in one row for customizable selects.
+   Touch devices keep the native picker. */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  @media (pointer: fine) {
+    .mapSelect select,
+    .acRange select {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    main :is(.mapSelect, .acRange) select::picker-icon {
+      content: "";
+      flex: none;
+      width: 9px;
+      height: 9px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      color: var(--foam);
+      opacity: 1;
+      transform: translateY(-2px) rotate(45deg);
+    }
+  }
+}
+@media (min-width: 64rem) {
+  .mapSelect {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .mapSelect label {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 610px) {
+  .mapSelect .branchModes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mapSelect .branchModes button {
+    padding-inline: 5px;
+  }
 }
 .pathLead {
   margin-top: 32px;
