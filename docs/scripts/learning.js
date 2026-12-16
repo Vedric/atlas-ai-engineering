@@ -318,6 +318,16 @@ const Learn = (() => {
     };
   }
   function restore(stored) {
+    state.puzzles = Studio.keys.filter(
+      (k) => Array.isArray(stored.puzzles) && stored.puzzles.includes(k),
+    );
+    state.hideCC = stored.hideCC === true;
+    state.voiceOff = stored.voiceOff === true;
+    state.systems = Connections.cases
+      .map((_, i) => i)
+      .filter(
+        (i) => Array.isArray(stored.systems) && stored.systems.includes(i),
+      );
     state.track =
       Number.isInteger(stored.track) && plans[stored.track] ? stored.track : 0;
     state.current =
@@ -346,7 +356,7 @@ const Learn = (() => {
   const mini = () =>
     `<a class="learnMini" href="#paths">${badge(undefined, plans[state.track][0])}</a>`;
   function more() {
-    return `<nav class="studyLinks" aria-label="${T("Explorer Atlas", "Explore Atlas")}"><a href="#paths">${I("flow", 18)}${pathName}</a><a href="#tools">${I("layers", 18)}${Toolkit.title} · 20</a><a href="#films">${I("play", 15)}${filmsName} · 12</a></nav>`;
+    return `<nav class="studyLinks" aria-label="${T("Explorer Atlas", "Explore Atlas")}"><a href="#paths">${I("flow", 18)}${pathName}</a><a href="#studio">${I("code", 17)}${Studio.title}</a><a href="#systems">${I("layers", 18)}${Connections.title} · 6</a><a href="#tools">${I("layers", 18)}${Toolkit.title} · 20</a><a href="#films">${I("play", 15)}${filmsName} · 12</a></nav>`;
   }
   function forward() {
     const { target } = stats();
@@ -379,6 +389,7 @@ ${full ? "" : more()}</section>`;
         ),
       ) +
       dashboard(true) +
+      Connections.banner() +
       `<p class="trackNote">${T("Une étape vaut un point. Réussis le test du module, résous l’incident Cloud ou valide les trois décisions du projet. Les films et fiches sont en accès libre.", "Each step earns one point. Pass a module quiz, solve a cloud incident or get all three project decisions right. Films and guides are open resources.")} ${persistent ? T("Progression enregistrée sur ce navigateur.", "Saved in this browser.") : T("Stockage indisponible. Progression limitée à cette session.", "Storage unavailable. Progress lasts for this session only.")}</p>` +
       plans[state.track][2]
         .map(
@@ -450,7 +461,7 @@ ${full ? "" : more()}</section>`;
     if (typeof Path2D === "undefined") return false;
     const ctx = canvas.getContext?.("2d");
     if (!ctx) return false;
-    ctx.setTransform(canvas.width / 1280, 0, 0, canvas.height / 540, 0, 0);
+    ctx.setTransform(canvas.width / 1280, 0, 0, canvas.height / 720, 0, 0);
     Films.paint(ctx, film, time, EN);
     return true;
   }
@@ -459,20 +470,20 @@ ${full ? "" : more()}</section>`;
       intro(
         filmsName,
         T(
-          "Douze cas en 39 secondes chacun. Choisis une question, explore les étapes puis teste le mécanisme.",
-          "Twelve cases, each in 39 seconds. Pick a question, explore the steps and try the mechanism.",
+          "Douze cas en 52 secondes chacun. Choisis une question, explore les étapes puis teste le mécanisme.",
+          "Twelve cases, each in 52 seconds. Pick a question, explore the steps and try the mechanism.",
         ),
       ) +
       `<div class="learnGrid">${Films.ids
         .map((id, i) => {
           const f = episode(id);
-          return `<a class="filmCard" href="#films/${id}"><canvas aria-hidden="true" width="640" height="270"></canvas><div><div class="over">${f.category}</div><h2>${f.title}</h2><p>${f.chapters[0].text}</p><small>${I("play", 13)} 00:39 · 6 ${T("séquences", "scenes")}</small></div></a>`;
+          return `<a class="filmCard" href="#films/${id}"><canvas aria-hidden="true" width="640" height="360"></canvas><div><div class="over">${f.category}</div><h2>${f.title}</h2><p>${f.chapters[0].text}</p><small>${I("play", 13)} 00:52 · 6 ${T("séquences", "scenes")}</small></div></a>`;
         })
         .join("")}</div>` +
       more();
     function paintPosters() {
       all(".filmCard canvas", (canvas, i) => {
-        if (!draw(canvas, episode(Films.ids[i]), [9, 17, 31][i % 3]))
+        if (!draw(canvas, episode(Films.ids[i]), [12, 22, 31][i % 3]))
           canvas.hidden = true;
       });
     }
@@ -495,17 +506,20 @@ ${full ? "" : more()}</section>`;
     main.innerHTML = `<div class="row"><a class="link" href="#films">${I("back")}${filmsName}</a><span class="over">${film.category}</span></div>
  <div class="screening"><article><h1>${film.title}</h1>
  <section class="screen" aria-label="${film.title}">
- <canvas width="1280" height="540" aria-hidden="true"></canvas>
+ <canvas width="1280" height="720" aria-hidden="true"></canvas>
  <div id="filmCaption"></div>
  <div class="screenControls">
  <input id="playhead" type="range" min="0" max="${Films.duration}" value="0" step="0.1" aria-label="${T("Position de lecture", "Playback position")}">
  <div><button id="transport"></button><span id="timecode"></span>
  <select aria-label="${T("Vitesse de lecture", "Playback speed")}" id="pace">${[0.5, 0.75, 1, 1.25, 1.5, 2].map((v) => `<option value="${v}" ${v === 1 ? "selected" : ""}>${v}×</option>`).join("")}</select>
+ <select id="filmVoice" aria-label="${T("Langue de la voix", "Narration language")}"><option value="fr">${T("Voix FR", "Voice FR")}</option><option value="en">${T("Voix EN", "Voice EN")}</option><option value="off">${T("Sans voix", "Voice off")}</option></select>
+ <button id="cc" aria-controls="filmCaption"></button>
  <button id="score" aria-pressed="false">♫ ${sound}</button>
- <button id="expandFilm" aria-pressed="false">${wide}</button></div></div></section>
+ <button id="expandFilm" aria-pressed="false">${wide}</button></div><small role="status" id="voiceState"></small></div></section>
+ <div class="formulaKey"><div class="over">${T("Clé de lecture", "Reading the diagram")}</div><p id="mathTip"></p></div>
  <div class="studyLinks"><a class="btn" href="#${film.route}">${n < 3 ? T("Résoudre le cas Cloud", "Solve the cloud case") : T("Manipuler le schéma", "Try the diagram")} ${I("arrow", 17)}</a>
  ${n < 3 ? `<a href="#tools/${Toolkit.byKey(id).id}">${Toolkit.byKey(id).name}</a>` : `<a href="#module/${n - 3}">${course[n - 3].title}</a>`}</div>
- <p class="trackNote">${T("Chiffres illustratifs. Légendes synchronisées et musique originale facultative. Les sources sont dans le cours associé.", "Illustrative figures. Synchronized captions and optional original music. See the linked lesson for sources.")}</p>
+ <p class="trackNote">${T("Chiffres illustratifs. Voix de synthèse en français et en anglais. Sous-titres dans la langue du site et musique facultative. Les sources sont dans le cours associé.", "Illustrative figures. Synthetic French and English narration. Captions follow the site language. Music is optional. See the linked lesson for sources.")}</p>
  <div class="row filmSwitch">${[-1, 1]
    .map((d) => {
      const dest = episode(Films.ids[n + d]);
@@ -539,6 +553,161 @@ ${full ? "" : more()}</section>`;
       dead = false,
       previous = -1;
     const buttons = main.querySelectorAll(".shotList button");
+    const voice = $("#filmVoice"),
+      cc = $("#cc"),
+      caption = $("#filmCaption"),
+      status = $("#voiceState");
+    const language = EN ? "en" : "fr";
+    let media,
+      attempt = 0,
+      request,
+      voiceReady = false;
+    voice.value = state.voiceOff ? "off" : language;
+    function setCC(value) {
+      caption.hidden = !value;
+      cc.setAttribute("aria-pressed", value);
+      cc.textContent = (value ? "✓ " : "") + T("Sous-titres", "Captions");
+    }
+    setCC(!state.hideCC);
+    cc.onclick = () => {
+      state.hideCC = !caption.hidden;
+      setCC(!state.hideCC);
+      save();
+    };
+    const detach = () => {
+      request?.abort();
+      ++attempt;
+      voiceReady = false;
+      if (media) {
+        media.onended = media.onerror = media.onloadedmetadata = null;
+        media.pause();
+        media.removeAttribute("src");
+        media.load();
+        media = undefined;
+      }
+    };
+    function unavailable() {
+      if (dead) return;
+      const wasPlaying = playing;
+      detach();
+      play.disabled = false;
+      status.textContent = T(
+        "Voix indisponible. Les sous-titres restent accessibles.",
+        "Audio unavailable. You can still use captions.",
+      );
+      voice.value = "off";
+      setCC(true);
+      if (wasPlaying) {
+        base = time;
+        then = performance.now();
+      }
+    }
+    async function loadVoice() {
+      detach();
+      play.disabled = false;
+      status.textContent = "";
+      if (voice.value === "off") return;
+      if (typeof Audio === "undefined" || typeof fetch !== "function")
+        return unavailable();
+      const ref = attempt;
+      play.disabled = true;
+      status.textContent = T("Préparation de la voix…", "Loading narration…");
+      request = new AbortController();
+      const timeout = setTimeout(() => {
+        if (!dead && attempt === ref && !voiceReady) unavailable();
+      }, 12000);
+      try {
+        const r = await fetch(
+          "./assets/voice-" + voice.value + "-" + Math.floor(n / 3) + ".txt",
+          { signal: request.signal },
+        );
+        if (!r.ok) throw Error();
+        const clip = (await r.text())
+          .trim()
+          .split(/\r?\n\r?\n/)
+          [n % 3].replace(/\s/g, "");
+        if (dead || ref !== attempt) return;
+        const a = (media = new Audio());
+        a.preload = "auto";
+        a.preservesPitch = true;
+        a.onerror = () => {
+          if (media === a) unavailable();
+        };
+        a.onended = () => {
+          if (media === a && playing) seek(duration);
+        };
+        a.onloadedmetadata = () => {
+          clearTimeout(timeout);
+          if (media !== a) return;
+          voiceReady = true;
+          play.disabled = false;
+          status.textContent = "";
+        };
+        a.src = "data:audio/mp4;base64," + clip;
+        a.load();
+      } catch {
+        if (attempt === ref) unavailable();
+      }
+    }
+    voice.onchange = () => {
+      pause();
+      state.voiceOff = voice.value === "off";
+      save();
+      loadVoice();
+    };
+    loadVoice();
+    const math = [
+      T(
+        "Le serveur croise le tenant et les droits du lecteur à chaque requête. Il filtre aussi les citations et sépare les entrées de cache.",
+        "The server checks tenant and reader permissions on every request. It also filters citations and isolates cache entries.",
+      ),
+      T(
+        "RRF additionne 1 / (k + r) par liste qui contient le document. Ici k vaut 60 et le premier rang vaut 1. Un document absent apporte zéro. Les listes ont le même poids.",
+        "RRF adds 1 / (k + r) for each list containing the document. Here k is 60 and ranks start at 1. Missing documents contribute zero. Both lists have equal weight.",
+      ),
+      T(
+        "U indique un tirage uniforme en millisecondes. Le premier retry a l’indice i = 0. Le plafond borne l’attente. Respecte aussi le délai du fournisseur et le budget de bout en bout.",
+        "U samples a uniform delay in milliseconds. The first retry uses i = 0. A cap bounds the delay. Respect provider guidance and the end-to-end deadline too.",
+      ),
+      T(
+        "Le point désigne le produit scalaire et les doubles barres la norme euclidienne. Le cosinus est indéfini pour un vecteur nul. Aucun seuil de pertinence n’est universel.",
+        "The dot denotes a dot product and double bars the Euclidean norm. Zero vectors have no defined cosine similarity. There is no universal relevance threshold.",
+      ),
+      T(
+        "F compte les affirmations appuyées parmi celles du résumé. C compte les faits attendus présents parmi ceux de la référence. Définis la règle quand le dénominateur est nul.",
+        "F measures supported claims among summary claims. C measures covered facts among expected facts. Set a policy for zero denominators.",
+      ),
+      T(
+        "Une clé identifie une opération métier. Enregistre aussi l’empreinte des paramètres et le résultat. La durée de validité et les garanties dépendent du fournisseur.",
+        "One key identifies a business operation. Store a fingerprint of its parameters and the outcome. Expiry and guarantees depend on the provider.",
+      ),
+      T(
+        "FP compte les fausses alertes et FN les urgences manquées. Le coût en euros ne couvre ici que ces deux erreurs. Seuls trois seuils sont comparés.",
+        "FP counts false alarms and FN counts missed emergencies. This cost in euros covers just these errors. Only three thresholds are compared.",
+      ),
+      T(
+        "Pour une tête, s = QKᵀ / √dₖ avant masquage. Chaque ligne de softmax donne des poids de somme 1. Ici les valeurs sont scalaires et aucun token n’est masqué.",
+        "For one head, s = QKᵀ / √dₖ before masking. Each softmax row sums to one. The example uses scalar values with no masked tokens.",
+      ),
+      T(
+        "Pour LoRA classique, ΔW = (α / r) BA. On entraîne r × (entrée + sortie) paramètres par projection, hors biais. Les poids gelés occupent toujours de la mémoire.",
+        "In classic LoRA, ΔW = (α / r) BA. Each projection trains r × (input + output) parameters, excluding biases. Frozen weights still occupy memory.",
+      ),
+      T(
+        "Le facteur 2 compte clés et valeurs. Multiplie couches L, têtes KV H, dimension par tête D, tokens conservés T et octets par élément b. Somme sur les séquences puis divise par 2³⁰ pour obtenir des Gio. Hors fragmentation.",
+        "The factor 2 counts keys and values. Multiply layers L, KV heads H, head dimension D, cached tokens T and bytes per element b. Sum across sequences and divide by 2³⁰ for GiB. Excludes fragmentation.",
+      ),
+      T(
+        "Une décision positive requiert ici deux conditions simultanées. Si une permission est inconnue ou révoquée, le serveur refuse la lecture.",
+        "A positive decision needs both conditions. If a permission is unknown or revoked, the server denies the read.",
+      ),
+      T(
+        "A et B démarrent ensemble. G attend les deux résultats. En cas de départ décalé, compare les heures de fin et ajoute aussi les temps d’attente hors des spans.",
+        "A and B start together. G waits for both. With staggered starts, compare end times and include waits outside the spans.",
+      ),
+    ][n];
+    $("#mathTip").textContent = math;
+
     function silence() {
       if (source) {
         source.stop();
@@ -552,7 +721,10 @@ ${full ? "" : more()}</section>`;
       source = ctx.createBufferSource();
       source.buffer = buffer;
       source.playbackRate.value = speed;
-      source.connect(ctx.destination);
+      const gain = ctx.createGain();
+      gain.gain.value = voiceReady ? 0.22 : 0.7;
+      source.connect(gain);
+      gain.connect(ctx.destination);
       source.start(0, time);
     }
     function paint(force = false) {
@@ -563,12 +735,17 @@ ${full ? "" : more()}</section>`;
         // A paused chapter uses a settled illustration while the clock stays at the exact cue.
         const pos =
           still || (!playing && time === c.at)
-            ? Math.min(duration, c.at + (index > 0 && index < 5 ? 5.7 : 3.5))
+            ? Math.min(duration, c.at + (index > 0 ? 5.7 : 4.9))
             : time;
         if (!draw(canvas, film, pos)) canvas.hidden = true;
       }
+      const line =
+        (!playing && (time === c.at || time === duration)) || still
+          ? c.text
+          : (film.cues.find(([from, to]) => time >= from && time < to)?.[2] ??
+            "");
+      if (caption.textContent !== line) caption.textContent = line;
       if (index !== last) {
-        $("#filmCaption").textContent = c.text;
         buttons.forEach((b, j) => b.setAttribute("aria-pressed", j === index));
         last = index;
       }
@@ -591,16 +768,16 @@ ${full ? "" : more()}</section>`;
     }
     function frame(now) {
       if (!playing || dead) return;
-      time = Math.min(
-        duration,
-        base + (Math.max(0, now - then) * speed) / 1000,
-      );
+      time = voiceReady
+        ? Math.min(duration, media.currentTime)
+        : Math.min(duration, base + (Math.max(0, now - then) * speed) / 1000);
       paint();
       if (time >= duration) pause();
       else handle = requestAnimationFrame(frame);
     }
     function pause() {
       playing = false;
+      media?.pause();
       cancelAnimationFrame(handle);
       silence();
       update();
@@ -609,6 +786,10 @@ ${full ? "" : more()}</section>`;
       time = Math.min(duration, Math.max(0, pos));
       base = time;
       then = performance.now();
+      if (voiceReady) {
+        media.playbackRate = speed;
+        media.currentTime = time;
+      }
       if (time >= duration) pause();
       sync();
       paint(true);
@@ -618,6 +799,13 @@ ${full ? "" : more()}</section>`;
       if (playing) return pause();
       playing = true;
       seek(time >= duration ? 0 : time);
+      if (voiceReady) {
+        const a = media;
+        a.play().catch((err) => {
+          if (playing && !dead && media === a && err.name !== "AbortError")
+            unavailable();
+        });
+      }
       handle = requestAnimationFrame(frame);
     };
     canvas.onclick = () => play.click();
@@ -682,6 +870,7 @@ ${full ? "" : more()}</section>`;
     pauseActive = pause;
     dispose = () => {
       dead = true;
+      detach();
       pause();
       ctx?.close().catch(() => {});
       document.body.classList.remove("filmOpen");
@@ -691,9 +880,11 @@ ${full ? "" : more()}</section>`;
   }
 
   function setup() {
+    state.systems ??= [];
+    state.puzzles ??= [];
     $(".colophon section")?.insertAdjacentHTML(
       "beforeend",
-      `<a href="#paths">${pathName}</a><a href="#tools">${Toolkit.title}</a><a href="#films">${filmsName}</a>`,
+      `<a href="#paths">${pathName}</a><a href="#studio">${I("code", 17)}${Studio.title}</a><a href="#systems">${Connections.title}</a><a href="#tools">${Toolkit.title}</a><a href="#films">${filmsName}</a>`,
     );
     main.addEventListener("change", (ev) => {
       if (ev.target.id !== "track") return;
@@ -730,6 +921,8 @@ ${full ? "" : more()}</section>`;
     });
   }
   function view(p, n) {
+    if (p === "studio") return Studio.view(n);
+    if (p === "systems") return Connections.view(n);
     if (p === "tools") return Toolkit.view(n);
     if (p === "compare") return Toolkit.compare(n);
     if (p === "paths") return paths(n);
@@ -864,6 +1057,7 @@ ${full ? "" : more()}</section>`;
 
   function enhance(p, n) {
     if (p === "module" && course[+n]) toolDecision(+n);
+    Connections.enhance(p, n);
     const path = p + "/" + n,
       k = keyOf(path);
     if (k !== undefined) {
@@ -879,7 +1073,7 @@ ${full ? "" : more()}</section>`;
       if (f)
         head.insertAdjacentHTML(
           "afterend",
-          `<div class="lessonStrip">${mini()}<a href="#films/${id}" class="filmJump">${I("play", 16)}<span><small>${T("Film", "Film")} · 00:39</small>${f.title}</span></a>${p === "cloud" ? `<a class="link" href="#tools/${Toolkit.byKey(n).id}">${Toolkit.byKey(n).name} ${I("chev", 16)}</a>` : ""}</div>`,
+          `<div class="lessonStrip">${mini()}<a href="#films/${id}" class="filmJump">${I("play", 16)}<span><small>${T("Film", "Film")} · 00:52</small>${f.title}</span></a>${p === "cloud" ? `<a class="link" href="#tools/${Toolkit.byKey(n).id}">${Toolkit.byKey(n).name} ${I("chev", 16)}</a>` : ""}</div>`,
         );
     }
     if (p === "journal")
@@ -887,7 +1081,7 @@ ${full ? "" : more()}</section>`;
         .querySelector(".intro")
         ?.insertAdjacentHTML(
           "afterend",
-          `<section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Cinq parcours, trois projets et douze films", "Five paths, three projects and twelve films")}</h2><p>${T("Les logos ouvrent désormais les fiches du guide. Compare les outils et reprends ta formation à la prochaine étape.", "Logos now open field guides. Compare tools and resume your next step.")}</p>${more()}</section>`,
+          `<section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Six architectures et douze films commentés", "Six architectures and twelve narrated films")}</h2><p>${T("Suis une requête entre les outils, examine les captures documentées et teste les cas limites en Python.", "Follow a request across tools, explore documented interfaces and test edge cases in Python.")}</p>${more()}</section>`,
         );
     if (["schemas", "cloud"].includes(p) && !head)
       main.insertAdjacentHTML("beforeend", more());
@@ -898,6 +1092,8 @@ ${full ? "" : more()}</section>`;
       [Toolkit.title, "Atlas", "tools", ""],
       [filmsName, "Atlas", "films", ""],
       ...Toolkit.search(),
+      ...Connections.search(),
+      ...Studio.search(),
       ...projects.map((p, i) => [
         p.title,
         T("Projet", "Project"),
