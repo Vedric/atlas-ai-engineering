@@ -1,0 +1,809 @@
+const Learn = (() => {
+  const T = tr;
+  const projects = [
+    {
+      title: T("Une baseline sans fuite", "A leakage-free baseline"),
+      links: [3],
+      source: "https://scikit-learn.org/stable/modules/cross_validation.html",
+      summary: T(
+        "Prévoir les impayés dès la signature pour de nouveaux clients. Dans 1 200 dossiers, un même client peut apparaître plusieurs fois. Les données sont supposées stables dans le temps.",
+        "Predict missed payments at signing for new customers. A customer can appear more than once in 1,200 records. Assume stable conditions over time.",
+      ),
+      decisions: T(
+        [
+          [
+            "Quelles données conserver à la signature ?",
+            [
+              "Le montant et les relances futures",
+              "Le montant et la durée contractuelle",
+              "Le total finalement payé",
+            ],
+            1,
+            "Les relances et le paiement final révèlent le futur. Reconstitue les données telles qu’elles existaient à la date de décision.",
+          ],
+          [
+            "Comment isoler le test ?",
+            [
+              "Réserver des clients entiers",
+              "Tirer les lignes au hasard",
+              "Garder la dernière facture de chaque client",
+            ],
+            0,
+            "Des lignes d’un client déjà vu peuvent gonfler le score. Vérifie que les identifiants sont disjoints. Si la distribution évolue, intègre aussi l’ordre temporel.",
+          ],
+          [
+            "Où apprendre les moyennes du scaler ?",
+            [
+              "Avant tout découpage",
+              "Sur le test pour l’adapter",
+              "Sur le train de chaque fold",
+            ],
+            2,
+            "Dans un Pipeline, fit apprend sur le train et transform applique les paramètres aux autres lignes. Après le choix du modèle, mesurer une seule fois sur le test indépendant.",
+          ],
+        ],
+        [
+          [
+            "Which data is available at signing?",
+            [
+              "Amount and future reminders",
+              "Amount and contract term",
+              "Total eventually paid",
+            ],
+            1,
+            "Reminders and final payments leak the future. Reconstruct features as they were known at decision time.",
+          ],
+          [
+            "How should you hold out a test set?",
+            [
+              "Reserve entire customers",
+              "Randomly sample rows",
+              "Keep the last invoice for each customer",
+            ],
+            0,
+            "Previously seen customers can inflate scores. Verify disjoint IDs. If conditions change over time, account for chronology too.",
+          ],
+          [
+            "Where should the scaler learn its means?",
+            [
+              "Before splitting",
+              "On the test set for adaptation",
+              "On each fold’s training split",
+            ],
+            2,
+            "In a Pipeline, fit learns from training data and transform applies those parameters elsewhere. Use the independent test once after model selection.",
+          ],
+        ],
+      ),
+    },
+    {
+      title: T("Localiser une erreur RAG", "Isolate a RAG failure"),
+      links: [0, 1],
+      source:
+        "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/",
+      summary: T(
+        "Le support teste 100 questions avec une seule clause de référence par question. Sur 80 questions, la bonne clause figure dans les cinq premiers résultats. Sur ces 80, seules 60 réponses sont justes et justifiées.",
+        "Support tests 100 questions with one reference clause each. For 80 questions the right clause appears in the top five. Only 60 of those 80 answers are correct and supported.",
+      ),
+      decisions: T(
+        [
+          [
+            "Quel est le Recall@5 moyen ?",
+            ["60 %", "75 %", "80 %"],
+            2,
+            "Chaque question attend une clause. On la retrouve 80 fois sur 100. Avec plusieurs clauses pertinentes, il faudrait mesurer la fraction retrouvée pour chaque requête.",
+          ],
+          [
+            "Quel taux de réussite observe-t-on quand la clause est présente ?",
+            ["75 %", "60 %", "80 %"],
+            0,
+            "60 / 80 = 75 %. Ce taux est conditionnel. Les 20 réponses ratées malgré une bonne recherche méritent une analyse séparée.",
+          ],
+          [
+            "Que vérifier avant de changer de modèle ?",
+            [
+              "Doubler systématiquement le top_k",
+              "Rejouer les échecs avec la clause seule, puis avec le contexte envoyé",
+              "Réentraîner sur le test",
+            ],
+            1,
+            "Contrôle le contexte réellement envoyé, une éventuelle troncature et les versions concurrentes. Compare ensuite les deux sorties sur les mêmes questions et garde un lot inédit pour confirmer.",
+          ],
+        ],
+        [
+          [
+            "What is mean Recall@5?",
+            ["60%", "75%", "80%"],
+            2,
+            "Each query expects one clause. It appears 80 times out of 100. With multiple relevant clauses, compute the retrieved fraction per query.",
+          ],
+          [
+            "What is the success rate when the clause is present?",
+            ["75%", "60%", "80%"],
+            0,
+            "60 / 80 = 75%. This rate is conditional. Investigate the 20 failures with successful retrieval separately.",
+          ],
+          [
+            "What should you check before switching models?",
+            [
+              "Always double top_k",
+              "Replay failures with the clause alone and with the context actually sent",
+              "Retrain on the test set",
+            ],
+            1,
+            "Check the delivered context, truncation and conflicting versions. Compare outputs on the same questions and confirm on a fresh set.",
+          ],
+        ],
+      ),
+    },
+    {
+      title: T("Suspendre ou étendre un canary", "Pause or expand a canary"),
+      links: [7, 8],
+      source: "https://sre.google/workbook/canarying-releases/",
+      summary: T(
+        "Sur deux cohortes comparables de 1 000 requêtes, le p95 passe de 1,3 s à 1,9 s. Le plafond est de 1,5 s. La qualité moyenne progresse de 86 % à 89 %, mais une citation non autorisée est confirmée sur le canary. La version stable a été vérifiée.",
+        "Across two comparable groups of 1,000 requests, p95 rises from 1.3 s to 1.9 s against a 1.5 s limit. Average quality improves from 86% to 89%, but a restricted citation is confirmed on the canary. The stable version has been verified.",
+      ),
+      decisions: T(
+        [
+          [
+            "Quelle décision immédiate ?",
+            [
+              "Passer à 50 % du trafic",
+              "Attendre une seconde fuite",
+              "Couper le canary et ouvrir un incident",
+            ],
+            2,
+            "Reviens à la version vérifiée, isole les caches concernés et préserve des preuves minimales. Évalue le périmètre de l’exposition. Un gain moyen ne compense pas une violation d’accès.",
+          ],
+          [
+            "Comment calculer le p95 combiné ?",
+            [
+              "Faire la moyenne des deux p95",
+              "Repartir des durées brutes ou de buckets compatibles",
+              "Prendre le plus haut p95",
+            ],
+            1,
+            "Les percentiles ne s’additionnent pas. Les durées permettent de recalculer le quantile et les histogrammes compatibles d’en donner une estimation. Surveille aussi le canary séparément.",
+          ],
+          [
+            "Quelle preuve demander avant reprise ?",
+            [
+              "Tests de révocation et d’isolation réussis, p95 dans la cible, reprise graduelle surveillée",
+              "Trois réponses correctes",
+              "Un coût moyen en baisse",
+            ],
+            0,
+            "Reproduis le défaut, vérifie la correction sur le chemin complet, puis rejoue une charge représentative avec des critères d’arrêt. Un échantillon sans fuite ne prouve pas l’absence de risque.",
+          ],
+        ],
+        [
+          [
+            "What should happen immediately?",
+            [
+              "Move to 50% traffic",
+              "Wait for another leak",
+              "Stop the canary and open an incident",
+            ],
+            2,
+            "Return to the verified release, isolate affected caches and preserve minimal evidence. Assess exposure. Better averages cannot offset an access violation.",
+          ],
+          [
+            "How can you get a combined p95?",
+            [
+              "Average both p95s",
+              "Use raw durations or compatible histogram buckets",
+              "Use the higher p95",
+            ],
+            1,
+            "Percentiles are not additive. Recompute from raw data or estimate from compatible histograms. Keep the canary visible separately.",
+          ],
+          [
+            "What evidence should precede a restart?",
+            [
+              "Isolation and revocation tests pass, p95 meets target and a monitored ramp is ready",
+              "Three successful answers",
+              "Lower average cost",
+            ],
+            0,
+            "Reproduce the failure, verify the entire corrected path and replay representative traffic with stop conditions. A clean sample cannot prove zero risk.",
+          ],
+        ],
+      ),
+    },
+  ];
+  const stages = [
+    T("Fondamentaux", "Foundations"),
+    T("Avancé", "Advanced"),
+    T("Expert et production", "Expert and production"),
+  ];
+  const clouds = ["aws", "azure", "gcp"];
+  const plans = [
+    [
+      T("Parcours complet", "Complete path"),
+      T(
+        "Des données à l’exploitation d’une plateforme IA.",
+        "From data preparation to operating an AI platform.",
+      ),
+      [
+        [3, 4, "p0"],
+        [0, 1, 5, 2, "p1", 7, 8],
+        [6, ...clouds, "p2"],
+      ],
+    ],
+    [
+      "AI Engineer",
+      T(
+        "Construire et évaluer un assistant qui cite ses sources.",
+        "Build and evaluate an assistant that cites its sources.",
+      ),
+      [
+        [3, 4, "p0"],
+        [0, 1, "p1", 5, 2, 7, 8],
+        ["azure", "p2"],
+      ],
+    ],
+    [
+      "AI Platform Engineer",
+      T(
+        "Dimensionner le serving et piloter une mise en production.",
+        "Plan serving capacity and roll out a model safely.",
+      ),
+      [
+        [3, 4],
+        [0, 1, 2, 8, 7],
+        [6, ...clouds, "p2"],
+      ],
+    ],
+    [
+      "AI Security Engineer",
+      T(
+        "Protéger l’accès aux documents et contrôler les actions.",
+        "Protect document access and govern tool use.",
+      ),
+      [
+        [3, "p0"],
+        [0, 1, 2, 7, 8],
+        ["aws", "azure", "p2"],
+      ],
+    ],
+    [
+      "Cloud AI",
+      T(
+        "Comparer les architectures et traiter trois incidents Cloud.",
+        "Compare architectures and handle three cloud incidents.",
+      ),
+      [[3, 4], [0, 1, 7, 8], clouds],
+    ],
+  ];
+  function route(k) {
+    return typeof k === "number"
+      ? "module/" + k
+      : clouds.includes(k)
+        ? "cloud/" + k
+        : "project/" + k[1];
+  }
+  function title(k) {
+    return typeof k === "number"
+      ? course[k].title
+      : clouds.includes(k)
+        ? Cloud.title(k)
+        : projects[k[1]].title;
+  }
+  const keyOf = (path) => plans[0][2].flat().find((k) => route(k) === path);
+  const isProject = (k) => typeof k === "string" && k.startsWith("p");
+  const projectScore = (i) =>
+    [0, 1, 2].filter((j) => state.projects.includes(3 * i + j)).length;
+  function done(k) {
+    return typeof k === "number"
+      ? state.done.includes(k)
+      : isProject(k)
+        ? projectScore(+k[1]) === 3
+        : state.cloud.includes(clouds.indexOf(k));
+  }
+  const started = (k) =>
+    typeof k === "number"
+      ? state.visited.includes(k)
+      : state.seen.includes(route(k));
+  function stats(keys = plans[state.track][2].flat()) {
+    const total = keys.length,
+      passed = keys.filter(done).length;
+    const pending = keys.filter((k) => !done(k)),
+      target = pending.find((k) => route(k) === state.current) ?? pending[0];
+    return {
+      passed,
+      total,
+      percent: Math.round((100 * passed) / total),
+      target,
+    };
+  }
+  function restore(stored) {
+    state.track =
+      Number.isInteger(stored.track) && plans[stored.track] ? stored.track : 0;
+    state.current =
+      keyOf(stored.current) !== undefined
+        ? stored.current
+        : stored.current === null || state.last === null
+          ? null
+          : "module/" + state.last;
+    state.seen = plans[0][2]
+      .flat()
+      .map(route)
+      .filter(
+        (path) => Array.isArray(stored.seen) && stored.seen.includes(path),
+      );
+  }
+  const next = () => {
+    const { target } = stats();
+    return target === undefined ? "entretiens" : route(target);
+  };
+  const pathName = T("Parcours de formation", "Learning paths");
+  const filmsName = T("Les films d’Atlas", "Atlas films");
+  const badge = (keys, label) => {
+    const { passed, total, percent } = stats(keys);
+    return `<div class="meterHead"><b>${label}</b><span>${passed} / ${total} · ${percent} %</span></div><progress class="trackMeter" aria-label="${label}" value="${passed}" max="${total}">${percent}%</progress>`;
+  };
+  const mini = () =>
+    `<a class="learnMini" href="#paths">${badge(undefined, plans[state.track][0])}</a>`;
+  function more() {
+    return `<nav class="studyLinks" aria-label="${T("Explorer Atlas", "Explore Atlas")}"><a href="#paths">${I("flow", 18)}${pathName}</a><a href="#tools">${I("layers", 18)}${Toolkit.title} · 20</a><a href="#films">${I("play", 15)}${filmsName} · 12</a></nav>`;
+  }
+  function forward() {
+    const { target } = stats();
+    return `<a class="btn" href="#${next()}">${target === undefined ? T("Préparer un entretien", "Interview practice") : title(target)} ${I("arrow", 17)}</a>`;
+  }
+  function dashboard(full = false) {
+    const [label, desc, levels] = plans[state.track],
+      { percent, target } = stats();
+    return `<section class="learnBoard">
+<div class="boardTop"><div><div class="over">${T("Mon objectif", "My goal")}</div>
+<select id="track" aria-label="${T("Choisir mon parcours", "Choose my path")}">${plans.map(([l], i) => `<option value="${i}" ${i === state.track ? "selected" : ""}>${l}</option>`).join("")}</select><p>${desc}</p></div>
+<div class="boardProgress">${badge(undefined, T("Progression", "Progress"))}<p>${percent === 100 ? T("Parcours terminé", "Path complete") : started(target) ? T("Reprendre", "Resume") : T("Prochaine étape", "Up next")}</p>${forward()}</div></div>
+<div class="boardLevels">${levels.map((keys, i) => `<a href="#paths/${i}">${badge(keys, stages[i])}</a>`).join("")}</div>
+${full ? "" : more()}</section>`;
+  }
+  const status = (k) =>
+    done(k)
+      ? T("Validé", "Passed")
+      : started(k)
+        ? T("En cours", "In progress")
+        : T("À commencer", "Not started");
+  function paths(n) {
+    const { target } = stats();
+    main.innerHTML =
+      intro(
+        pathName,
+        T(
+          "Choisis un objectif. Les validations communes sont conservées et toutes les étapes restent accessibles.",
+          "Choose a goal. Shared credits carry over and all steps stay available.",
+        ),
+      ) +
+      dashboard(true) +
+      `<p class="trackNote">${T("Une étape vaut un point. Réussis le test du module, résous l’incident Cloud ou valide les trois décisions du projet. Les films et fiches sont en accès libre.", "Each step earns one point. Pass a module quiz, solve a cloud incident or get all three project decisions right. Films and guides are open resources.")} ${persistent ? T("Progression enregistrée sur ce navigateur.", "Saved in this browser.") : T("Stockage indisponible. Progression limitée à cette session.", "Storage unavailable. Progress lasts for this session only.")}</p>` +
+      plans[state.track][2]
+        .map(
+          (keys, i) =>
+            `<section class="trackSection" id="level${i}" tabindex="-1"><div class="over">${T("Niveau", "Level")} 0${i + 1}</div><h2>${stages[i]}</h2>${keys.map((k) => `<a href="#${route(k)}" class="pathStep ${k === target ? "upNext" : ""}"><span>${I(done(k) ? "check" : isProject(k) ? "lab" : typeof k === "number" ? "book" : "cloud", 21)}</span><div><small>${typeof k === "number" ? "Module" : isProject(k) ? T("Projet guidé", "Guided project") + " · " + projectScore(+k[1]) + "/3" : "Cloud"}</small><b>${title(k)}</b></div><small>${k === target ? T("À suivre", "Up next") : status(k)}</small>${I("chev", 16)}</a>`).join("")}</section>`,
+        )
+        .join("") +
+      more();
+    if (["0", "1", "2"].includes(n))
+      requestAnimationFrame(() => {
+        const el = $("#level" + n);
+        if (el) {
+          el.focus({ preventScroll: true });
+          moveTo(el);
+        }
+      });
+    return pathName;
+  }
+
+  function refresh() {
+    all(
+      ".learnMini",
+      (el) => (el.innerHTML = badge(undefined, plans[state.track][0])),
+    );
+  }
+  function project(i) {
+    const p = projects[i];
+    if (!p) return paths();
+    const steps = p.decisions
+      .map(([q, opts, right, why], j) => {
+        const passed = state.projects.includes(3 * i + j);
+        return `<section class="panel decision"><div class="over">${T("Décision", "Decision")} 0${j + 1} / 03</div><h2>${q}</h2><div class="gap">${opts.map((answer, k) => `<button class="opt" aria-pressed="${passed && k === right}">${I(passed && k === right ? "check" : "circle", 18)}${answer}</button>`).join("")}</div><div aria-live="polite">${passed ? `<div class="response good">${why}</div>` : ""}</div></section>`;
+      })
+      .join("");
+    main.innerHTML = `<a class="link" href="#paths">${I("back")}${pathName}</a>${intro(p.title, p.summary)}
+ <div class="projectWork">${mini()}<p class="trackNote">${T("Projet guidé · Données simulées", "Guided project · Simulated data")} · <strong id="projectTotal" role="status">${projectScore(i)} / 3</strong></p>${steps}
+ <div id="projectNext">${projectScore(i) === 3 ? forward() : ""}</div>
+ <div class="panel"><h3>${T("Pour réviser", "Review")}</h3><div class="studyLinks">${p.links.map((n) => `<a href="#module/${n}">${course[n].title}${I("arrow", 16)}</a>`).join("")}</div><a class="source" href="${p.source}" target="_blank" rel="noopener noreferrer">${["scikit-learn · Cross-validation", "Ragas · Context Recall", "Google SRE · Canarying Releases"][i]}${I("external", 17)}</a></div></div>`;
+    all(".decision", (section, j) => {
+      const [, opts, right, why] = p.decisions[j],
+        buttons = section.querySelectorAll("button");
+      buttons.forEach(
+        (b, k) =>
+          (b.onclick = () => {
+            const pass = k === right,
+              key = 3 * i + j;
+            if (pass && !state.projects.includes(key)) {
+              state.projects.push(key);
+              save();
+              refresh();
+              $("#projectTotal").textContent = projectScore(i) + " / 3";
+              if (projectScore(i) === 3)
+                $("#projectNext").innerHTML = forward();
+            }
+            buttons.forEach((btn, v) => {
+              btn.setAttribute("aria-pressed", k === v);
+              btn.innerHTML =
+                I(k === v && pass ? "check" : "circle", 18) + opts[v];
+            });
+            section.lastElementChild.innerHTML = `<div class="response ${pass ? "good" : "bad"}"><strong>${pass ? T("Décision validée. ", "Decision confirmed. ") : T("À revoir. ", "Try again. ")}</strong>${why}</div>`;
+          }),
+      );
+    });
+    return p.title;
+  }
+  const episode = (id) => Films.info(id, EN);
+  const stamp = (n) => "0:" + String(Math.floor(n)).padStart(2, "0");
+  function draw(canvas, film, time) {
+    if (typeof Path2D === "undefined") return false;
+    const ctx = canvas.getContext?.("2d");
+    if (!ctx) return false;
+    ctx.setTransform(canvas.width / 1280, 0, 0, canvas.height / 540, 0, 0);
+    Films.paint(ctx, film, time, EN);
+    return true;
+  }
+  function library() {
+    main.innerHTML =
+      intro(
+        filmsName,
+        T(
+          "Douze cas en 39 secondes chacun. Choisis une question, explore les étapes puis teste le mécanisme.",
+          "Twelve cases, each in 39 seconds. Pick a question, explore the steps and try the mechanism.",
+        ),
+      ) +
+      `<div class="learnGrid">${Films.ids
+        .map((id, i) => {
+          const f = episode(id);
+          return `<a class="filmCard" href="#films/${id}"><canvas aria-hidden="true" width="640" height="270"></canvas><div><div class="over">${f.category}</div><h2>${f.title}</h2><p>${f.chapters[0].text}</p><small>${I("play", 13)} 00:39 · 6 ${T("séquences", "scenes")}</small></div></a>`;
+        })
+        .join("")}</div>` +
+      more();
+    function paintPosters() {
+      all(".filmCard canvas", (canvas, i) => {
+        if (!draw(canvas, episode(Films.ids[i]), [9, 17, 31][i % 3]))
+          canvas.hidden = true;
+      });
+    }
+    paintPosters();
+    document.fonts?.ready.then(paintPosters);
+    return filmsName;
+  }
+  let dispose, pauseActive;
+  function stop() {
+    dispose?.();
+    dispose = null;
+    pauseActive = null;
+  }
+  function films(id) {
+    const film = episode(id);
+    if (!film) return library();
+    const { n, chapters } = film;
+    const sound = T("Musique", "Music"),
+      wide = T("Agrandir", "Expand");
+    main.innerHTML = `<div class="row"><a class="link" href="#films">${I("back")}${filmsName}</a><span class="over">${film.category}</span></div>
+ <div class="screening"><article><h1>${film.title}</h1>
+ <section class="screen" aria-label="${film.title}">
+ <canvas width="1280" height="540" aria-hidden="true"></canvas>
+ <div id="filmCaption"></div>
+ <div class="screenControls">
+ <input id="playhead" type="range" min="0" max="${Films.duration}" value="0" step="0.1" aria-label="${T("Position de lecture", "Playback position")}">
+ <div><button id="transport"></button><span id="timecode"></span>
+ <select aria-label="${T("Vitesse de lecture", "Playback speed")}" id="pace">${[0.5, 0.75, 1, 1.25, 1.5, 2].map((v) => `<option value="${v}" ${v === 1 ? "selected" : ""}>${v}×</option>`).join("")}</select>
+ <button id="score" aria-pressed="false">♫ ${sound}</button>
+ <button id="expandFilm" aria-pressed="false">${wide}</button></div></div></section>
+ <div class="studyLinks"><a class="btn" href="#${film.route}">${n < 3 ? T("Résoudre le cas Cloud", "Solve the cloud case") : T("Manipuler le schéma", "Try the diagram")} ${I("arrow", 17)}</a>
+ ${n < 3 ? `<a href="#tools/${Toolkit.byKey(id).id}">${Toolkit.byKey(id).name}</a>` : `<a href="#module/${n - 3}">${course[n - 3].title}</a>`}</div>
+ <p class="trackNote">${T("Chiffres illustratifs. Légendes synchronisées et musique originale facultative. Les sources sont dans le cours associé.", "Illustrative figures. Synchronized captions and optional original music. See the linked lesson for sources.")}</p>
+ <div class="row filmSwitch">${[-1, 1]
+   .map((d) => {
+     const dest = episode(Films.ids[n + d]);
+     return dest
+       ? `<a class="link" href="#films/${dest.id}">${d < 0 ? I("back") : ""}${dest.title}${d > 0 ? I("chev") : ""}</a>`
+       : "";
+   })
+   .join("")}</div>
+ </article>
+ <aside class="panel shotList"><h2>${T("Séquences", "Scenes")}</h2>${chapters.map((c) => `<button><small>${stamp(c.at)}</small><b>${c.title}</b></button>`).join("")}</aside></div>
+ <details class="panel scriptText"><summary>${T("Transcription complète", "Full transcript")}</summary>${chapters.map((c) => `<h3>${stamp(c.at)} · ${c.title}</h3><p>${c.text}</p>`).join("")}</details>`;
+    const canvas = $(".screen canvas"),
+      screen = $(".screen"),
+      cursor = $("#playhead"),
+      play = $("#transport"),
+      audioBtn = $("#score"),
+      pace = $("#pace"),
+      expand = $("#expandFilm"),
+      duration = Films.duration;
+    let time = 0,
+      speed = 1,
+      last = -1,
+      playing = false,
+      muted = true,
+      ctx,
+      source,
+      buffer,
+      handle,
+      base,
+      then,
+      dead = false,
+      previous = -1;
+    const buttons = main.querySelectorAll(".shotList button");
+    function silence() {
+      if (source) {
+        source.stop();
+        source.disconnect();
+        source = null;
+      }
+    }
+    function sync() {
+      silence();
+      if (!ctx || muted || !playing || time >= duration) return;
+      source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.playbackRate.value = speed;
+      source.connect(ctx.destination);
+      source.start(0, time);
+    }
+    function paint(force = false) {
+      const index = Films.shot(time),
+        c = chapters[index];
+      const still = reduced();
+      if (!still || index !== last || force) {
+        const pos = still
+          ? Math.min(duration, c.at + (index > 0 && index < 5 ? 5.7 : 3.5))
+          : time;
+        if (!draw(canvas, film, pos)) canvas.hidden = true;
+      }
+      if (index !== last) {
+        $("#filmCaption").textContent = c.text;
+        buttons.forEach((b, j) => b.setAttribute("aria-pressed", j === index));
+        last = index;
+      }
+      if (force || previous !== Math.floor(time * 10)) {
+        cursor.value = time;
+        cursor.setAttribute(
+          "aria-valuetext",
+          stamp(time) + " / " + stamp(duration),
+        );
+        $("#timecode").textContent = stamp(time) + " / " + stamp(duration);
+        previous = Math.floor(time * 10);
+      }
+    }
+    function update() {
+      play.innerHTML = playing
+        ? T("Pause", "Pause")
+        : time >= duration
+          ? I("repeat", 15) + T("Revoir", "Replay")
+          : I("play", 14) + T("Lecture", "Play");
+    }
+    function frame(now) {
+      if (!playing || dead) return;
+      time = Math.min(
+        duration,
+        base + (Math.max(0, now - then) * speed) / 1000,
+      );
+      paint();
+      if (time >= duration) pause();
+      else handle = requestAnimationFrame(frame);
+    }
+    function pause() {
+      playing = false;
+      cancelAnimationFrame(handle);
+      silence();
+      update();
+    }
+    function seek(pos) {
+      time = Math.min(duration, Math.max(0, pos));
+      base = time;
+      then = performance.now();
+      if (time >= duration) pause();
+      sync();
+      paint(true);
+      update();
+    }
+    play.onclick = () => {
+      if (playing) return pause();
+      playing = true;
+      seek(time >= duration ? 0 : time);
+      handle = requestAnimationFrame(frame);
+    };
+    canvas.onclick = () => play.click();
+    cursor.oninput = () => seek(+cursor.value);
+    pace.onchange = () => {
+      speed = +pace.value;
+      seek(time);
+    };
+    buttons.forEach(
+      (b, j) =>
+        (b.onclick = () => {
+          seek(chapters[j].at + (playing ? 0 : j === 0 ? 0 : 2.9));
+          if (screen.getBoundingClientRect().bottom < 100) moveTo(screen);
+        }),
+    );
+    audioBtn.onclick = async () => {
+      try {
+        if (!ctx) {
+          ctx = new AudioContext();
+          const data = Films.score(n);
+          buffer = ctx.createBuffer(1, data.length, Films.rate);
+          buffer.copyToChannel(data, 0);
+        }
+        if (ctx.state === "suspended") await ctx.resume();
+        if (dead) return;
+        muted = !muted;
+        audioBtn.setAttribute("aria-pressed", !muted);
+        seek(time);
+      } catch {
+        audioBtn.disabled = true;
+        audioBtn.textContent = T("Son indisponible", "Audio unavailable");
+        silence();
+      }
+    };
+    const toggle = () => {
+      const big = screen.classList.toggle("expandedFilm");
+      document.body.classList.toggle("filmOpen", big);
+      expand.setAttribute("aria-pressed", big);
+      expand.textContent = big ? T("Réduire", "Shrink") : wide;
+      if (big) expand.focus({ preventScroll: true });
+    };
+    expand.onclick = toggle;
+    const escape = (ev) => {
+      if (screen.classList.contains("expandedFilm")) {
+        if (ev.key === "Escape") toggle();
+        if (
+          ev.key === "Tab" &&
+          ((ev.shiftKey && document.activeElement === cursor) ||
+            (!ev.shiftKey && document.activeElement === expand))
+        ) {
+          ev.preventDefault();
+          (ev.shiftKey ? expand : cursor).focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", escape);
+    document.fonts?.ready.then(() => {
+      if (!dead && !playing) paint(true);
+    });
+    paint(true);
+    update();
+    pauseActive = pause;
+    dispose = () => {
+      dead = true;
+      pause();
+      ctx?.close().catch(() => {});
+      document.body.classList.remove("filmOpen");
+      document.removeEventListener("keydown", escape);
+    };
+    return film.title;
+  }
+
+  function setup() {
+    $(".colophon section")?.insertAdjacentHTML(
+      "beforeend",
+      `<a href="#paths">${pathName}</a><a href="#tools">${Toolkit.title}</a><a href="#films">${filmsName}</a>`,
+    );
+    main.addEventListener("change", (ev) => {
+      if (ev.target.id !== "track") return;
+      state.track = +ev.target.value;
+      state.current = null;
+      save();
+      const home = !location.hash.startsWith("#paths");
+      if (home) $(".learnBoard").outerHTML = dashboard();
+      if (home) {
+        const button = $(".hero .btn");
+        button.innerHTML =
+          I("play", 16) +
+          (next() === "entretiens"
+            ? T("Préparer un entretien", "Interview practice")
+            : T("Commencer le parcours", "Start learning"));
+        button.href = "#" + next();
+      } else paths();
+      $("#track").focus({ preventScroll: true });
+      say(plans[state.track][0] + " · " + stats().percent + " %");
+    });
+    main.addEventListener("click", (ev) => {
+      if (ev.target.closest(".caseActions button")) {
+        refresh();
+        if ($("#cloudAnswer .good"))
+          $("#cloudAnswer").insertAdjacentHTML("beforeend", forward());
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pauseActive?.();
+    });
+    window.addEventListener("pagehide", () => pauseActive?.());
+    modal.addEventListener("toggle", () => {
+      if (modal.open) pauseActive?.();
+    });
+  }
+  function view(p, n) {
+    if (p === "tools") return Toolkit.view(n);
+    if (p === "compare") return Toolkit.compare(n);
+    if (p === "paths") return paths(n);
+    if (p === "project") return project(+n);
+    if (p === "films") return films(n);
+  }
+  function enhance(p, n) {
+    const path = p + "/" + n,
+      k = keyOf(path);
+    if (k !== undefined) {
+      if (!done(k) && plans[state.track][2].flat().includes(k))
+        state.current = path;
+      if (!state.seen.includes(path)) state.seen.push(path);
+      save();
+    }
+    const head = main.querySelector(".modHero,.stageIntro,.cloudHero");
+    if (head) {
+      const id = p === "cloud" ? n : Films.ids[3 + Number(n)],
+        f = episode(id);
+      if (f)
+        head.insertAdjacentHTML(
+          "afterend",
+          `<div class="lessonStrip">${mini()}<a href="#films/${id}" class="filmJump">${I("play", 16)}<span><small>${T("Film", "Film")} · 00:39</small>${f.title}</span></a>${p === "cloud" ? `<a class="link" href="#tools/${Toolkit.byKey(n).id}">${Toolkit.byKey(n).name} ${I("chev", 16)}</a>` : ""}</div>`,
+        );
+    }
+    if (p === "journal")
+      main
+        .querySelector(".intro")
+        ?.insertAdjacentHTML(
+          "afterend",
+          `<section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Cinq parcours, trois projets et douze films", "Five paths, three projects and twelve films")}</h2><p>${T("Les logos ouvrent désormais les fiches du guide. Compare les outils et reprends ta formation à la prochaine étape.", "Logos now open field guides. Compare tools and resume your next step.")}</p>${more()}</section>`,
+        );
+    if (["schemas", "cloud"].includes(p) && !head)
+      main.insertAdjacentHTML("beforeend", more());
+  }
+  function search() {
+    return [
+      [pathName, "Atlas", "paths", plans.map((v) => v[0]).join(" ")],
+      [Toolkit.title, "Atlas", "tools", ""],
+      [filmsName, "Atlas", "films", ""],
+      ...Toolkit.search(),
+      ...projects.map((p, i) => [
+        p.title,
+        T("Projet", "Project"),
+        "project/" + i,
+        p.summary,
+      ]),
+      ...Films.ids.map((id) => {
+        const f = episode(id);
+        return [
+          f.title,
+          "Film",
+          "films/" + id,
+          f.category + " " + f.chapters[0].text,
+        ];
+      }),
+    ];
+  }
+  return {
+    plans,
+    projects,
+    route,
+    keyOf,
+    stats,
+    restore,
+    done,
+    dashboard,
+    mini,
+    stop,
+    view,
+    enhance,
+    setup,
+    refresh,
+    search,
+    forward,
+    next,
+    title,
+  };
+})();
