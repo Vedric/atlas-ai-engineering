@@ -7,7 +7,11 @@ The GitHub Pages site and the container serve the same public files. Pages is th
 1. Edit a branch and open a pull request. Run `npm run build` after changing public assets. Commit the generated `docs/sw.js` with the source changes.
 2. The Atlas checks workflow runs the Node.js and Python tests, builds the Docker image, waits for its health check and compares the running container with the checkout.
 3. After merge, the workflow on main publishes the static directory using GitHub Pages. A separate read-only job verifies the live responses against the deployed revision. Inspect the Actions log if a mismatch persists after retries. This check can signal a failure after publication. Roll back by reverting the affected change through another pull request.
-4. To reproduce the verification from the deployed commit, run `npm run check:live -- https://vedric.github.io/atlas-ai-engineering/`. The comparison covers the entry point, scripts, styles, manifest, offline worker and representative assets.
+4. To reproduce the verification from the deployed commit, run `npm run check:live -- https://ai.atlaspath.dev/ --retry`. Use the final HTTPS URL because the check rejects redirects. The retry option rechecks only failed responses. It compares the entry point and every public file in `docs/` with the deployed bytes using SHA-256.
+
+### Updating an offline copy
+
+If a new version is ready, use **Update Atlas** or **Mettre à jour Atlas** in the footer. Save any draft answers before confirming. The current tab reloads, while other tabs can finish their exercises. For versions without this control, close all Atlas tabs and reopen the site. Leave site data intact to preserve saved progress. Progress belongs to the current browser and origin. It does not automatically transfer between domains.
 
 To deploy a fork, select GitHub Actions under Settings, Pages. The workflow consumes the URL returned by the deployment action. The service worker supports a repository path prefix.
 
