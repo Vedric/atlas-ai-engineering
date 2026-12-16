@@ -597,7 +597,13 @@ const Theatre = (() => {
       tween = 0;
       $("#finding")?.setAttribute("aria-live", "polite");
       $("#caption")?.setAttribute("aria-live", "polite");
-      if ($("#predictionResult")) $("#predictionResult").textContent = "";
+    }
+    const result = $("#predictionResult");
+    if (result) {
+      result.textContent = "";
+      all("[data-prediction]", (button) =>
+        button.setAttribute("aria-pressed", "false"),
+      );
     }
     clearInterval(clock);
     clock = null;
@@ -640,10 +646,9 @@ const Theatre = (() => {
     $("#playFilm").onclick = play;
     $("#pace").onchange = (ev) => {
       speed = +ev.target.value;
-      if (clock) {
-        stop();
-        play();
-      }
+      const wasPlaying = Boolean(clock);
+      stop();
+      if (wasPlaying) play();
     };
     function seek(j) {
       stop();
