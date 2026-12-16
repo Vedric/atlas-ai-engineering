@@ -1,0 +1,59 @@
+# Atlas AI Engineering
+
+[Explore Atlas](https://atlas-ai-engineering.vedric377189.chatgpt.site) · [Interactive attention demo](https://atlas-ai-engineering.vedric377189.chatgpt.site/#animations/4) · [Payment incident exercise](https://atlas-ai-engineering.vedric377189.chatgpt.site/#terrain/2)
+
+![Atlas carrying a celestial sphere beside Mount Olympus](docs/assets/illustrations/olympus.webp)
+
+A French field guide to applied AI engineering, designed for engineers who need to explain decisions in production. Each of the nine modules pairs a figure from Greek mythology with a technical concept, a worked example and a decision under business constraints.
+
+## What to try
+
+* **Attention**. Change one scaled logit in a three-token example. Follow the softmax weights and the weighted sum of values.
+* **Retrieval**. Keep the four highest-ranked passages, then rerank the same candidates. Observe recall change from 2/3 to 3/3 while the evidence set stays fixed.
+* **Inference**. Move from 12 to 13 concurrent sequences in a 24 GiB budget. Separate weights, runtime reserve and KV cache memory.
+* **Reliability**. Decide how to handle 14 ambiguous refund requests during a provider outage. Inspect the new evidence before resuming writes.
+
+The 9 animated diagrams, 9 decision exercises, 6 labs, 63 glossary entries and 72 interview questions run locally in the browser. Controls support step-by-step playback and reduced motion. All numerical examples use deterministic synthetic inputs. Published case studies have separate source links. No model provider, API key or database is required.
+
+## Run locally
+
+Open `docs/index.html` directly for a quick look. For offline installation, serve the contents of `docs/` from HTTPS or run this command at the repository root.
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
+```
+
+Open [localhost](http://127.0.0.1:8080/index.html) and wait for the offline status in the progress panel. The page supports subpaths, including the repository name on GitHub Pages. See [private hosting](PRIVATE_HOSTING.md) for a Linux example.
+
+## Source map
+
+| Path | Responsibility |
+| :--- | :--- |
+| `docs/scripts/metrics.js` | Pure functions for diagrams and simulations |
+| `docs/scripts/course.js` | Core lessons, references and credits |
+| `docs/scripts/scenes.js` | Worked examples, additional concepts and interview cases |
+| `docs/scripts/animation.js` | Interactive SVG illustrations and playback |
+| `docs/scripts/field.js` | Decision exercises, published reports and release journal |
+| `docs/scripts/atlas.js` | Routing, labs, quizzes and progress |
+| `maintenance/` | Validated release metadata from six upstream projects |
+| `tests/` | Numerical tests, course integrity and offline cache checks |
+
+## Validate and maintain
+
+Use Node.js 24 and Python 3.11 or newer. No npm or pip dependencies are required.
+
+```sh
+node cache-manifest.mjs
+node --test tests/*.test.js
+python3 maintenance/test_releases.py
+```
+
+Run `python3 maintenance/releases.py` to check GitHub release metadata before rebuilding the cache. Only stable numeric tags, repository names and publication dates from a fixed list can enter the journal. Missing, invalid or regressing data stops the refresh. Release notes are never inserted as application code. The weekly workflow verifies tests and refreshes the release snapshot when needed. Pull requests run with read-only permissions. The hosted edition has a separate editorial review for material curriculum changes.
+
+Use `worker.template` for cache policy changes. The worker takes over after the previous tabs are closed. To deploy another static copy, publish only the `docs/` directory, for example using [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Publishing a separate copy does not change the hosted edition.
+
+## Data and scope
+
+Progress, bookmarks and self assessments stay in browser storage when available. They do not sync across browsers or devices. Draft interview answers are temporary. External documentation links require a connection. Local storage policies differ for file URLs and the browser can evict cached resources.
+
+See [credits](CREDITS.md) for illustration provenance, marks and font notices. This project grants no new license over third party materials.
