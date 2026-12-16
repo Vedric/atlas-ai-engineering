@@ -29,3 +29,8 @@ self.addEventListener("fetch",event => {
     return (await cache.match(key)) || fetch(request)
   })())
 })
+
+// An open exercise keeps its current version until the reader chooses to reload.
+self.addEventListener("message", event => {
+  if (event.data === "activate-update") event.waitUntil(self.skipWaiting())
+})
