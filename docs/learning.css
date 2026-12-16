@@ -1,0 +1,800 @@
+/* Path dashboard and course navigation */
+.learnBoard,
+.toolCard,
+.filmCard,
+.trackSection,
+.toolReview > div,
+.lessonStrip {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.learnBoard {
+  margin: 22px 0;
+  overflow: hidden;
+}
+.boardTop,
+.boardLevels,
+.learnGrid,
+.toolPair,
+.processFlow,
+.screening {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.boardTop {
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  padding: clamp(20px, 3vw, 34px);
+  gap: clamp(20px, 4vw, 70px);
+}
+.boardTop p,
+.trackNote,
+.toolCard small,
+.filmCard p,
+.learnBoard p,
+.tool small,
+.toolHead p,
+.toolReview p,
+.toolPair p,
+.toolWalk small,
+.scriptText p {
+  color: var(--dim);
+  line-height: 1.58;
+}
+.boardTop p,
+.trackNote {
+  font-size: 0.94rem;
+  margin: 10px 0;
+}
+#track,
+.toolPair select {
+  max-width: 100%;
+  min-height: 44px;
+  background: var(--lift);
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+#track {
+  font:
+    400 clamp(1.34rem, 2.2vw, 1.9rem) / 1.2 FR,
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin-top: 8px;
+  cursor: pointer;
+}
+#track option {
+  font:
+    1rem DM,
+    Arial;
+}
+.boardProgress {
+  padding-left: clamp(16px, 3.8vw, 52px);
+  border-left: 1px solid var(--line);
+}
+.boardProgress p {
+  display: inline-block;
+  margin: 15px 14px 0 0;
+}
+.boardProgress .btn {
+  min-height: 42px;
+  padding: 8px 13px;
+  margin-top: 12px;
+}
+.meterHead,
+.lessonStrip,
+.toolFilter,
+.toolHead,
+.toolCard > div,
+.toolBrand,
+.studyLinks,
+.studyLinks a,
+.filmJump,
+.filmCard small,
+.screenControls div,
+.screenControls button,
+.filmSwitch,
+.processFlow button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.meterHead {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  gap: 2px 10px;
+}
+.meterHead span {
+  font-size: 0.83rem;
+  color: var(--foam);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.trackMeter {
+  width: 100%;
+  border: 0;
+  height: 8px;
+  display: block;
+  margin: 10px 0 0;
+  overflow: hidden;
+  border-radius: 20px;
+  appearance: none;
+  background: var(--line);
+  color: var(--foam);
+}
+.trackMeter::-webkit-progress-bar {
+  background: var(--line);
+}
+.trackMeter::-webkit-progress-value {
+  background: var(--foam);
+  transition: width 0.38s;
+  border-radius: 20px;
+}
+.trackMeter::-moz-progress-bar {
+  background: var(--foam);
+  border-radius: 20px;
+}
+.boardLevels {
+  gap: 0;
+  border-top: 1px solid var(--line);
+  background: var(--lift);
+}
+.boardLevels a {
+  padding: 18px clamp(16px, 2.4vw, 34px);
+}
+.boardLevels a + a {
+  border-left: 1px solid var(--line);
+}
+.boardLevels .trackMeter {
+  height: 5px;
+}
+.boardLevels a:hover,
+.pathStep:hover,
+.shotList button:hover,
+.processFlow button:hover {
+  background: var(--seaGlass);
+}
+.studyLinks {
+  margin: 18px 0;
+  gap: 6px 22px;
+  flex-wrap: wrap;
+}
+.studyLinks a:not(.btn),
+.toolBrand {
+  color: var(--spice);
+  font-weight: 700;
+  gap: 8px;
+  min-height: 42px;
+}
+.studyLinks a:not(.btn):hover,
+.toolBrand:hover,
+.tool:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.learnBoard .studyLinks {
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 9px clamp(18px, 2.6vw, 34px);
+  justify-content: space-between;
+}
+.trackSection,
+.toolSection {
+  margin: 30px 0;
+}
+.trackSection,
+.toolReview > div {
+  padding: clamp(17px, 2.6vw, 32px);
+}
+.trackSection h2,
+.toolSection h2 {
+  margin: 8px 0 20px;
+}
+.pathStep {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 14px;
+  padding: 15px 12px;
+  border-top: 1px solid var(--line);
+}
+.pathStep span {
+  display: grid;
+  place-items: center;
+  background: var(--lift);
+  border-radius: 50%;
+  width: 43px;
+  height: 43px;
+  color: var(--foam);
+}
+.pathStep b,
+.tool small {
+  display: block;
+}
+.pathStep.upNext {
+  background: var(--sand);
+  color: var(--spice);
+  border-radius: 12px;
+  border-color: transparent;
+}
+.pathStep small {
+  color: var(--dim);
+  font-size: 0.86rem;
+}
+.trackSection:focus {
+  outline: none;
+}
+.learnMini {
+  display: block;
+  flex: 1 1 270px;
+  min-width: 0;
+}
+.lessonStrip {
+  padding: 14px 20px;
+  gap: 20px;
+  margin: 18px 0 24px;
+  flex-wrap: wrap;
+}
+.filmJump {
+  background: #122c3d;
+  color: #fff4db;
+  font-weight: 700;
+  border-radius: 12px;
+  padding: 10px 20px;
+  flex: 1 1 230px;
+  line-height: 1.3;
+}
+.filmJump small {
+  display: block;
+  font-weight: 400;
+  color: #ffd299;
+  margin-bottom: 3px;
+}
+.projectWork {
+  max-width: 880px;
+  margin: auto;
+}
+.projectWork .panel {
+  margin: 22px 0;
+}
+.decision h2 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  margin-top: 8px;
+}
+.decision .opt[aria-pressed="true"] {
+  border-color: var(--foam);
+  background: var(--seaGlass);
+}
+#cloudAnswer > .btn {
+  margin-top: 16px;
+}
+.progressPanel .learnMini {
+  margin-bottom: 20px;
+}
+.logoHit {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  min-width: 30px;
+  border-radius: 8px;
+}
+.logoHit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 3px var(--seaGlass);
+}
+.tile .logoRow {
+  gap: 8px;
+}
+.tools .tool {
+  padding: 6px 0;
+  font-size: 0.96rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.tool small {
+  margin-top: 3px;
+  font-size: 0.86rem;
+}
+.tools a svg,
+.toolCard svg {
+  margin-left: auto;
+}
+.toolFilter {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.toolFilter .field {
+  flex: 1 1 270px;
+  min-width: 0;
+}
+.vendorMark {
+  object-fit: contain;
+  background: #fff;
+  border-radius: 11px;
+  padding: 6px;
+  flex: none;
+}
+.toolCard,
+.filmCard {
+  overflow: hidden;
+}
+.toolCard,
+.filmCard > div {
+  padding: clamp(18px, 2vw, 25px);
+}
+.toolCard > div,
+.toolBrand {
+  font-weight: 700;
+  line-height: 1.25;
+  font-size: 1.1rem;
+}
+.toolCard p,
+.toolHead p,
+.toolReview p,
+.toolPair p,
+.scriptText p {
+  margin: 10px 0;
+}
+.toolCard small {
+  display: block;
+  font-size: 0.9rem;
+}
+.toolHead {
+  margin: 32px 0;
+  gap: 24px;
+}
+.toolHead img {
+  width: 100px;
+  height: 90px;
+  padding: 12px;
+}
+.toolHead h1,
+.screening h1 {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.1;
+  margin: 7px 0;
+}
+.toolWalk h2 {
+  max-width: 38ch;
+  margin-top: 8px;
+}
+.processFlow {
+  margin: 24px 0 0;
+}
+.processFlow button {
+  padding: 17px;
+  background: var(--lift);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-weight: 700;
+}
+.processFlow b {
+  color: var(--spice);
+}
+.processFlow svg {
+  margin-left: auto;
+}
+.processFlow [aria-pressed="true"],
+.shotList [aria-pressed="true"] {
+  background: var(--seaGlass);
+  border-color: var(--foam);
+  color: var(--foam);
+}
+#toolOutcome {
+  margin: 22px 0;
+  padding-left: 16px;
+  border-left: 3px solid var(--foam);
+  font-size: 1.12rem;
+  max-width: 70ch;
+}
+.toolReview {
+  margin: 20px 0;
+}
+.toolReview h3,
+.toolPair h3,
+.scriptText h3 {
+  font-size: 1.2rem;
+}
+.toolReview > div:first-child {
+  background: var(--seaGlass);
+}
+.toolReview > div:nth-child(2) {
+  background: var(--sand);
+}
+.toolPair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.toolPair select {
+  width: 100%;
+  display: block;
+  margin: 10px 0 15px;
+}
+.toolPair article > div,
+.scriptText h3 {
+  margin-top: 20px;
+}
+.toolPair article p {
+  margin-bottom: 20px;
+}
+.toolCard,
+.toolHead,
+.toolPair,
+.pathStep,
+.learnBoard,
+.tool,
+.lessonStrip,
+.filmCard,
+.screening,
+.scriptText,
+.toolWalk,
+.projectWork {
+  overflow-wrap: anywhere;
+}
+:is(.toolHead, .toolFilter, .toolCard > div, .toolBrand, .tools .tool) > * {
+  min-width: 0;
+}
+/* The player never starts media automatically. */
+.filmCard canvas,
+.screen canvas {
+  width: 100%;
+  display: block;
+  background: #0a1e2b;
+}
+.screen canvas[hidden],
+.filmCard canvas[hidden] {
+  display: none;
+}
+.filmCard h2 {
+  font-size: 1.6rem;
+  margin: 9px 0;
+}
+.filmCard small {
+  color: var(--spice);
+  font-weight: 700;
+}
+.screening {
+  grid-template-columns: minmax(0, 1fr) minmax(255px, 27%);
+  margin: 24px 0;
+  align-items: start;
+}
+.screen {
+  background: #091925;
+  border-radius: 18px;
+  overflow: hidden;
+  color: #f5f2e4;
+  margin-top: 24px;
+  box-shadow: 0 15px 45px #0919251a;
+}
+.screen canvas {
+  cursor: pointer;
+  aspect-ratio: 1280/540;
+}
+#filmCaption {
+  border-top: 1px solid #d8ae73;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 14px 5%;
+  font-weight: 700;
+  font-size: clamp(1rem, 1.4vw, 1.23rem);
+  min-height: 7.3em;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.screenControls {
+  background: #122b3e;
+  padding: 0 18px 16px;
+}
+#playhead {
+  display: block;
+  width: 100%;
+  height: 34px;
+  cursor: pointer;
+  accent-color: #ffd493;
+  margin: 0;
+}
+.screenControls div {
+  font-size: 0.88rem;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.screenControls button,
+.screenControls select {
+  padding: 7px 12px;
+  min-height: 44px;
+  background: #1f4257;
+  border: 1px solid #507084;
+  color: white;
+  border-radius: 9px;
+  justify-content: center;
+  gap: 5px;
+  font-weight: 700;
+}
+.screenControls button:hover,
+.screenControls button[aria-pressed="true"],
+#transport {
+  background: #ffcf89;
+  color: #10273a;
+}
+#timecode {
+  margin: 0 auto 0 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.screenControls :focus-visible {
+  outline-color: #95ead1;
+}
+.shotList h2 {
+  font-size: 1.65rem;
+  margin-bottom: 14px;
+}
+.shotList button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 15px 8px;
+  line-height: 1.32;
+}
+.shotList small {
+  font-variant-numeric: tabular-nums;
+}
+.scriptText summary {
+  cursor: pointer;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.scriptText p {
+  max-width: 75ch;
+}
+.filmSwitch {
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.filmSwitch a {
+  white-space: normal;
+  text-align: left;
+}
+body.filmOpen {
+  overflow: hidden;
+}
+.screen.expandedFilm {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  border-radius: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  overflow: auto;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.expandedFilm canvas {
+  max-width: calc((100dvh - 230px) * 2.37);
+  min-width: min(100%, 520px);
+  flex: none;
+}
+.expandedFilm .screenControls,
+.expandedFilm #filmCaption {
+  width: min(100%, 1150px);
+  flex: none;
+}
+.expandedFilm #filmCaption {
+  min-height: 5.8em;
+}
+@media (hover: hover) {
+  .toolCard:hover,
+  .filmCard:hover {
+    transform: translateY(-4px);
+    border-color: var(--foam);
+    box-shadow: 0 10px 24px #13223814;
+  }
+  .filmJump:hover {
+    background: #204660;
+  }
+}
+@media (max-width: 980px) {
+  .learnGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .boardLevels .meterHead {
+    display: block;
+  }
+  .boardLevels .meterHead span {
+    display: block;
+    margin-top: 3px;
+  }
+  .screening {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shotList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shotList h2 {
+    grid-column: 1/-1;
+  }
+  .boardTop {
+    grid-template-columns: 1fr 1fr;
+  }
+  .toolReview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tile .logoRow {
+    gap: 5px;
+  }
+}
+@media (max-width: 740px) {
+  .boardTop,
+  .learnGrid,
+  .boardLevels,
+  .toolPair,
+  .processFlow,
+  .shotList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .boardTop {
+    gap: 10px;
+  }
+  .boardTop p {
+    margin-bottom: 4px;
+  }
+  .boardProgress {
+    border: 0;
+    padding: 0;
+  }
+  .boardLevels a {
+    padding: 12px 18px;
+  }
+  .boardLevels .meterHead {
+    display: flex;
+  }
+  .boardLevels a + a {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .learnBoard .studyLinks {
+    display: grid;
+    gap: 0;
+  }
+  .pathStep {
+    gap: 4px 12px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 12px 6px;
+  }
+  .pathStep span,
+  .pathStep svg:last-child {
+    grid-row: 1/3;
+  }
+  .pathStep > svg {
+    grid-column: 3;
+  }
+  .pathStep > small {
+    grid-column: 2;
+  }
+  .toolHead {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .toolHead img {
+    width: 70px;
+    height: 60px;
+  }
+  .processFlow {
+    gap: 8px;
+  }
+  .processFlow button {
+    padding: 12px;
+  }
+  .processFlow button:not(:last-child) svg {
+    transform: rotate(90deg);
+  }
+  .screening h1 {
+    margin-top: 0;
+  }
+  .screening {
+    margin-top: 18px;
+  }
+  .screen {
+    margin-top: 16px;
+  }
+  .screenControls {
+    padding: 0 12px 12px;
+  }
+  .screenControls button,
+  .screenControls select {
+    font-size: 0.86rem;
+    padding: 7px 9px;
+  }
+  #filmCaption {
+    min-height: 9.5em;
+    padding: 12px 5%;
+  }
+  .lessonStrip {
+    gap: 14px;
+  }
+  .lessonStrip .filmJump {
+    padding: 10px 14px;
+  }
+}
+@media (max-width: 530px) {
+  .screenControls div {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  #timecode {
+    grid-column: span 2;
+    margin: auto;
+  }
+  .screenControls button,
+  .screenControls select {
+    font-size: 0.84rem;
+    padding: 5px;
+    min-width: 0;
+  }
+  .screenControls select {
+    width: 100%;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .screen.expandedFilm {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    align-content: safe center;
+  }
+  .expandedFilm canvas {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .expandedFilm .screenControls {
+    grid-column: 1/-1;
+    padding-bottom: 5px;
+  }
+  .expandedFilm #filmCaption {
+    border: 0;
+    font-size: 0.93rem;
+    text-align: left;
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pathStep,
+  .toolWalk #toolOutcome p,
+  .toolPair article > div,
+  .filmCard,
+  .toolCard,
+  .learnBoard {
+    animation: appearLesson 0.32s ease-out both;
+  }
+  @keyframes appearLesson {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trackMeter::-webkit-progress-value {
+    transition: none;
+  }
+  .filmCard:hover,
+  .toolCard:hover,
+  .logoHit:hover {
+    transform: none;
+  }
+}
