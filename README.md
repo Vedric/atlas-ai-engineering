@@ -62,6 +62,8 @@ cd atlas-ai-engineering
 docker compose up --build --wait
 ```
 
+The container uses the official Node Alpine image pinned by SHA-256 through Google's public Docker Hub cache. If your environment requires Docker Hub or the pinned image leaves the cache, run `docker compose build --build-arg NODE_REGISTRY=docker.io` and then `docker compose up --no-build --wait`. Both registries must serve the same digest.
+
 Open [local Atlas](http://127.0.0.1:8080/). Use `docker compose down` to stop. If you already have Node 24, `npm start` serves the same files without Docker. See [deployment and rollback](DEPLOYMENT.md) and [continuous integration](https://github.com/Vedric/atlas-ai-engineering/actions/workflows/verify.yml).
 
 ## Static preview

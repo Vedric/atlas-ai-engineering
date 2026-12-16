@@ -1,4 +1,5 @@
-FROM node:24-alpine@sha256:427a23a8622a9e535f4b665861ed9a07ee18b11955de2ba73e461681beaafb44
+ARG NODE_REGISTRY=mirror.gcr.io
+FROM ${NODE_REGISTRY}/library/node:24-alpine@sha256:427a23a8622a9e535f4b665861ed9a07ee18b11955de2ba73e461681beaafb44
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080
 COPY server.mjs ./

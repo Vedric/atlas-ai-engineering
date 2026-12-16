@@ -22,6 +22,10 @@
 * Re-recorded both synthetic narration tracks for each of the twelve films. Each film now runs for 46 seconds, with six scenes, revised captions, a full transcript and a review link to the key scene.
 * Updated the offline manifest. Voice bundles are loaded on demand. Save any open code drafts before reloading for an update.
 
+### Container build
+
+* Use the public Google mirror for the same digest-pinned Node base image. The build argument `NODE_REGISTRY=docker.io` selects the upstream registry.
+
 ### Verification
 
 * Added regression checks for credit isolation, bilingual boundary values, GPU capacity, WER above 100%, guided lab outputs and the scope of Terraform examples.
