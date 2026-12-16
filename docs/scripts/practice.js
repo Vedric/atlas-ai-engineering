@@ -126,6 +126,91 @@ const examples = [
     out: "700 900\n700 800\n900 1200",
     code: "def elapsed(search, catalog, generation):\n    return max(search, catalog) + generation\nfor search in (200, 100, 500):\n    wall = elapsed(search, 300, 400)\n    work = search + 300 + 400\n    print(wall, work)",
   },
+
+  {
+    title: ["Détecter une fuite entre clients", "Detect customer overlap"],
+    goal: [
+      "Chaque ligne contient un client et sa partition. Vérifie que le même client ne se retrouve pas des deux côtés.",
+      "Each row holds a customer and a split. Check whether a customer appears on both sides.",
+    ],
+    task: [
+      "Déplace B dans une seule partition. Quel contrôle ajouter pour éviter un test vide ?",
+      "Keep B in just one split. What else should you check to avoid an empty test set?",
+    ],
+    out: "['B']",
+    code: 'rows = [("A", "train"), ("B", "train"),\n        ("B", "test"), ("C", "test")]\ntrain = {x for x, part in rows if part == "train"}\ntest = {x for x, part in rows if part == "test"}\nassert train and test\nprint(sorted(train & test))',
+    system: 0,
+  },
+  {
+    title: ["Reconstruire un run", "Reconstruct a run"],
+    goal: [
+      "L’adapter est inchangé mais la baseline a bougé. Compare les révisions d’un manifeste simplifié.",
+      "The adapter is identical but the baseline moved. Compare revisions in a simplified manifest.",
+    ],
+    task: [
+      "Supprime le tokenizer du déploiement. Comment rejeter également un identifiant vide ?",
+      "Drop the tokenizer from the deployment. How would you also reject an empty ID?",
+    ],
+    out: "mismatch base",
+    code: 'expected = {"base": "b7", "adapter": "a2",\n            "tokenizer": "t1"}\ndeployed = dict(expected)\ndeployed["base"] = "b8"\nfor key in sorted(expected):\n    if deployed.get(key) != expected[key]:\n        print("mismatch", key)',
+    system: 1,
+  },
+  {
+    title: ["Filtrer avant de classer", "Filter before ranking"],
+    goal: [
+      "Reproduis sur quatre passages les contraintes de tenant et de version au moment de la recherche.",
+      "Apply tenant and version constraints to four passages at retrieval time.",
+    ],
+    task: [
+      "Retire la version active du client A. Vérifie que le résultat reste vide malgré le score de B.",
+      "Remove tenant A’s current version. Confirm the result stays empty despite B’s high score.",
+    ],
+    out: "['A3', 'A2']",
+    code: 'rows = [(99, "B", 3, "B1"), (95, "A", 2, "A1"),\n        (80, "A", 3, "A2"), (90, "A", 3, "A3")]\nscope = ("A", 3)\nhits = [(s, doc) for s, t, v, doc in rows\n        if (t, v) == scope]\nprint([doc for s, doc in sorted(hits, reverse=True)[:2]])',
+    system: 2,
+  },
+  {
+    title: ["Éviter une double écriture", "Avoid a duplicate write"],
+    goal: [
+      "Une opération revient trois fois. Compare la clé et le contenu avant de réutiliser le reçu.",
+      "The same operation arrives three times. Compare both key and contents before reusing a receipt.",
+    ],
+    task: [
+      "Change le tenant au deuxième appel. Pourquoi le reçu précédent ne doit-il pas être retourné ?",
+      "Change the tenant on the second call. Why must the first receipt stay private?",
+    ],
+    out: "created\nreuse\nconflict",
+    code: 'records = {}\ndef submit(tenant, key, amount):\n    ref = (tenant, key)\n    if ref in records:\n        if records[ref] != amount:\n            return "conflict"\n        return "reuse"\n    records[ref] = amount\n    return "created"\nfor amount in [15, 15, 16]:\n    print(submit("A", "order-4", amount))',
+    system: 3,
+  },
+  {
+    title: ["Mesurer le temps au premier token", "Measure time to first token"],
+    goal: [
+      "Les temps incluent l’attente dans la file. Calcule le p95 par rang supérieur sur vingt mesures en millisecondes.",
+      "These measurements include queue time. Compute the nearest-rank p95 of twenty observations in milliseconds.",
+    ],
+    task: [
+      "Ajoute une seconde requête à 900 ms. Compare le p95, le maximum et la fraction au-dessus de 500 ms.",
+      "Add another 900 ms request. Compare p95, maximum and the fraction over 500 ms.",
+    ],
+    out: "360 900 1 20",
+    code: "times = [120] * 18 + [360, 900]\nrank = (95 * len(times) + 99) // 100\np95 = sorted(times)[rank - 1]\nslow = sum(t > 500 for t in times)\nprint(p95, max(times), slow, len(times))",
+    system: 4,
+  },
+  {
+    title: ["Comparer deux releases", "Compare two releases"],
+    goal: [
+      "Des compteurs agrégés masquent un canary dégradé. Compare les taux d’erreur par release sur la même fenêtre.",
+      "Aggregate counts hide a failing canary. Compare error rates by release over the same window.",
+    ],
+    task: [
+      "Ajoute une version sans trafic. Distingue données absentes et taux nul.",
+      "Add a release with no traffic. Distinguish missing data from zero errors.",
+    ],
+    out: "stable 1 %\ncanary 8 %",
+    code: 'samples = [("stable", 9, 900), ("canary", 8, 100)]\nfor version, errors, requests in samples:\n    if requests:\n        print(version, 100 * errors // requests, "%")\n    else:\n        print(version, "no data")',
+    system: 5,
+  },
 ];
 // Source never enters markup unescaped. Keep the editor a native textarea for
 // IME, dictation, touch selection, undo, keyboard navigation and copy/paste.
@@ -179,6 +264,7 @@ function practicePanel(i, standalone = false) {
     <p>${tr("MicroPython 1.29.0 s’exécute ici sans accès aux fichiers ni au réseau. Il diffère de CPython, avec une bibliothèque réduite et sans pip. Limites par essai de 3 s, 4 Mio de tas et 16 Kio chacun pour le code et la sortie. Pour aller plus loin, utilise Python 3.10+ sur ta machine.", "MicroPython 1.29.0 runs here with no file or network access. It differs from CPython, with fewer libraries and no pip. Each run allows 3 s, a 4 MiB heap and 16 KiB each for source and output. For more, use Python 3.10+ on your machine.")}</p></details>
     <button class="btn soft gap" id="copyTask">${tr("Copier l’exercice pour Claude ou Codex", "Copy exercise for Claude or Codex")}</button>
     <p class="footnote"><em>* ${tr("Cette consigne contient l’exemple initial. Ton brouillon reste ici. Si tu colles la consigne dans un assistant, tu la partages avec son fournisseur. Vérifie le code proposé avant de l’exécuter.", "This prompt uses the original example. Your draft stays here. Pasting the prompt into an assistant shares it with the provider. Review any suggested code before running it.")}</em></p>
+    <a class="link gap" href="#studio">${I("code", 15)} ${tr("Écrire ton propre code", "Write your own code")} · Python, JavaScript, SQL</a>
     ${standalone ? "" : `<a class="link gap" href="#python/${i}">${tr("Voir tous les ateliers Python", "Browse all Python labs")} ${I("arrow", 17)}</a>`}
   </section>`;
 }
@@ -219,14 +305,38 @@ const pythonHints = [
     "Ajoute 80 à la fin de la branche catalogue dans max(). Cette attente ne représente pas nécessairement du travail CPU.",
     "Add 80 to the catalog finish time in max(). This delay need not represent CPU work.",
   ),
+  tr(
+    "Compare les ensembles d’identifiants. Cela ne détecte pas les features calculées avec le futur.",
+    "Compare ID sets. This does not catch features computed with future information.",
+  ),
+  tr(
+    "Un commit de modèle ne fixe pas le runtime. En production, vérifie aussi l’image, la configuration et les empreintes des fichiers.",
+    "A model commit does not pin the runtime. In production, also check image, configuration and file hashes.",
+  ),
+  tr(
+    "Ici, le tuple contient le score, le tenant, la version et l’identifiant. Le tenant fiable vient du serveur.",
+    "Each tuple holds score, tenant, version and ID. A trusted server supplies tenant identity.",
+  ),
+  tr(
+    "Le dictionnaire illustre une règle séquentielle. En production, impose une contrainte unique transactionnelle et traite les opérations en attente.",
+    "This dictionary models a sequential rule. Use a transactional uniqueness constraint and handle pending operations in production.",
+  ),
+  tr(
+    "Le rang commence à 1. Un percentile sur ce petit lot est instable. En production, précise aussi le traitement des timeouts.",
+    "Ranks start at one. This small-sample percentile is unstable. In production, specify how timeouts count.",
+  ),
+  tr(
+    "Ces comptes représentent des requêtes terminées. En production, aligne la population de requêtes et la fenêtre avant toute comparaison.",
+    "These counts represent completed requests. Align request populations and windows before comparing in production.",
+  ),
 ];
 
 function pythonPage(i) {
   main.innerHTML = `<div class="pyLanding"><div class="over">Atlas · Python</div><h1>${tr("Le laboratoire Python", "Python lab")}</h1>
    <p>${tr("Lis le code, prédis sa sortie puis teste une variante sur ton appareil. Aucun compte requis.", "Read the code, predict its output, then test a variation on your device. No account needed.")}</p></div>
-   <div class="pyLayout"><aside class="panel"><h3>${tr("Ateliers", "Exercises")}</h3><div class="pyList">${examples.map((x, j) => `<a href="#python/${j}" ${j === i ? 'aria-current="page"' : ""}><small>${String(j + 1).padStart(2, "0")}</small>${tr(...x.title)}</a>`).join("")}</div>
+   <a class="btn gap" href="#studio">${I("code", 18)} ${tr("Code libre et défis corrigés", "Free coding and practice problems")} · Python, JavaScript, SQL</a><div class="pyLayout"><aside class="panel"><h3>${tr("Ateliers", "Exercises")}</h3><div class="pyList">${examples.map((x, j) => `<a href="#python/${j}" ${j === i ? 'aria-current="page"' : ""}><small>${String(j + 1).padStart(2, "0")}</small>${tr(...x.title)}</a>`).join("")}</div>
    <label class="picker">${tr("Exercice", "Exercise")} <select id="exercise">${examples.map((x, j) => `<option value="${j}" ${i === j ? "selected" : ""}>${j + 1}. ${tr(...x.title)}</option>`).join("")}</select></label>
-   <a class="link gap" href="#module/${i}">${I("book", 16)} ${tr("Lire le module", "Read the lesson")}</a></aside>${practicePanel(i, true)}</div>`;
+   <a class="link gap" href="#${Number.isInteger(examples[i].system) ? "systems/" + examples[i].system : "module/" + i}">${I("book", 16)} ${tr("Lire le module", "Read the lesson")}</a></aside>${practicePanel(i, true)}</div>`;
   $("#exercise").onchange = (ev) => go("python/" + ev.target.value);
   setupPractice(i, true);
 }

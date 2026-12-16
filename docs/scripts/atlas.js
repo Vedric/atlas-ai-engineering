@@ -792,7 +792,8 @@ function hits(q) {
       tr(...x.title),
       "Python",
       "python/" + i,
-      "Python " + course[i].title,
+      "Python " +
+        (course[i]?.title ?? Connections.cases[x.system]?.title ?? ""),
     ]),
     ...scenes.map((s, i) => [
       s.title,

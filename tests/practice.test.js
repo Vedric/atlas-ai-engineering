@@ -66,7 +66,7 @@ test("Prediction endpoints are valid control positions", () => {
     });
   }
 });
-assert.equal(fr.examples.length, 9);
+assert.equal(fr.examples.length, 15);
 for (const [i, x] of fr.examples.entries()) {
   test("Python workshop " + (i + 1) + " produces the displayed result", () => {
     assert.deepEqual(x, en.examples[i]);
