@@ -44,18 +44,33 @@ const Theatre = (() => {
     return [
       s,
       [
-        ["Requête", gold],
-        ["Clause", mint],
-        ["Projection", red],
+        [tr("Requête", "Query"), gold],
+        [tr("Clause", "Clause"), mint],
+        [tr("Projection", "Projection"), red],
       ],
-      "cos(" + a + "°) " + (Number.isInteger(c) ? "=" : "≈") + " " + sum(c),
-      "Les deux vecteurs ont une longueur de 1. La projection donne leur similarité.",
+      tr("cos(", "cos(") +
+        a +
+        "°) " +
+        (Number.isInteger(c) ? "=" : "≈") +
+        " " +
+        sum(c),
+      tr(
+        "Les deux vecteurs ont une longueur de 1. La projection donne leur similarité.",
+        "Both vectors have unit length. The projection gives their cosine similarity.",
+      ),
     ];
   }
   function claims(v) {
     const { h, n, fidelity, coverage } = M.grounding(v);
-    let s = txt(84, 23, "Rapport") + txt(336, 23, "Résumé");
-    ["12 M€", "+8 %", "Marge stable", "Italie"].forEach((label, j) => {
+    let s =
+      txt(84, 23, tr("Rapport", "Report")) +
+      txt(336, 23, tr("Résumé", "Summary"));
+    [
+      tr("12 M€", "€12m"),
+      "+8 %",
+      tr("Marge stable", "Stable margin"),
+      tr("Italie", "Italy"),
+    ].forEach((label, j) => {
       const y = 55 + 44 * j,
         shown = j < n,
         ok = j < h;
@@ -67,53 +82,82 @@ const Theatre = (() => {
       s += group(
         1,
         box(272, y - 16, 128, 32, shown ? "#264967" : "#20384b") +
-          txt(336, y + 5, shown ? label : "Omis", shown ? ivory : "#a1b5c5"),
+          txt(
+            336,
+            y + 5,
+            shown ? label : tr("Omis", "Omitted"),
+            shown ? ivory : "#a1b5c5",
+          ),
       );
       if (shown)
         s += group(
           2,
           line(ok ? 148 : 223, y, 272, y, ok ? mint : red, 3) +
-            txt(208, y - 6, ok ? "Oui" : "?", ok ? mint : red),
+            txt(208, y - 6, ok ? tr("Oui", "Yes") : "?", ok ? mint : red),
         );
     });
     return [
       s,
       [
-        ["Étayé", mint],
-        ["Sans preuve", red],
+        [tr("Étayé", "Supported"), mint],
+        [tr("Sans preuve", "Unsupported"), red],
       ],
-      "Fidélité " +
-        (n ? pct(fidelity) : "indéfinie") +
-        " · Couverture " +
+      tr("Fidélité ", "Faithfulness ") +
+        (n ? pct(fidelity) : tr("indéfinie", "undefined")) +
+        tr(" · Couverture ", " · Coverage ") +
         pct(coverage),
       n
         ? h +
-          " sur " +
+          tr(" sur ", " of ") +
           n +
-          " affirmations étayées. " +
+          tr(" affirmations étayées. ", " claims supported. ") +
           h +
-          " sur 3 faits attendus restitués."
-        : "Aucune affirmation émise. La division par zéro est indéfinie.",
+          tr(
+            " sur 3 faits attendus restitués.",
+            " of 3 expected facts included.",
+          )
+        : tr(
+            "Aucune affirmation émise. La division par zéro est indéfinie.",
+            "No claims were made. Division by zero is undefined.",
+          ),
     ];
   }
   function pathFlow(i, v) {
     const pay = i === 2;
     const result = pay
-      ? ["Rendre le reçu", "Suspendre", "Reprise à évaluer"][v]
-      : ["Lecture limitée", "Accès refusé", "Accès refusé", "Lecture bloquée"][
-          v
-        ];
+      ? [
+          tr("Rendre le reçu", "Return receipt"),
+          tr("Suspendre", "Pause"),
+          tr("Reprise à évaluer", "Check retry"),
+        ][v]
+      : [
+          tr("Lecture limitée", "Limited read"),
+          tr("Accès refusé", "Access denied"),
+          tr("Accès refusé", "Access denied"),
+          tr("Lecture bloquée", "Read blocked"),
+        ][v];
     const labels = pay
       ? [
-          "Commande 42",
-          "Réponse perdue",
-          ["Reçu retrouvé", "Statut inconnu", "Échec confirmé"][v],
+          tr("Commande 42", "Order 42"),
+          tr("Réponse perdue", "Reply lost"),
+          [
+            tr("Reçu retrouvé", "Receipt found"),
+            tr("Statut inconnu", "Unknown"),
+            tr("Échec confirmé", "Failed"),
+          ][v],
           result,
         ]
       : [
-          "École Athènes",
-          v === 1 ? "Dossier Sparte" : "Dossier Athènes",
-          ["Droit valide", "Autre école", "Droit retiré", "Indisponible"][v],
+          tr("École Athènes", "Athens School"),
+          v === 1
+            ? tr("Dossier Sparte", "Sparta file")
+            : tr("Dossier Athènes", "Athens file"),
+          [
+            tr("Droit valide", "Valid access"),
+            tr("Autre école", "Other school"),
+            tr("Droit retiré", "Revoked"),
+            tr("Indisponible", "Unavailable"),
+          ][v],
           result,
         ];
     const color = [
@@ -147,23 +191,44 @@ const Theatre = (() => {
     return [
       s,
       [
-        ["Contexte", sky],
-        ["Accord", mint],
-        ["À vérifier", gold],
-        ["Arrêt ou incident", red],
+        [tr("Contexte", "Context"), sky],
+        [tr("Accord", "Allowed"), mint],
+        [tr("À vérifier", "Check"), gold],
+        [tr("Arrêt ou incident", "Stopped or failed"), red],
       ],
       result,
       pay
         ? [
-            "Le reçu termine la demande. Aucun second versement.",
-            "Conserver la référence et vérifier à nouveau avant toute écriture.",
-            "Aucun nouvel envoi sans vérifier les règles du prestataire.",
+            tr(
+              "Le reçu termine la demande. Aucun second versement.",
+              "The receipt resolves the request. No second payment is issued.",
+            ),
+            tr(
+              "Conserver la référence et vérifier à nouveau avant toute écriture.",
+              "Keep the reference and check again before writing.",
+            ),
+            tr(
+              "Aucun nouvel envoi sans vérifier les règles du prestataire.",
+              "Check the provider’s retry policy before any new request.",
+            ),
           ][v]
         : [
-            "Le service peut lire les seuls champs prévus.",
-            "Le dossier relève d’une autre école.",
-            "L’ancien droit ne suffit plus.",
-            "La décision manque. La lecture reste bloquée.",
+            tr(
+              "Le service peut lire les seuls champs prévus.",
+              "Only the specified fields may be read.",
+            ),
+            tr(
+              "Le dossier relève d’une autre école.",
+              "The record belongs to a different school.",
+            ),
+            tr(
+              "L’ancien droit ne suffit plus.",
+              "Previous access has been revoked.",
+            ),
+            tr(
+              "La décision manque. La lecture reste bloquée.",
+              "The decision is missing. Access remains blocked.",
+            ),
           ][v],
     ];
   }
@@ -177,7 +242,7 @@ const Theatre = (() => {
         txt(
           32,
           24 + j * 84,
-          j ? "Ordinaires" : "Urgences",
+          j ? tr("Ordinaires", "Routine") : tr("Urgences", "Urgent"),
           ivory,
           15,
           "start",
@@ -201,21 +266,21 @@ const Theatre = (() => {
       group(
         1,
         line(X(v), 33, X(v), 170, gold, 3) + txt(X(v), 190, v + " %", gold, 14),
-      ) + txt(210, 215, "Score du dossier", ivory, 14);
+      ) + txt(210, 215, tr("Score du dossier", "Case score"), ivory, 14);
     return [
       s,
       [
-        ["Seuil", gold],
-        ["Décision correcte", mint],
-        ["Erreur", red],
+        [tr("Seuil", "Threshold"), gold],
+        [tr("Décision correcte", "Correct decision"), mint],
+        [tr("Erreur", "Error"), red],
       ],
-      fmt(fp * 4 + fn * 15) + " € de coût simulé",
+      fmt(fp * 4 + fn * 15) + tr(" € de coût simulé", " € simulated cost"),
       tp +
-        " urgences détectées sur 5. " +
+        tr(" urgences détectées sur 5. ", " of 5 urgent cases detected. ") +
         fp +
-        " fausses alertes × 4 € + " +
+        tr(" fausses alertes × 4 € + ", " false alerts × €4 + ") +
         fn +
-        " urgences manquées × 15 €.",
+        tr(" urgences manquées × 15 €.", " missed cases × €15."),
     ];
   }
   function attention(v) {
@@ -223,8 +288,10 @@ const Theatre = (() => {
       vals = [1, 4, 2],
       { w, out } = M.attention(scores, vals);
     let s =
-      txt(69, 22, "Token") + txt(198, 22, "Poids") + txt(355, 22, "Valeur");
-    ["Le", "train", "arrive"].forEach((name, j) => {
+      txt(69, 22, "Token") +
+      txt(198, 22, tr("Poids", "Weight")) +
+      txt(355, 22, tr("Valeur", "Value"));
+    [tr("Le", "The"), "train", tr("arrive", "arrives")].forEach((name, j) => {
       const y = 59 + j * 61,
         c = [sky, gold, mint][j];
       s += group(
@@ -251,12 +318,15 @@ const Theatre = (() => {
     return [
       s,
       [
-        ["Le", sky],
+        [tr("Le", "The"), sky],
         ["train", gold],
-        ["arrive", mint],
+        [tr("arrive", "arrives"), mint],
       ],
-      "Sortie pondérée ≈ " + sum(out),
-      "On multiplie chaque poids par la valeur de sa ligne, puis on additionne. Les poids affichés sont arrondis.",
+      tr("Sortie pondérée ≈ ", "Weighted output ≈ ") + sum(out),
+      tr(
+        "On multiplie chaque poids par la valeur de sa ligne, puis on additionne. Les poids affichés sont arrondis.",
+        "Multiply each weight by the value in its row, then add the products. Displayed weights are rounded.",
+      ),
     ];
   }
   function adapter(v) {
@@ -275,7 +345,7 @@ const Theatre = (() => {
         1,
         box(292, 110 - t / 2, 112, t, gold) +
           txt(348, 34, "A", gold, 19) +
-          txt(348, 196, r + " × 4 096"),
+          txt(348, 196, r + tr(" × 4 096", " × 4,096")),
       ) +
       group(
         2,
@@ -287,20 +357,23 @@ const Theatre = (() => {
     return [
       s,
       [
-        ["Base gelée", sky],
-        ["Réduction", gold],
-        ["Expansion", mint],
+        [tr("Base gelée", "Frozen base"), sky],
+        [tr("Réduction", "Down projection"), gold],
+        [tr("Expansion", "Up projection"), mint],
       ],
-      fmt(add) + " poids ajoutés",
+      fmt(add) + tr(" poids ajoutés", " extra weights"),
       "2 × 4 096 × " +
         r +
         " = " +
         fmt(add) +
-        ", soit " +
+        tr(", soit ", ", or ") +
         pct(add / base, 3) +
-        " des " +
+        tr(" des ", " of the ") +
         fmt(base) +
-        " poids de W. Échelle s = 1 sur le schéma.",
+        tr(
+          " poids de W. Échelle s = 1 sur le schéma.",
+          " weights in W. The illustration uses a scale factor of 1.",
+        ),
     ];
   }
   function memory(v) {
@@ -308,7 +381,7 @@ const Theatre = (() => {
     const X = (n) => 27 + 12 * n,
       c = total > 24 ? red : mint;
     let s =
-      txt(27, 30, "Mémoire cumulée", ivory, 16, "start") +
+      txt(27, 30, tr("Mémoire cumulée", "Memory in use"), ivory, 16, "start") +
       box(27, 74, 360, 61, "#345069");
     let offset = 0;
     [
@@ -333,16 +406,18 @@ const Theatre = (() => {
       );
     s +=
       line(X(24), 57, X(24), 148, ivory, 3) +
-      txt(X(24), 48, "24 Gio", ivory, 14);
+      txt(X(24), 48, tr("24 Gio", "24 GiB"), ivory, 14);
     [0, 6, 12, 18, 24, 30].forEach((k) => (s += txt(X(k), 170, k)));
     s += group(
       3,
       txt(
         210,
         209,
-        (total > 24 ? "Dépassement de " : "Marge de ") +
+        (total > 24
+          ? tr("Dépassement de ", "Over by ")
+          : tr("Marge de ", "Headroom of ")) +
           fmt(Math.abs(total - 24), 2) +
-          " Gio",
+          tr(" Gio", " GiB"),
         c,
         17,
       ),
@@ -351,15 +426,21 @@ const Theatre = (() => {
     return [
       s,
       [
-        ["Poids", sky],
-        ["Réserve", gold],
-        ["Cache KV", mint],
+        [tr("Poids", "Weight"), sky],
+        [tr("Réserve", "Reserve"), gold],
+        [tr("Cache KV", "KV cache"), mint],
       ],
-      fmt(total, 2) + " Gio pour 24 Gio",
+      fmt(total, 2) + tr(" Gio pour 24 Gio", " GiB out of 24 GiB"),
       fmt(weights, 2) +
-        " Gio de poids + 3 Gio de réserve + " +
+        tr(
+          " Gio de poids + 3 Gio de réserve + ",
+          " GiB for weights + 3 GiB reserved + ",
+        ) +
         fmt(kv) +
-        " Gio de cache. Chaque tranche verte représente une séquence.",
+        tr(
+          " Gio de cache. Chaque tranche verte représente une séquence.",
+          " GiB of cache. Each green block represents one sequence.",
+        ),
     ];
   }
   function waterfall(v) {
@@ -367,14 +448,14 @@ const Theatre = (() => {
       X = (n) => 20 + (380 * n) / 1100;
     let s = "";
     [
-      ["Recherche", 0, v, sky],
-      ["Catalogue", 0, 300, mint],
-      ["Génération", start, 400, gold],
+      [tr("Recherche", "Retrieval"), 0, v, sky],
+      [tr("Catalogue", "Catalog"), 0, 300, mint],
+      [tr("Génération", "Generation"), start, 400, gold],
     ].forEach(([name, a, n, c], j) => {
       const y = 30 + 52 * j;
       s += group(
         j === 2 ? 2 : 0,
-        txt(20, y, name + " · " + n + " ms", ivory, 15, "start") +
+        txt(20, y, name + " · " + n + tr(" ms", " ms"), ivory, 15, "start") +
           line(20, y + 16, 400, y + 16, dim, 1) +
           box(X(a), y + 9, X(n) - 20, 14, c),
       );
@@ -386,24 +467,27 @@ const Theatre = (() => {
         line(20, 181, X(end), 181, red, 3) +
           dot(X(end), 181, red) +
           txt(20, 209, "0 ms", ivory, 14, "start") +
-          txt(X(end), 209, end + " ms", red, 16, "end"),
+          txt(X(end), 209, end + tr(" ms", " ms"), red, 16, "end"),
       );
     return [
       s,
       [
-        ["Recherche", sky],
-        ["Catalogue", mint],
-        ["Génération", gold],
-        ["Total", red],
+        [tr("Recherche", "Retrieval"), sky],
+        [tr("Catalogue", "Catalog"), mint],
+        [tr("Génération", "Generation"), gold],
+        [tr("Total", "Total"), red],
       ],
-      end + " ms écoulées",
-      "max(" +
+      end + tr(" ms écoulées", " ms elapsed"),
+      tr("max(", "max(") +
         v +
         ", 300) + 400 = " +
         end +
-        " ms. Additionner les opérations donnerait " +
+        tr(
+          " ms. Additionner les opérations donnerait ",
+          " ms. Adding the operations would give ",
+        ) +
         fmt(cumulative) +
-        " ms de travail cumulé.",
+        tr(" ms de travail cumulé.", " ms of cumulative work."),
     ];
   }
   const drawers = [
@@ -433,7 +517,7 @@ const Theatre = (() => {
       `<svg role="img" aria-label="${e(headline)}. ${e(sub)}" viewBox="0 0 420 224">${svg}</svg><div class="swatches">${items.map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join("")}</div>`;
     $("#finding").innerHTML = `<strong>${headline}</strong><p>${sub}</p>`;
     $("#caption").innerHTML =
-      `<div class="over">Étape ${frame + 1} sur 4</div><h2>${name}</h2><p>${copy}</p>`;
+      `<div class="over">${tr("Étape", "Step")} ${frame + 1} ${tr("sur 4", "of 4")}</div><h2>${name}</h2><p>${copy}</p>`;
     if (!Array.isArray(scene.control[1])) {
       $("#amount").textContent = fmt(value) + scene.control[5];
       $("#tune").setAttribute("aria-valuetext", $("#amount").textContent);
@@ -451,9 +535,70 @@ const Theatre = (() => {
       $("#playFilm").innerHTML = clock
         ? "Pause"
         : I(frame === 3 ? "repeat" : "play", 16) +
-          (frame === 3 ? "Rejouer" : "Lecture");
+          (frame === 3 ? tr("Rejouer", "Replay") : tr("Lecture", "Play"));
+  }
+  let tween = 0;
+  function predict(choice) {
+    stop();
+    const [from, to, , answers, correct, why] = predictions[film];
+    const field = $("#tune");
+    const result = $("#predictionResult");
+    const label =
+      choice === correct
+        ? tr("Bonne réponse.", "Correct.")
+        : tr("Réponse attendue", "Expected answer") +
+          " · " +
+          answers[correct] +
+          ".";
+    all("[data-prediction]", (b, j) =>
+      b.setAttribute("aria-pressed", j === choice),
+    );
+    frame = 3;
+    const show = (n) => {
+      value = n;
+      field.value = String(n);
+      draw(true);
+    };
+    const finish = () => {
+      tween = 0;
+      show(to);
+      $("#finding").setAttribute("aria-live", "polite");
+      $("#caption").setAttribute("aria-live", "polite");
+      result.innerHTML = `<p><b>${label}</b> ${why}</p>`;
+    };
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+      return;
+    }
+    const discrete = field.tagName === "SELECT";
+    const start = performance.now();
+    result.textContent = tr("Calcul en cours…", "Calculating…");
+    $("#finding").setAttribute("aria-live", "off");
+    $("#caption").setAttribute("aria-live", "off");
+    show(from);
+    function tick(now) {
+      const p = Math.max(0, (now - start) / 1050);
+      if (p >= 1) {
+        finish();
+        return;
+      }
+      const step = Number(field.step) || 1;
+      const n = discrete
+        ? from
+        : from + Math.round(((to - from) * p) / step) * step;
+      if (n !== value) show(n);
+      tween = requestAnimationFrame(tick);
+    }
+    tween = requestAnimationFrame(tick);
   }
   function stop() {
+    if (tween) {
+      cancelAnimationFrame(tween);
+      tween = 0;
+      $("#finding")?.setAttribute("aria-live", "polite");
+      $("#caption")?.setAttribute("aria-live", "polite");
+      if ($("#predictionResult")) $("#predictionResult").textContent = "";
+    }
     clearInterval(clock);
     clock = null;
     playLabel();
@@ -463,6 +608,7 @@ const Theatre = (() => {
       stop();
       return;
     }
+    stop();
     if (frame === 3) frame = 0;
     clock = setInterval(() => {
       if (!$("#screen") || document.hidden) {
@@ -479,16 +625,17 @@ const Theatre = (() => {
     film = i;
     frame = 0;
     const scene = scenes[i];
-    main.innerHTML = `<div class="sceneNav"><a href="#module/${i}" class="link">${I("book", 18)}${course[i].title}</a><label class="picker">Animation<select aria-label="Choisir une animation" id="scenePicker">${scenes.map((s, j) => `<option value="${j}" ${i === j ? "selected" : ""}>${course[j].title}</option>`).join("")}</select></label></div>
+    main.innerHTML = `<div class="sceneNav"><a href="#module/${i}" class="link">${I("book", 18)}${course[i].title}</a><label class="picker">${tr("Animation", "Animation")}<select aria-label="${tr("Choisir une animation", "Select an animation")}" id="scenePicker">${scenes.map((s, j) => `<option value="${j}" ${i === j ? "selected" : ""}>${course[j].title}</option>`).join("")}</select></label></div>
  <div class="stageIntro"><img src="${art[i]}" alt=""><div><span class="over">${myth[i][0]}</span><h1>${scene.title}</h1><p>${scene.lead}</p></div></div>
  <div class="player"><div class="slate"><div id="screen"></div>
- <div class="controlbar"><div class="segments">${scene.steps.map(([name], j) => `<button data-frame="${j}" aria-label="Étape ${j + 1}, ${name}"></button>`).join("")}</div>
- <div class="playrow"><button id="playFilm" class="btn"></button><button id="prev" aria-label="Étape précédente">${I("back")}</button><button id="next" aria-label="Étape suivante">${I("chev")}</button><select id="pace" aria-label="Vitesse de lecture"><option value="10000">Lente</option><option value="6500" selected>Normale</option><option value="3800">Rapide</option></select></div></div></div>
+ <div class="controlbar"><div class="segments">${scene.steps.map(([name], j) => `<button data-frame="${j}" aria-label="${tr("Étape", "Step")} ${j + 1}, ${name}"></button>`).join("")}</div>
+ <div class="playrow"><button id="playFilm" class="btn"></button><button id="prev" aria-label="${tr("Étape précédente", "Previous step")}">${I("back")}</button><button id="next" aria-label="${tr("Étape suivante", "Next step")}">${I("chev")}</button><select id="pace" aria-label="${tr("Vitesse de lecture", "Playback speed")}"><option value="10000">${tr("Lente", "Slow")}</option><option value="6500" selected>${tr("Normale", "Normal")}</option><option value="3800">${tr("Rapide", "Fast")}</option></select></div></div></div>
  <div class="script"><div id="caption" aria-live="polite"></div>${controlHtml(scene.control)}<div id="finding" aria-live="polite"></div></div></div>
- <div class="stageFoot"><p><strong>Limites de la simulation. </strong>${scene.limit}</p>${refs({ refs: [scene.ref] })}</div>
- <div class="act"><a href="#terrain/${i}" class="btn">${I("flow", 18)}Prendre une décision</a><a href="#labos/${course[i].lab}" class="btn soft">${I("lab", 18)}Laboratoire</a></div>
- <h2 class="gap">Toutes les animations</h2><div class="reels">${scenes.map((s, j) => `<a href="#animations/${j}" ${i === j ? 'aria-current="page"' : ""}><img src="${art[j]}" alt=""><span><small>${course[j].title}</small>${s.title}</span></a>`).join("")}</div>`;
+ ${predictPanel(i)}<div class="stageFoot"><p><em>* <strong>${tr("Limites de la simulation.", "Simulation limits.")} </strong>${scene.limit}</em></p>${refs({ refs: [scene.ref] })}</div>
+ <div class="act"><a href="#terrain/${i}" class="btn">${I("flow", 18)}${tr("Prendre une décision", "Make a decision")}</a><a href="#labos/${course[i].lab}" class="btn soft">${I("lab", 18)}${tr("Laboratoire", "Lab")}</a></div>
+ <h2 class="gap">${tr("Toutes les animations", "All animations")}</h2><div class="reels">${scenes.map((s, j) => `<a href="#animations/${j}" ${i === j ? 'aria-current="page"' : ""}><img src="${art[j]}" alt=""><span><small>${course[j].title}</small>${s.title}</span></a>`).join("")}</div>`;
     speed = 6500;
+    all("[data-prediction]", (b, j) => (b.onclick = () => predict(j)));
     $("#scenePicker").onchange = (ev) => go("animations/" + ev.target.value);
     $("#playFilm").onclick = play;
     $("#pace").onchange = (ev) => {

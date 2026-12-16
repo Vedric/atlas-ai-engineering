@@ -45,10 +45,10 @@ function I(n, w = 20) {
   return `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="${n == "play" ? "currentColor" : "none"}" stroke="currentColor" stroke-width="${n == "play" ? 0 : 1.75}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${glyph[n]}"/></svg>`;
 }
 const names = [
-    "Parcours",
-    "Laboratoires",
-    "Entretiens",
-    "Lexique",
+    tr("Parcours", "Path"),
+    tr("Laboratoires", "Labs"),
+    tr("Entretiens", "Interviews"),
+    tr("Lexique", "Glossary"),
     "Animations",
   ],
   pages = ["parcours", "labos", "entretiens", "lexique", "animations"],
@@ -74,81 +74,84 @@ const qs = course.flatMap((m, i) =>
   ),
   terms = course
     .flatMap((m, i) =>
-      m.defs.map(([t, d, x], j) => ({
+      m.defs.map(([t, d, x, note], j) => ({
         t,
         d,
         x,
+        note,
         i,
         id: j < 5 ? i * 5 + j : 45 + 2 * i + j - 5,
       })),
     )
-    .sort((a, b) => a.t.localeCompare(b.t, "fr"));
-const myth = [
-  [
-    "Le fil d’Ariane",
-    "Ariane donne à Thésée un fil pour retrouver la sortie du labyrinthe. Pour vérifier une réponse, pars de chaque affirmation et remonte jusqu’au passage qui la justifie.",
-    "Peux-tu retrouver la clause exacte qui justifie le délai annoncé ?",
-  ],
-  [
-    "La balance de Thémis",
-    "La balance de Thémis invite à peser les preuves. Une réponse peut être agréable à lire et contenir une affirmation sans fondement. Évalue séparément la clarté, la fidélité aux sources et l’exactitude.",
-    "Que vaut un bon score moyen si le modèle invente un chiffre décisif ?",
-  ],
-  [
-    "Les sandales d’Hermès",
-    "Hermès porte les messages des dieux. Quand un agent transmet une demande à un outil, vérifie le destinataire, les paramètres et les droits de la personne qui a confié la tâche.",
-    "Comment prouver qu’une demande rejouée ne produit qu’un seul remboursement ?",
-  ],
-  [
-    "Le labyrinthe de Dédale",
-    "À force de parcourir le même labyrinthe, on peut finir par en mémoriser le chemin. Pour savoir si ton modèle a appris une règle générale, présente des situations qu’il n’a jamais rencontrées.",
-    "Quels exemples garderas-tu à l’écart jusqu’au test final ?",
-  ],
-  [
-    "La chouette d’Athéna",
-    "La chouette d’Athéna évoque la sagesse. Pour examiner ce qu’un réseau a appris, change un détail de la phrase et observe si sa prédiction évolue dans le sens attendu.",
-    "Le modèle comprend-il la différence entre « paiement accepté » et « paiement non accepté » ?",
-  ],
-  [
-    "La lyre d’Apollon",
-    "Une lyre s’accorde en réglant la tension de ses cordes. Avec LoRA, on ajuste un petit ensemble de paramètres tout en conservant les poids du modèle de base.",
-    "Quel est le rang minimal qui préserve la qualité sur des exemples inédits ?",
-  ],
-  [
-    "Le feu de Prométhée",
-    "Le feu que Prométhée apporte aux humains évoque la puissance de calcul. Pour savoir combien de demandes un GPU peut servir, mesure la mémoire occupée et le temps d’attente à plusieurs niveaux de charge.",
-    "Le délai vient-il de la file d’attente ou de la génération des tokens ?",
-  ],
-  [
-    "L’égide d’Athéna",
-    "L’égide protège Athéna. Pour un agent, la protection se joue à chaque appel d’outil. Le service vérifie que l’utilisateur a bien le droit d’agir sur la ressource demandée.",
-    "Quand un droit est révoqué, que deviennent les réponses déjà en cache ?",
-  ],
-  [
-    "Les yeux d’Argos",
-    "Selon le mythe, Héra place les yeux d’Argos sur les plumes du paon. Pour comprendre un incident, rassemble plusieurs points de vue en reliant les traces techniques aux résultats obtenus par les utilisateurs.",
-    "Que révèlent les tickets rouverts quand toutes les requêtes HTTP réussissent ?",
-  ],
-];
+    .sort((a, b) => a.t.localeCompare(b.t, tr("fr", "en")));
+const myth = EN
+  ? english.map((unit) => unit.myth)
+  : [
+      [
+        "Le fil d’Ariane",
+        "Ariane donne à Thésée un fil pour retrouver la sortie du labyrinthe. Pour vérifier une réponse, pars de chaque affirmation et remonte jusqu’au passage qui la justifie.",
+        "Peux-tu retrouver la clause exacte qui justifie le délai annoncé ?",
+      ],
+      [
+        "La balance de Thémis",
+        "La balance de Thémis invite à peser les preuves. Une réponse peut être agréable à lire et contenir une affirmation sans fondement. Évalue séparément la clarté, la fidélité aux sources et l’exactitude.",
+        "Que vaut un bon score moyen si le modèle invente un chiffre décisif ?",
+      ],
+      [
+        "Les sandales d’Hermès",
+        "Hermès porte les messages des dieux. Quand un agent transmet une demande à un outil, vérifie le destinataire, les paramètres et les droits de la personne qui a confié la tâche.",
+        "Comment prouver qu’une demande rejouée ne produit qu’un seul remboursement ?",
+      ],
+      [
+        "Le labyrinthe de Dédale",
+        "À force de parcourir le même labyrinthe, on peut finir par en mémoriser le chemin. Pour savoir si ton modèle a appris une règle générale, présente des situations qu’il n’a jamais rencontrées.",
+        "Quels exemples garderas-tu à l’écart jusqu’au test final ?",
+      ],
+      [
+        "La chouette d’Athéna",
+        "La chouette d’Athéna évoque la sagesse. Pour examiner ce qu’un réseau a appris, change un détail de la phrase et observe si sa prédiction évolue dans le sens attendu.",
+        "Le modèle comprend-il la différence entre « paiement accepté » et « paiement non accepté » ?",
+      ],
+      [
+        "La lyre d’Apollon",
+        "Une lyre s’accorde en réglant la tension de ses cordes. Avec LoRA, on ajuste un petit ensemble de paramètres tout en conservant les poids du modèle de base.",
+        "Quel est le rang minimal qui préserve la qualité sur des exemples inédits ?",
+      ],
+      [
+        "Le feu de Prométhée",
+        "Le feu que Prométhée apporte aux humains évoque la puissance de calcul. Pour savoir combien de demandes un GPU peut servir, mesure la mémoire occupée et le temps d’attente à plusieurs niveaux de charge.",
+        "Le délai vient-il de la file d’attente ou de la génération des tokens ?",
+      ],
+      [
+        "L’égide d’Athéna",
+        "L’égide protège Athéna. Pour un agent, la protection se joue à chaque appel d’outil. Le service vérifie que l’utilisateur a bien le droit d’agir sur la ressource demandée.",
+        "Quand un droit est révoqué, que deviennent les réponses déjà en cache ?",
+      ],
+      [
+        "Les yeux d’Argos",
+        "Selon le mythe, Héra place les yeux d’Argos sur les plumes du paon. Pour comprendre un incident, rassemble plusieurs points de vue en reliant les traces techniques aux résultats obtenus par les utilisateurs.",
+        "Que révèlent les tickets rouverts quand toutes les requêtes HTTP réussissent ?",
+      ],
+    ];
 function emblem(i) {
   let [title, story, prompt] = myth[i];
   popup(
     title,
-    `<div class="mythBody"><img src="${art[i]}" alt=""><p>${story}</p><div class="example"><strong>${course[i].title}</strong>${prompt}</div><div class="act"><a href="#module/${i}" class="btn">${I("book", 18)}${location.hash === "#module/" + i ? "Revenir au module" : "Ouvrir le module"}</a><button class="btn soft" data-do="gallery">Voir les emblèmes</button></div></div>`,
+    `<div class="mythBody"><img src="${art[i]}" alt=""><p>${story}</p><div class="example"><strong>${course[i].title}</strong>${prompt}</div><div class="act"><a href="#module/${i}" class="btn">${I("book", 18)}${location.hash === "#module/" + i ? tr("Revenir au module", "Back to module") : tr("Ouvrir le module", "Open module")}</a><button class="btn soft" data-do="gallery">${tr("Voir les emblèmes", "View emblems")}</button></div></div>`,
   );
 }
 function gallery() {
   popup(
-    "Les emblèmes de l’Olympe",
-    `<p>Chaque symbole grec rappelle une idée du cours. Sélectionne une illustration pour découvrir le lien.</p><div class="row gap"><strong>${state.done.length} sur 9</strong><small>Un emblème par test réussi</small></div><div class="mythGrid">${join(myth.map(([title], i) => `<button data-do="emblem:${i}" class="mythCard"><img alt="" src="${art[i]}"><b>${title}</b><small>${course[i].title}</small>${state.done.includes(i) ? `<span class="obtained" aria-label="Obtenu">${I("check", 16)}</span>` : ""}</button>`))}</div>`,
+    tr("Les emblèmes de l’Olympe", "Emblems of Olympus"),
+    `<p>${tr("Chaque symbole grec rappelle une idée du cours. Sélectionne une illustration pour découvrir le lien.", "Each emblem represents a course concept. Select one to discover its story.")}</p><div class="row gap"><strong>${state.done.length} ${tr("sur 9", "of 9")}</strong><small>${tr("Un emblème par test réussi", "Earn an emblem for every quiz you pass")}</small></div><div class="mythGrid">${join(myth.map(([title], i) => `<button data-do="emblem:${i}" class="mythCard"><img alt="" src="${art[i]}"><b>${title}</b><small>${course[i].title}</small>${state.done.includes(i) ? `<span class="obtained" aria-label="${tr("Obtenu", "Earned")}">${I("check", 16)}</span>` : ""}</button>`))}</div>`,
   );
 }
 
 let state = { done: [], marks: [], votes: {}, last: null, list: false },
   persistent = true,
-  level = "Tous les niveaux",
+  level = tr("Tous les niveaux", "All levels"),
   topic = -1,
-  filter = "Toutes",
+  filter = tr("Toutes", "All"),
   query = "",
   lexQ = "",
   lexTopic = -1,
@@ -161,13 +164,38 @@ let state = { done: [], marks: [], votes: {}, last: null, list: false },
   qid = -1,
   tid = -1;
 try {
-  Object.assign(state, JSON.parse(localStorage.getItem("atlas-ia-v1") || "{}"));
+  const stored = JSON.parse(localStorage.getItem("atlas-ia-v1") || "{}");
+  const valid = (i) => Number.isInteger(i) && i >= 0 && i < course.length;
+  const ids = (a) =>
+    Array.isArray(a) ? Array.from(new Set(a.filter(valid))) : [];
+  state.done = ids(stored.done);
+  state.marks = ids(stored.marks);
+  state.list = stored.list === true;
+  if (valid(stored.last)) state.last = stored.last;
+  for (const { id } of qs) {
+    const value = stored.votes?.[id];
+    if (value === "À revoir" || value === "Review")
+      state.votes[id] = tr("À revoir", "Review");
+    if (value === "Acquises" || value === "Confident")
+      state.votes[id] = tr("Acquises", "Confident");
+  }
 } catch {
   persistent = false;
 }
 function save() {
   try {
-    localStorage.setItem("atlas-ia-v1", JSON.stringify(state));
+    localStorage.setItem(
+      "atlas-ia-v1",
+      JSON.stringify({
+        ...state,
+        votes: Object.fromEntries(
+          Object.entries(state.votes).map(([id, v]) => [
+            id,
+            v === filters[3] ? "Acquises" : "À revoir",
+          ]),
+        ),
+      }),
+    );
   } catch {
     persistent = false;
   }
@@ -191,7 +219,9 @@ function mark(i) {
   let on = state.marks.includes(i);
   return iconBtn(
     "mark",
-    (on ? "Retirer des favoris le module " : "Ajouter aux favoris le module ") +
+    (on
+      ? tr("Retirer des favoris le module ", "Remove bookmark for ")
+      : tr("Ajouter aux favoris le module ", "Bookmark module ")) +
       course[i].title,
     "mark:" + i,
     "mark " + (on ? "saved" : ""),
@@ -209,35 +239,40 @@ function header(p) {
     ),
   );
   $("#right").innerHTML =
-    iconBtn("search", "Rechercher (Ctrl ou ⌘ K)", "search") +
+    `<a class="language" href="?lang=${tr("en", "fr")}${e(location.hash)}" hreflang="${tr("en", "fr")}" lang="${tr("en", "fr")}" aria-label="${tr("View in English", "Voir en français")}" title="${tr("View in English", "Voir en français")}">${tr("EN", "FR")}</a>` +
+    iconBtn(
+      "search",
+      tr("Rechercher (Ctrl ou ⌘ K)", "Search (Ctrl or ⌘ K)"),
+      "search",
+    ) +
     iconBtn(
       "mark",
-      "Modules favoris",
+      tr("Modules favoris", "Bookmarks"),
       "favorites",
       state.marks.length ? "saved" : "",
     ) +
-    `<span class="divider"></span><button aria-label="Ma progression" title="Ma progression" data-do="profile" class="avatar">${I("chart", 20)}</button>`;
+    `<span class="divider"></span><button aria-label="${tr("Ma progression", "My progress")}" title="${tr("Ma progression", "My progress")}" data-do="profile" class="avatar">${I("chart", 20)}</button>`;
 }
 const levels = [
-  "Tous les niveaux",
-  "Fondamentaux",
-  "Avancé",
+  tr("Tous les niveaux", "All levels"),
+  tr("Fondamentaux", "Fundamentals"),
+  tr("Avancé", "Advanced"),
   "Expert",
-  "À terminer",
-  "Terminés",
-  "Favoris",
+  tr("À terminer", "Incomplete"),
+  tr("Terminés", "Completed"),
+  tr("Favoris", "Bookmarked"),
 ];
 function home() {
   let next =
     state.last != null && !state.done.includes(state.last)
       ? state.last
       : course.findIndex((m, i) => !state.done.includes(i));
-  main.innerHTML = `<section class="hero"><div class="eyebrow"><svg width="26" height="24" viewBox="0 0 32 30" fill="currentColor" aria-hidden="true"><g id="bough"><path d="M15.7 26.4C7 24.9 2.4 15 7.8 6.6M15.7 26.4l3.6 1.9" stroke="currentColor" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="M7.1 8.7Q7.9 3.2 13.5 2q-1.6 5-6.4 6.7M5.2 13.7Q1.5 10 4 5q2.9 3 1.2 8.7M5.8 14.5q.7-5.3 6-6.2-2 4.8-6 6.2M6.5 19.7Q1 19 1 13q4.7 2.1 5.5 6.7M7.4 19.7q-1.2-4.8 3.5-7.3.2 4.1-3.5 7.3M11.5 25q-5.7.6-8.3-4.3 5.6-.1 8.3 4.3M12.1 24.5Q8 21 12 16.9q2.2 4.4.1 7.6"/></g><use href="#bough" transform="translate(32 0) scale(-1 1)"/></svg>Carnet de formation</div><h1>AI Engineering</h1><p>Explore le fonctionnement de l’IA et résous des problèmes rencontrés en entreprise.</p>
-<div class="facts"><span>${I("layers", 17)}9 modules</span><span>${I("book", 17)}63 notions</span><span>${I("msg", 17)}72 questions</span></div>
-<a class="btn" href="${next < 0 ? "#entretiens" : "#module/" + next}">${I("play", 16)}${next < 0 ? "Préparer un entretien" : state.last === null ? "Commencer le parcours" : "Reprendre le parcours"}</a></section>
-<div class="quickPaths"><a href="#animations/0">${I("play", 17)}<span>9 animations</span></a><a href="#terrain/0">${I("flow", 19)}<span>9 cas d’entreprise</span></a><a href="#journal">${I("layers", 18)}<span>Journal de bord</span></a></div>
-<div class="row sections"><div class="pair"><h2>Modules de formation</h2>${state.done.length ? `<span class="badge">${state.done.length} / 9</span>` : ""}</div>
-<div class="rail">${selector("level", levels, level, "Filtrer les modules", true)}<div class="switch">${["grid", "list"].map((x, i) => `<button aria-label="Vue ${i ? "liste" : "grille"}" title="Vue ${i ? "liste" : "grille"}" aria-pressed="${state.list == Boolean(i)}" data-do="layout:${i}">${I(x, 18)}</button>`).join("")}</div></div></div><div id="grid"></div>`;
+  main.innerHTML = `<section class="hero"><div class="eyebrow"><svg width="26" height="24" viewBox="0 0 32 30" fill="currentColor" aria-hidden="true"><g id="bough"><path d="M15.7 26.4C7 24.9 2.4 15 7.8 6.6M15.7 26.4l3.6 1.9" stroke="currentColor" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="M7.1 8.7Q7.9 3.2 13.5 2q-1.6 5-6.4 6.7M5.2 13.7Q1.5 10 4 5q2.9 3 1.2 8.7M5.8 14.5q.7-5.3 6-6.2-2 4.8-6 6.2M6.5 19.7Q1 19 1 13q4.7 2.1 5.5 6.7M7.4 19.7q-1.2-4.8 3.5-7.3.2 4.1-3.5 7.3M11.5 25q-5.7.6-8.3-4.3 5.6-.1 8.3 4.3M12.1 24.5Q8 21 12 16.9q2.2 4.4.1 7.6"/></g><use href="#bough" transform="translate(32 0) scale(-1 1)"/></svg>${tr("Carnet de formation", "Field guide")}</div><h1>AI Engineering</h1><p>${tr("Explore le fonctionnement de l’IA et résous des problèmes rencontrés en entreprise.", "Explore how AI systems work and tackle decisions teams face in production.")}</p>
+<div class="facts"><span>${I("layers", 17)}9 modules</span><span>${I("book", 17)}${tr("63 notions", "63 concepts")}</span><span>${I("msg", 17)}72 questions</span></div>
+<a class="btn" href="${next < 0 ? "#entretiens" : "#module/" + next}">${I("play", 16)}${next < 0 ? tr("Préparer un entretien", "Practice for an interview") : state.last === null ? tr("Commencer le parcours", "Start learning") : tr("Reprendre le parcours", "Continue learning")}</a></section>
+<div class="quickPaths"><a href="#animations/0">${I("play", 17)}<span>9 animations</span></a><a href="#terrain/0">${I("flow", 19)}<span>${tr("9 cas d’entreprise", "9 business cases")}</span></a><a href="#journal">${I("layers", 18)}<span>${tr("Journal de bord", "Changelog")}</span></a></div>
+${careerGuide()}<div class="row sections"><div class="pair"><h2>${tr("Modules de formation", "Course modules")}</h2>${state.done.length ? `<span class="badge">${state.done.length} / 9</span>` : ""}</div>
+<div class="rail">${selector("level", levels, level, tr("Filtrer les modules", "Filter modules"), true)}<div class="switch">${["grid", "list"].map((x, i) => `<button aria-label="${i ? tr("Vue liste", "List view") : tr("Vue grille", "Grid view")}" title="${i ? tr("Vue liste", "List view") : tr("Vue grille", "Grid view")}" aria-pressed="${state.list == Boolean(i)}" data-do="layout:${i}">${I(x, 18)}</button>`).join("")}</div></div></div><div id="grid"></div>`;
   tiles();
 }
 function empty(t, d = "", action = "") {
@@ -264,24 +299,30 @@ function tiles() {
     ? join(
         list.map(
           ({ m, i }) =>
-            `<article class="tile" style="--c:${colors[i]}"><div class="cover"><img class="tileArt" src="${art[i]}" alt="${myth[i][0]}">${mark(i)}</div><div class="copy"><h3><a href="#module/${i}">${m.title}</a></h3><p>${m.desc}</p></div><div class="by"><div class="logoRow">${join(m.logos.map(logo))}</div>${state.done.includes(i) ? `<span class="icontext done">${I("check", 16)}Terminé</span>` : `<span class="level"><b aria-hidden="true">${[1, 2, 3].map((k) => `<i style="height:${3 + k * 4}px;${k > levels.indexOf(m.level) ? "background:#d7dbde" : ""}"></i>`).join("")}</b>${m.level}</span>`}</div></article>`,
+            `<article class="tile" style="--c:${colors[i]}"><div class="cover"><img class="tileArt" src="${art[i]}" alt="${myth[i][0]}">${mark(i)}</div><div class="copy"><h3><a href="#module/${i}">${m.title}</a></h3><p>${m.desc}</p></div><div class="by"><div class="logoRow">${join(m.logos.map(logo))}</div>${state.done.includes(i) ? `<span class="icontext done">${I("check", 16)}${tr("Terminé", "Completed")}</span>` : `<span class="level"><b aria-hidden="true">${[1, 2, 3].map((k) => `<i style="height:${3 + k * 4}px;${k > levels.indexOf(m.level) ? "background:#d7dbde" : ""}"></i>`).join("")}</b>${m.level}</span>`}</div></article>`,
         ),
       )
     : empty(
-        "Aucun module dans cette sélection",
-        level == "Favoris"
-          ? "Utilise le marque-page sur un module pour le retrouver ici."
-          : "Essaie un autre filtre.",
-        `<button class="btn" data-do="resetHome">Tous les modules</button>`,
+        tr(
+          "Aucun module dans cette sélection",
+          "No modules match your selection",
+        ),
+        level == tr("Favoris", "Bookmarked")
+          ? tr(
+              "Utilise le marque-page sur un module pour le retrouver ici.",
+              "Bookmark a module to find it here.",
+            )
+          : tr("Essaie un autre filtre.", "Try another filter."),
+        `<button class="btn" data-do="resetHome">${tr("Tous les modules", "All modules")}</button>`,
       );
 }
 const labs = [
-  "Recherche RAG",
-  "Fidélité des réponses",
-  "Classification",
-  "Mémoire GPU",
-  "Décisions d’un agent",
-  "Rang LoRA",
+  tr("Recherche RAG", "RAG retrieval"),
+  tr("Fidélité des réponses", "Answer faithfulness"),
+  tr("Classification", "Classification"),
+  tr("Mémoire GPU", "GPU memory"),
+  tr("Décisions d’un agent", "Agent decisions"),
+  tr("Rang LoRA", "LoRA rank"),
 ];
 function refs(m) {
   return join(
@@ -291,8 +332,8 @@ function refs(m) {
     ),
   );
 }
-function definition([t, d, x], open = false) {
-  return `<details ${open ? "open" : ""}><summary>${t} ${I("plus")}</summary><div class="ans"><p>${d}</p><div class="example"><strong>En pratique</strong>${x}</div></div></details>`;
+function definition([t, d, x, note], open = false) {
+  return `<details ${open ? "open" : ""}><summary>${t} ${I("plus")}</summary><div class="ans"><p>${d}</p><div class="example"><strong>${tr("En pratique", "In practice")}</strong>${x}</div><p class="footnote"><em>* ${note}</em></p></div></details>`;
 }
 function moduleView(i) {
   active = i;
@@ -300,14 +341,15 @@ function moduleView(i) {
   save();
   let m = course[i],
     done = state.done.includes(i);
-  main.innerHTML = `<div class="row"><a class="link" href="#parcours">${I("back")}Tous les modules</a>${mark(i)}</div><div class="modHero"><img alt="" src="${art[i]}"><div><div class="pair mythMeta"><div class="over">${m.level}</div><button data-do="emblem:${i}" class="emblemLink">${myth[i][0]} ${I("plus", 14)}</button></div><h1>${m.title}</h1><p class="leader">${m.desc}</p></div></div>
-<div class="reading"><div class="stack"><div class="jump"><a href="#animations/${i}">${I("play", 18)}<span><small>Animation</small>${scenes[i].title}</span></a><a href="#terrain/${i}">${I("flow", 21)}<span><small>Décision en entreprise</small>${fieldCases[i].title}</span></a></div>
-<section class="panel case"><div class="over">Cas pratique</div><h2>${m.story[0]}</h2><p>${m.story[1]}</p><p><strong>Piste de résolution. </strong>${m.story[2]}</p></section>
-<section class="panel"><h2>Schéma interactif</h2><p>Sélectionne une étape pour examiner son rôle.</p><div class="steps">${join(m.steps.map(([t], j) => `<button class="step" data-do="step:${j}">${I(["result", "layers", "flow", "check"][j], 23)}${t}</button>`))}</div><div class="legend"><span>${key("#df5624")} Étape sélectionnée</span><span>${key("#b3bfc9")} Ordre du flux</span></div><div id="stepDetail" class="example" aria-live="polite"></div></section>
-<h2 class="smH">Les sept notions à retenir</h2><div class="acc">${join(m.defs.map((d, j) => definition(d, j === 0)))}</div>
-<section class="panel quiz" id="quiz"><div class="over">Test de compréhension</div><h3>${m.quiz[0]}</h3><div class="gap">${join(m.quiz.slice(1, 4).map((ans, j) => `<button class="opt" aria-pressed="false" data-do="quiz:${j}">${I("circle")}${ans}</button>`))}</div><div aria-live="polite" id="feedback">${done ? nextLesson(i) : ""}</div></section></div>
-<aside class="stack"><div class="panel"><h3>Pour t’exercer</h3><div class="act"><a href="#labos/${m.lab}" class="btn">${I("lab", 18)}${labs[m.lab]}</a><a href="#entretiens/${i}" class="btn soft">${I("msg", 18)}8 questions corrigées</a></div><div class="dividerH"></div><button class="link" data-do="toquiz">${I(done ? "check" : "circle", 18)}${done ? "Refaire le test du module" : "Passer le test"}</button></div><div class="panel"><h3>Outils du module</h3><div class="tools">${join(m.logos.map((k) => `<div class="tool">${logo(k)}${logos[k][0]}</div>`))}</div><h3 class="gap">Documentation</h3>${refs(m)}</div></aside></div><div class="postscript"><em>${fieldCases[i].note}</em>${fieldCases[i].reading ? refs({ refs: [fieldCases[i].reading] }) : ""}</div>`;
+  main.innerHTML = `<div class="row"><a class="link" href="#parcours">${I("back")}${tr("Tous les modules", "All modules")}</a>${mark(i)}</div><div class="modHero"><img alt="" src="${art[i]}"><div><div class="pair mythMeta"><div class="over">${m.level}</div><button data-do="emblem:${i}" class="emblemLink">${myth[i][0]} ${I("plus", 14)}</button></div><h1>${m.title}</h1><p class="leader">${m.desc}</p></div></div>
+<div class="reading"><div class="stack"><div class="jump"><a href="#animations/${i}">${I("play", 18)}<span><small>${tr("Animation", "Animation")}</small>${scenes[i].title}</span></a><a href="#terrain/${i}">${I("flow", 21)}<span><small>${tr("Décision en entreprise", "Business decision")}</small>${fieldCases[i].title}</span></a></div>
+<section class="panel case"><div class="over">${tr("Cas pratique", "Case study")}</div><h2>${m.story[0]}</h2><p>${m.story[1]}</p><p><strong>${tr("Piste de résolution.", "One approach.")} </strong>${m.story[2]}</p></section>
+<section class="panel"><h2>${tr("Schéma interactif", "Interactive diagram")}</h2><p>${tr("Sélectionne une étape pour examiner son rôle.", "Select a step to see how it works.")}</p><div class="steps">${join(m.steps.map(([t], j) => `<button class="step" data-do="step:${j}">${I(["result", "layers", "flow", "check"][j], 23)}${t}</button>`))}</div><div class="legend"><span>${key("#df5624")} ${tr("Étape sélectionnée", "Selected step")}</span><span>${key("#b3bfc9")} ${tr("Ordre du flux", "Flow direction")}</span></div><div id="stepDetail" class="example" aria-live="polite"></div></section>
+<h2 class="smH">${tr("Les sept notions à retenir", "Seven key concepts")}</h2><div class="acc">${join(m.defs.map((d, j) => definition(d, j === 0)))}</div>
+${practicePanel(i)}<section class="panel quiz" id="quiz"><div class="over">${tr("Test de compréhension", "Check your understanding")}</div><h3>${m.quiz[0]}</h3><div class="gap">${join(m.quiz.slice(1, 4).map((ans, j) => `<button class="opt" aria-pressed="false" data-do="quiz:${j}">${I("circle")}${ans}</button>`))}</div><div aria-live="polite" id="feedback">${done ? nextLesson(i) : ""}</div></section></div>
+<aside class="stack"><div class="panel"><h3>${tr("Pour t’exercer", "Practice")}</h3><div class="act"><a href="#labos/${m.lab}" class="btn">${I("lab", 18)}${labs[m.lab]}</a><a href="#entretiens/${i}" class="btn soft">${I("msg", 18)}${tr("8 questions corrigées", "8 sample answers")}</a></div><button class="link gap" id="toCode">${I("result", 18)}${tr("Atelier de code", "Coding workshop")}</button><div class="dividerH"></div><button class="link" data-do="toquiz">${I(done ? "check" : "circle", 18)}${done ? tr("Refaire le test du module", "Retake quiz") : tr("Passer le test", "Take the quiz")}</button></div><div class="panel"><h3>${tr("Outils du module", "Tools in this module")}</h3><div class="tools">${join(m.logos.map((k) => `<div class="tool">${logo(k)}${logos[k][0]}</div>`))}</div><h3 class="gap">${tr("Documentation", "Documentation")}</h3>${refs(m)}</div></aside></div><div class="postscript"><em>* ${fieldCases[i].note}</em>${fieldCases[i].reading ? refs({ refs: [fieldCases[i].reading] }) : ""}</div>`;
   step(0);
+  setupPractice(i);
 }
 function step(n) {
   all(".step", (b, j) => {
@@ -321,7 +363,7 @@ function nextLesson(i) {
   let next = Array.from({ length: 9 }, (_, j) => (i + 1 + j) % 9).find(
     (n) => !state.done.includes(n),
   );
-  return `<div class="next"><strong class="icontext done">${I("check")}Module validé (${state.done.length} sur 9)</strong><button class="win" data-do="emblem:${i}"><img src="${art[i]}" alt=""><span><small>Emblème obtenu</small><b>${myth[i][0]}</b></span>${I("plus", 18)}</button><a class="btn" href="${next == null ? "#entretiens" : "#module/" + next}">${next == null ? "Préparer un entretien" : "Continuer avec " + course[next].title}</a></div>`;
+  return `<div class="next"><strong class="icontext done">${I("check")}${tr("Module validé (", "Module complete (")}${state.done.length} ${tr("sur 9)", "of 9)")}</strong><button class="win" data-do="emblem:${i}"><img src="${art[i]}" alt=""><span><small>${tr("Emblème obtenu", "Emblem earned")}</small><b>${myth[i][0]}</b></span>${I("plus", 18)}</button><a class="btn" href="${next == null ? "#entretiens" : "#module/" + next}">${next == null ? tr("Préparer un entretien", "Practice for an interview") : tr("Continuer avec ", "Continue with ") + course[next].title}</a></div>`;
 }
 function quiz(j) {
   let q = course[active].quiz,
@@ -336,39 +378,53 @@ function quiz(j) {
     save();
   }
   $("#feedback").innerHTML =
-    `<div class="response ${ok ? "good" : "bad"}"><strong>${ok ? "Bonne réponse. " : "À revoir. "}</strong>${q[5]} ${ok ? "" : "Essaie une autre réponse."}</div>${ok ? nextLesson(active) : ""}`;
+    `<div class="response ${ok ? "good" : "bad"}"><strong>${ok ? tr("Bonne réponse. ", "Correct. ") : tr("À revoir. ", "Try again. ")}</strong>${q[5]} ${ok ? "" : tr("Essaie une autre réponse.", "Choose another answer.")}</div>${ok ? nextLesson(active) : ""}`;
 }
 const intro = (t, d) => `<div class="intro"><h1>${t}</h1><p>${d}</p></div>`,
   field = (id, ph, v) =>
     `<label class="field">${I("search")}<input type="search" autocomplete="off" id="${id}" aria-label="${ph}" placeholder="${ph}" value="${e(v)}"></label>`;
 function topicSelect(id, n) {
-  let a = ["Tous les modules", ...course.map((m) => m.title)];
-  return selector(id, a, a[n + 1], "Thème", true);
+  let a = [
+    tr("Tous les modules", "All modules"),
+    ...course.map((m) => m.title),
+  ];
+  return selector(id, a, a[n + 1], tr("Thème", "Topic"), true);
 }
 function lex() {
   main.innerHTML =
     intro(
-      "Lexique",
-      "63 notions illustrées par des cas d’usage. Ouvre une définition pour la replacer dans son module.",
+      tr("Lexique", "Glossary"),
+      tr(
+        "63 notions illustrées par des cas d’usage. Ouvre une définition pour la replacer dans son module.",
+        "Explore 63 concepts through practical examples. Open a definition to find the related module.",
+      ),
     ) +
-    `<div class="bar">${field("lex", "Rechercher une notion", lexQ)}${topicSelect("lexTopic", lexTopic)}</div><div id="lexItems"></div>`;
+    `<div class="bar">${field("lex", tr("Rechercher une notion", "Find a concept"), lexQ)}${topicSelect("lexTopic", lexTopic)}</div><div id="lexItems"></div>`;
   lexItems();
 }
 function lexItems() {
   let a = terms.filter(
     (t) =>
       (lexTopic < 0 || t.i == lexTopic) &&
-      fold([t.t, t.d, t.x].join(" ")).includes(fold(lexQ)),
+      fold([t.t, t.d, t.x, t.note].join(" ")).includes(fold(lexQ)),
   );
   $("#lexItems").innerHTML = a.length
-    ? `<div class="acc">${join(a.map((t) => definition([t.t, t.d, t.x + `<div class="act"><a class="link" href="#module/${t.i}">${I("book", 18)} ${course[t.i].title}</a></div>`], t.id === tid)))}</div>`
+    ? `<div class="acc">${join(a.map((t) => definition([t.t, t.d, t.x + `<div class="act"><a class="link" href="#module/${t.i}">${I("book", 18)} ${course[t.i].title}</a></div>`, t.note], t.id === tid)))}</div>`
     : empty(
-        "Aucune définition trouvée",
-        "Essaie un mot plus court ou un autre module.",
+        tr("Aucune définition trouvée", "No matching definitions"),
+        tr(
+          "Essaie un mot plus court ou un autre module.",
+          "Try a shorter search term or a different module.",
+        ),
       );
 }
 
-let filters = ["Toutes", "À travailler", "À revoir", "Acquises"];
+let filters = [
+  tr("Toutes", "All"),
+  tr("À travailler", "Unrated"),
+  tr("À revoir", "Review"),
+  tr("Acquises", "Confident"),
+];
 function matching() {
   return qs.filter(
     (o) =>
@@ -380,11 +436,11 @@ function matching() {
   );
 }
 function voteBtns(o) {
-  return `<div class="act">${[2, 3].map((n) => `<button data-do="vote:${o.id}:${n}" class="btn ${state.votes[o.id] === filters[n] ? "" : "soft"}">${I(n == 2 ? "repeat" : "check", 17)}${n === 2 ? "À revoir" : "Acquise"}</button>`).join("")}</div>`;
+  return `<div class="act">${[2, 3].map((n) => `<button data-do="vote:${o.id}:${n}" class="btn ${state.votes[o.id] === filters[n] ? "" : "soft"}">${I(n == 2 ? "repeat" : "check", 17)}${n === 2 ? tr("À revoir", "Review") : tr("Acquise", "Confident")}</button>`).join("")}</div>`;
 }
 function interviews() {
   mode = "browse";
-  main.innerHTML = `<div class="sub">${intro("Entretiens techniques", "72 questions avec des réponses formulées pour l’oral. Filtre les sujets ou entraîne-toi en conditions d’entretien.")}<button class="btn" data-do="start" id="start">${I("play", 16)}Mode entretien</button></div><div class="bar">${field("q", "Chercher une question", query)}${topicSelect("topic", topic)}</div><div id="qItems"></div>`;
+  main.innerHTML = `<div class="sub">${intro(tr("Entretiens techniques", "Technical interviews"), tr("72 questions avec des réponses formulées pour l’oral. Filtre les sujets ou entraîne-toi en conditions d’entretien.", "72 questions with sample spoken answers. Choose a topic or start a mock interview."))}<button class="btn" data-do="start" id="start">${I("play", 16)}${tr("Mode entretien", "Mock interview")}</button></div><div class="bar">${field("q", tr("Chercher une question", "Find a question"), query)}${topicSelect("topic", topic)}</div><div id="qItems"></div>`;
   qItems();
 }
 function qItems() {
@@ -393,11 +449,17 @@ function qItems() {
   $("#qItems").innerHTML =
     `<div class="row gap">${buttons(filters, filter, "filter")}<span class="muted small" role="status">${a.length} question${a.length == 1 ? "" : "s"}</span></div>` +
     (a.length
-      ? `<div class="acc">${join(a.map((o) => `<details id="q${o.id}" ${qid === o.id ? "open" : ""}><summary><span><span class="cat">${course[o.i].title} ${state.votes[o.id] ? " (" + (state.votes[o.id] == "Acquises" ? "Acquise" : "À revoir") + ")" : ""}</span>${o.q}</span>${I("plus")}</summary><div class="ans"><p>${o.a}</p>${voteBtns(o)}</div></details>`))}</div>`
+      ? `<div class="acc">${join(a.map((o) => `<details id="q${o.id}" ${qid === o.id ? "open" : ""}><summary><span><span class="cat">${course[o.i].title} ${state.votes[o.id] ? " (" + (state.votes[o.id] == tr("Acquises", "Confident") ? tr("Acquise", "Confident") : tr("À revoir", "Review")) + ")" : ""}</span>${o.q}</span>${I("plus")}</summary><div class="ans"><p>${o.a}</p>${voteBtns(o)}</div></details>`))}</div>`
       : empty(
-          "Aucune question pour ces filtres",
-          "Les questions que tu évalues restent accessibles dans la banque.",
-          `<button class="btn" data-do="resetQ">Voir les 72 questions</button>`,
+          tr(
+            "Aucune question pour ces filtres",
+            "No questions match these filters",
+          ),
+          tr(
+            "Les questions que tu évalues restent accessibles dans la banque.",
+            "Your rated questions are still in the question bank.",
+          ),
+          `<button class="btn" data-do="resetQ">${tr("Voir les 72 questions", "View all 72 questions")}</button>`,
         ));
 }
 function start(arr) {
@@ -413,15 +475,15 @@ function start(arr) {
 function train() {
   scrollTo(0, 0);
   let o = deck[cursor],
-    rev = deck.filter((t) => state.votes[t.id] == "À revoir");
+    rev = deck.filter((t) => state.votes[t.id] == tr("À revoir", "Review"));
   showAnswer = false;
-  main.innerHTML = `<button class="link" data-do="end">${I("back")}Banque de questions</button><div class="trainer panel">${!o ? `<div class="over">Session terminée</div><h2>${deck.length - rev.length} sur ${deck.length} acquise${deck.length - rev.length > 1 ? "s" : ""}</h2><p>${rev.length ? "Reprends les réponses à consolider pendant cette session." : "Tu as marqué toutes les questions de cette série comme acquises."}</p><div class="act">${rev.length ? `<button class="btn" data-do="retry">Revoir les ${rev.length} question${rev.length > 1 ? "s" : ""}</button>` : ""}<button class="btn soft" data-do="end">Terminer</button></div>` : `<div class="row"><span class="badge">${course[o.i].title}</span>${cursor + 1} / ${deck.length}</div><div class="progress gap"><i style="width:${(100 * cursor) / deck.length}%"></i></div><h2>${o.q}</h2><textarea id="draft" placeholder="Ta réponse (facultative, non enregistrée)" aria-label="Ta réponse"></textarea><div id="corr"><button class="btn" data-do="reveal">Voir le corrigé</button></div>`}</div>`;
+  main.innerHTML = `<button class="link" data-do="end">${I("back")}${tr("Banque de questions", "Question bank")}</button><div class="trainer panel">${!o ? `<div class="over">${tr("Session terminée", "Session complete")}</div><h2>${deck.length - rev.length} ${tr("sur", "of")} ${deck.length} ${tr("acquise", "mastered")}${!EN && deck.length - rev.length > 1 ? "s" : ""}</h2><p>${rev.length ? tr("Reprends les réponses à consolider pendant cette session.", "Go over the questions you flagged during this session.") : tr("Tu as marqué toutes les questions de cette série comme acquises.", "You marked every question in this set as mastered.")}</p><div class="act">${rev.length ? `<button class="btn" data-do="retry">${tr("Revoir les", "Review")} ${rev.length} question${rev.length > 1 ? "s" : ""}</button>` : ""}<button class="btn soft" data-do="end">${tr("Terminer", "Finish")}</button></div>` : `<div class="row"><span class="badge">${course[o.i].title}</span>${cursor + 1} / ${deck.length}</div><div class="progress gap"><i style="width:${(100 * cursor) / deck.length}%"></i></div><h2>${o.q}</h2><textarea id="draft" placeholder="${tr("Ta réponse (facultative, non enregistrée)", "Your answer (optional, never saved)")}" aria-label="${tr("Ta réponse", "Your answer")}"></textarea><div id="corr"><button class="btn" data-do="reveal">${tr("Voir le corrigé", "Show sample answer")}</button></div>`}</div>`;
 }
 function reveal() {
   let o = deck[cursor];
   showAnswer = true;
   $("#corr").innerHTML =
-    `<div class="example"><strong>Proposition de réponse</strong>${o.a}</div><p class="notice">Compare les points clés puis évalue ta réponse pour continuer.</p>${voteBtns(o)}`;
+    `<div class="example"><strong>${tr("Proposition de réponse", "Sample answer")}</strong>${o.a}</div><p class="notice">${tr("Compare les points clés puis évalue ta réponse pour continuer.", "Compare the key points, then rate your answer to continue.")}</p>${voteBtns(o)}`;
   $("#corr").scrollIntoView({ block: "nearest" });
 }
 function vote(id, n) {
@@ -433,17 +495,21 @@ function vote(id, n) {
   } else {
     qid = id;
     qItems();
-    say(n == 2 ? "Question à revoir" : "Question acquise");
+    say(
+      n == 2
+        ? tr("Question à revoir", "Flagged for review")
+        : tr("Question acquise", "Marked as mastered"),
+    );
   }
 }
 function popup(title, body) {
-  modal.innerHTML = `<div class="row modalhead"><h2 id="modalName">${title}</h2>${iconBtn("close", "Fermer", "close")}</div><div class="inside">${body}</div>`;
+  modal.innerHTML = `<div class="row modalhead"><h2 id="modalName">${title}</h2>${iconBtn("close", tr("Fermer", "Close"), "close")}</div><div class="inside">${body}</div>`;
   modal.showModal();
   modal.scrollTop = 0;
 }
 function favorites() {
   popup(
-    "Modules favoris",
+    tr("Modules favoris", "Bookmarks"),
     state.marks.length
       ? join(
           state.marks.map(
@@ -452,8 +518,11 @@ function favorites() {
           ),
         )
       : empty(
-          "Aucun favori",
-          "Sélectionne le marque-page d’un module pour le retrouver ici.",
+          tr("Aucun favori", "No bookmarks yet"),
+          tr(
+            "Sélectionne le marque-page d’un module pour le retrouver ici.",
+            "Bookmark a module to find it here.",
+          ),
         ),
   );
 }
@@ -462,11 +531,11 @@ function profile() {
     good = Object.values(state.votes).filter((v) => v == filters[3]).length,
     rev = Object.values(state.votes).length - good;
   popup(
-    "Ma progression",
-    `<div class="progressPanel"><p>Réussis le test de chaque module et évalue tes réponses d’entretien pour enregistrer ta progression.</p>${[
-      ["Modules validés", n, 9],
-      ["Questions acquises", good, qs.length],
-      ["Questions à revoir", rev, qs.length],
+    tr("Ma progression", "My progress"),
+    `<div class="progressPanel"><p>${tr("Réussis le test de chaque module et évalue tes réponses d’entretien pour enregistrer ta progression.", "Pass the module quizzes and rate your interview answers to track your progress.")}</p>${[
+      [tr("Modules validés", "Modules completed"), n, 9],
+      [tr("Questions acquises", "Questions mastered"), good, qs.length],
+      [tr("Questions à revoir", "Questions for review"), rev, qs.length],
     ]
       .map(
         ([l, x, max]) =>
@@ -474,13 +543,17 @@ function profile() {
       )
       .join(
         "",
-      )}</div><div class="act">${rev ? '<button class="btn" data-do="review">Revoir mes questions</button>' : ""}<button class="btn soft" data-do="gallery">Mes emblèmes (${n}/9)</button><button class="btn soft" data-do="favorites">Mes favoris (${state.marks.length})</button></div><p id="offlineInfo" class="notice">${document.documentElement.dataset.offline || ""}</p><p class="notice">${persistent ? "Progression et favoris restent dans ce navigateur. Ils ne sont pas synchronisés entre appareils." : "Le stockage local est indisponible. Tes choix resteront en mémoire uniquement pendant cette session."}</p>`,
+      )}</div><div class="act">${rev ? tr('<button class="btn" data-do="review">Revoir mes questions</button>', '<button class="btn" data-do="review">Review my questions</button>') : ""}<button class="btn soft" data-do="gallery">${tr("Mes emblèmes (", "My emblems (")}${n}/9)</button><button class="btn soft" data-do="favorites">${tr("Mes favoris (", "My bookmarks (")}${state.marks.length})</button></div><p id="offlineInfo" class="notice">${document.documentElement.dataset.offline || ""}</p><p class="notice">${persistent ? tr("Progression et favoris restent dans ce navigateur. Ils ne sont pas synchronisés entre appareils.", "Your progress and bookmarks stay in this browser. They do not sync across devices.") : tr("Le stockage local est indisponible. Tes choix resteront en mémoire uniquement pendant cette session.", "Local storage is unavailable. Your choices will only last for this session.")}</p>`,
   );
 }
 function search() {
   popup(
-    "Rechercher",
-    field("search", "Notion, question ou outil", "") + '<div id="hits"></div>',
+    tr("Rechercher", "Search"),
+    field(
+      "search",
+      tr("Notion, question ou outil", "Concept, question or tool"),
+      "",
+    ) + '<div id="hits"></div>',
   );
   $("#search").focus();
   hits("");
@@ -496,26 +569,26 @@ function hits(q) {
     ]),
     ...scenes.map((s, i) => [
       s.title,
-      "Animation",
+      tr("Animation", "Animation"),
       "animations/" + i,
       course[i].title + " " + s.lead,
     ]),
     ...fieldCases.map((s, i) => [
       s.title,
-      "Situation en entreprise",
+      tr("Situation en entreprise", "Business scenario"),
       "terrain/" + i,
       s.sector + " " + course[i].title,
     ]),
     ...terms.map((t) => [
       t.t,
-      "Notion du module " + course[t.i].title,
+      tr("Notion du module ", "Concept in module ") + course[t.i].title,
       "lexique/" + t.id,
       "",
     ]),
-    ...labs.map((s, i) => [s, "Laboratoire", "labos/" + i, ""]),
+    ...labs.map((s, i) => [s, tr("Laboratoire", "Lab"), "labos/" + i, ""]),
     ...qs.map((o) => [
       o.q,
-      "Entretien sur " + course[o.i].title,
+      tr("Entretien sur ", "Interview on ") + course[o.i].title,
       "entretiens/q" + o.id,
       "",
     ]),
@@ -529,12 +602,12 @@ function hits(q) {
               `<a class="hit" href="#${v[2]}"><span><small>${v[1]}</small>${v[0]}</span>${I("chev", 16)}</a>`,
           ),
       )
-    : `<p class="gap">Aucun résultat. Essaie « LoRA » ou « rappel ».</p>`;
+    : `<p class="gap">${tr("Aucun résultat. Essaie « LoRA » ou « rappel ».", "No matches. Try “LoRA” or “recall”.")}</p>`;
 }
 function credits() {
   popup(
-    "Sources et crédits",
-    `<p>Les cas et données chiffrées sont des exemples pédagogiques. Les niveaux indiquent la difficulté des modules. Ils ne constituent pas une évaluation de tes compétences.</p><div class="gap acc">${join(course.map((m) => `<details><summary>${m.title}${I("plus")}</summary><div class="ans">${refs(m)}</div></details>`))}</div><h3>Logos des technologies</h3><div class="toolbox">${join(Object.keys(logos).map((k) => `<a class="tool" href="${logos[k][2]}" target="_blank" rel="noreferrer">${logo(k)} ${logos[k][0]}</a>`))}</div><p class="notice">Les marques appartiennent à leurs titulaires. Les liens donnent accès aux fichiers d’origine, issus des sites et dépôts des projets, et de leurs profils officiels. Les illustrations ont été créées pour Atlas avec un outil de génération d’images. Les scénarios sont fictifs, les retours publiés sont identifiés et sourcés.</p><details class="gap"><summary>Licences OFL de DM Sans et Fraunces</summary><div class="footText">${e(licenses)}</div></details>`,
+    tr("Sources et crédits", "Sources and credits"),
+    `<p>${tr("Les cas et données chiffrées sont des exemples pédagogiques. Les niveaux indiquent la difficulté des modules. Ils ne constituent pas une évaluation de tes compétences.", "The scenarios and figures are teaching examples. Levels describe module difficulty. They do not assess your skills.")}</p><div class="gap acc">${join(course.map((m) => `<details><summary>${m.title}${I("plus")}</summary><div class="ans">${refs(m)}</div></details>`))}</div><h3>${tr("Logos des technologies", "Technology logos")}</h3><div class="toolbox">${join(Object.keys(logos).map((k) => `<a class="tool" href="${logos[k][2]}" target="_blank" rel="noreferrer">${logo(k)} ${logos[k][0]}</a>`))}</div><p class="notice">${tr("Les marques appartiennent à leurs titulaires. Les liens donnent accès aux fichiers d’origine, issus des sites et dépôts des projets, et de leurs profils officiels. Les illustrations ont été créées pour Atlas avec un outil de génération d’images. Les scénarios sont fictifs, les retours publiés sont identifiés et sourcés.", "Trademarks belong to their owners. Each link points to a source file from an official project website, repository or profile. Atlas illustrations were created with an image generation tool. Simulations are fictional. Published reports are labeled and linked to their sources.")}</p><details class="gap"><summary>${tr("Licences OFL de DM Sans et Fraunces", "DM Sans and Fraunces OFL licenses")}</summary><div class="footText">${e(licenses)}</div></details>`,
   );
 }
 const key = (k) => `<i class="key" style="--k:${k}"></i>`;
@@ -576,10 +649,10 @@ function render() {
       ? course[+n].title
       : names[t] ||
         (p === "terrain"
-          ? "Décisions en entreprise"
+          ? tr("Décisions en entreprise", "Business decisions")
           : p === "journal"
-            ? "Journal de bord"
-            : "Parcours")) + " | Atlas AI Engineering";
+            ? tr("Journal de bord", "Changelog")
+            : tr("Parcours", "Path"))) + " | Atlas AI Engineering";
   main.focus({ preventScroll: true });
 }
 modal.onclick = (ev) => {
@@ -643,7 +716,12 @@ document.addEventListener("click", (ev) => {
         : [...state.marks, n];
       save();
       if (modal.open) favorites();
-      else say(had ? "Module retiré des favoris" : "Module ajouté aux favoris");
+      else
+        say(
+          had
+            ? tr("Module retiré des favoris", "Bookmark removed")
+            : tr("Module ajouté aux favoris", "Module bookmarked"),
+        );
       if ($("#grid")) tiles();
       else all("main .mark", (b) => (b.outerHTML = mark(n)));
       $("#right [data-do=favorites]").classList.toggle(
@@ -754,28 +832,55 @@ window.addEventListener("hashchange", render);
 
 const scenarios = [
   [
-    "Combien de passages conserver ?",
-    "Trois documents sur dix contiennent une preuve. Change la profondeur de recherche et le classement pour observer le compromis entre précision et rappel.",
+    tr("Combien de passages conserver ?", "How many passages should you keep?"),
+    tr(
+      "Trois documents sur dix contiennent une preuve. Change la profondeur de recherche et le classement pour observer le compromis entre précision et rappel.",
+      "Three of ten documents contain evidence. Change retrieval depth and ranking to explore the trade-off between precision and recall.",
+    ),
   ],
   [
-    "La synthèse est-elle fidèle ?",
-    "Le rapport indique 12 M€ de chiffre d’affaires, une hausse de 8 % et une marge stable. La source ne précise ni la cause de la hausse ni les prévisions.",
+    tr("La synthèse est-elle fidèle ?", "Does the summary stick to the facts?"),
+    tr(
+      "Le rapport indique 12 M€ de chiffre d’affaires, une hausse de 8 % et une marge stable. La source ne précise ni la cause de la hausse ni les prévisions.",
+      "The report shows revenue of €12 million, growth of 8% and a stable margin. It gives no reason for the growth and makes no forecast.",
+    ),
   ],
   [
-    "Quel seuil pour les alertes ?",
-    "Sur un jeu fictif de 20 demandes, cinq nécessitent une intervention urgente. Une alerte est émise si le score atteint le seuil choisi.",
+    tr(
+      "Quel seuil pour les alertes ?",
+      "Which threshold should trigger an alert?",
+    ),
+    tr(
+      "Sur un jeu fictif de 20 demandes, cinq nécessitent une intervention urgente. Une alerte est émise si le score atteint le seuil choisi.",
+      "Five of twenty fictional requests require urgent intervention. A score at or above the threshold triggers an alert.",
+    ),
   ],
   [
-    "La charge tient-elle en mémoire ?",
-    "Estime le volume des poids et du cache KV. Le modèle d’exemple utilise 32 couches, 8 têtes KV de dimension 128 et un cache à 2 octets par valeur.",
+    tr(
+      "La charge tient-elle en mémoire ?",
+      "Will this workload fit in memory?",
+    ),
+    tr(
+      "Estime le volume des poids et du cache KV. Le modèle d’exemple utilise 32 couches, 8 têtes KV de dimension 128 et un cache à 2 octets par valeur.",
+      "Estimate the size of the weights and KV cache. The example uses 32 layers, 8 KV heads of dimension 128 and two bytes per cache value.",
+    ),
   ],
   [
-    "Comment traiter un remboursement ?",
-    "Simule les règles d’une boutique fictive. Au-delà de 100 €, un conseiller doit valider. Toute reprise réutilise la même référence métier.",
+    tr("Comment traiter un remboursement ?", "How should a refund be handled?"),
+    tr(
+      "Simule les règles d’une boutique fictive. Au-delà de 100 €, un conseiller doit valider. Toute reprise réutilise la même référence métier.",
+      "Try a fictional store’s policy. A staff member must approve refunds over €100. Every retry uses the same business reference.",
+    ),
   ],
   [
-    "Combien de paramètres entraîner ?",
-    "Pour une projection carrée de dimension d, compare les d² poids initiaux aux deux matrices de rang r. Ici, toutes les projections choisies ont la même dimension.",
+    tr(
+      "Combien de paramètres entraîner ?",
+      "How many parameters will you train?",
+    ),
+    tr(
+      "Pour une projection carrée de dimension d, compare les d² poids initiaux aux deux matrices de rang r. Ici, toutes les projections choisies ont la même dimension.",
+      "For a square projection of dimension d, compare the original d² weights with the two factors of a rank-r adapter. Every selected projection has the same dimensions.",
+    ),
   ],
 ];
 function range(i, t, min, max, step, v, u = "") {
@@ -788,60 +893,149 @@ function labView(i) {
   active = i;
   let settings = [
     () =>
-      range(0, "Passages conservés", 1, 10, 1, 4) +
-      choose(1, "Classement", ["Recherche initiale", "Après reclassement"]),
+      range(0, tr("Passages conservés", "Passages to keep"), 1, 10, 1, 4) +
+      choose(1, tr("Classement", "Ranking"), [
+        tr("Recherche initiale", "Initial retrieval"),
+        tr("Après reclassement", "After reranking"),
+      ]),
     () =>
-      choose(0, "Chiffre d’affaires", ["12 M€", "21 M€", "Non mentionné"]) +
-      choose(1, "Progression", ["8 %", "18 %", "Non mentionnée"]) +
-      choose(2, "Marge", ["Stable", "En hausse", "Non mentionnée"]) +
+      choose(0, tr("Chiffre d’affaires", "Revenue"), [
+        tr("12 M€", "€12m"),
+        tr("21 M€", "€21m"),
+        tr("Non mentionné", "Omitted"),
+      ]) +
+      choose(1, tr("Progression", "Growth"), [
+        "8 %",
+        "18 %",
+        tr("Non mentionnée", "Omitted"),
+      ]) +
+      choose(2, tr("Marge", "Margin"), [
+        tr("Stable", "Stable"),
+        tr("En hausse", "Increasing"),
+        tr("Non mentionnée", "Omitted"),
+      ]) +
       choose(
         3,
-        "Cause de la hausse",
-        ["Aucune attribution", "Marché allemand", "Nouveau produit"],
+        tr("Cause de la hausse", "Reason for growth"),
+        [
+          tr("Aucune attribution", "None given"),
+          tr("Marché allemand", "German market"),
+          tr("Nouveau produit", "New product"),
+        ],
         1,
       ),
     () =>
-      range(0, "Seuil", 0, 100, 5, 50, " %") +
-      range(1, "Coût d’une fausse alerte", 1, 20, 1, 4, " €") +
-      range(2, "Coût d’un cas manqué", 1, 50, 1, 15, " €"),
+      range(0, tr("Seuil", "Threshold"), 0, 100, 5, 50, " %") +
+      range(
+        1,
+        tr("Coût d’une fausse alerte", "Cost per false alert"),
+        1,
+        20,
+        1,
+        4,
+        " €",
+      ) +
+      range(
+        2,
+        tr("Coût d’un cas manqué", "Cost per missed case"),
+        1,
+        50,
+        1,
+        15,
+        " €",
+      ),
     () =>
-      range(0, "Paramètres", 1, 70, 1, 8, " Md") +
-      choose(1, "Précision des poids", ["4 bits", "8 bits", "16 bits"], 2) +
-      range(2, "Tokens par séquence", 512, 16384, 512, 4096) +
-      range(3, "Séquences actives", 1, 32, 1, 8) +
-      range(4, "Mémoire disponible", 8, 96, 1, 32, " Gio") +
-      range(5, "Réserve du moteur", 0, 12, 1, 3, " Gio"),
+      range(0, tr("Paramètres", "Parameters"), 1, 70, 1, 8, tr(" Md", " B")) +
+      choose(
+        1,
+        tr("Précision des poids", "Weight precision"),
+        ["4 bits", "8 bits", "16 bits"],
+        2,
+      ) +
+      range(
+        2,
+        tr("Tokens par séquence", "Tokens per sequence"),
+        512,
+        16384,
+        512,
+        4096,
+      ) +
+      range(3, tr("Séquences actives", "Active sequences"), 1, 32, 1, 8) +
+      range(
+        4,
+        tr("Mémoire disponible", "Memory available"),
+        8,
+        96,
+        1,
+        32,
+        tr(" Gio", " GiB"),
+      ) +
+      range(
+        5,
+        tr("Réserve du moteur", "Runtime reserve"),
+        0,
+        12,
+        1,
+        3,
+        tr(" Gio", " GiB"),
+      ),
     () =>
-      choose(0, "Accès à la commande", ["Autorisé", "Refusé"]) +
-      range(1, "Montant", 10, 500, 10, 150, " €") +
-      choose(2, "Décision du conseiller", [
-        "En attente",
-        "Approuvée",
-        "Refusée",
+      choose(0, tr("Accès à la commande", "Order access"), [
+        tr("Autorisé", "Granted"),
+        tr("Refusé", "Denied"),
       ]) +
-      choose(3, "État de la transaction", [
-        "Nouvelle",
-        "Déjà exécutée",
-        "Statut inconnu",
+      range(1, tr("Montant", "Amount"), 10, 500, 10, 150, " €") +
+      choose(2, tr("Décision du conseiller", "Staff decision"), [
+        tr("En attente", "Pending"),
+        tr("Approuvée", "Approved"),
+        tr("Refusée", "Rejected"),
+      ]) +
+      choose(3, tr("État de la transaction", "Transaction status"), [
+        tr("Nouvelle", "New"),
+        tr("Déjà exécutée", "Already processed"),
+        tr("Statut inconnu", "Unknown"),
       ]),
     () =>
-      choose(0, "Dimension d", ["1024", "2048", "4096", "8192"], 2) +
-      choose(1, "Rang r", ["2", "4", "8", "16", "32", "64", "128"], 2) +
-      range(2, "Projections par couche", 1, 4, 1, 2) +
-      range(3, "Couches ciblées", 1, 80, 1, 32),
+      choose(
+        0,
+        tr("Dimension d", "Dimension d"),
+        ["1024", "2048", "4096", "8192"],
+        2,
+      ) +
+      choose(
+        1,
+        tr("Rang r", "Rank r"),
+        ["2", "4", "8", "16", "32", "64", "128"],
+        2,
+      ) +
+      range(
+        2,
+        tr("Projections par couche", "Projections per layer"),
+        1,
+        4,
+        1,
+        2,
+      ) +
+      range(3, tr("Couches ciblées", "Target layers"), 1, 80, 1, 32),
   ];
   main.innerHTML =
     intro(
-      "Laboratoires",
-      "Six expériences interactives sur données fictives. Les résultats se calculent dans ton navigateur.",
+      tr("Laboratoires", "Labs"),
+      tr(
+        "Six expériences interactives sur données fictives. Les résultats se calculent dans ton navigateur.",
+        "Six interactive experiments with synthetic data. All calculations run in your browser.",
+      ),
     ) +
     buttons(labs, labs[i], "lab") +
-    `<div class="gap panel case"><h2>${scenarios[i][0]}</h2><p>${scenarios[i][1]}</p></div><div class="labgrid"><section class="panel" id="settings"><div class="row"><h3>Paramètres</h3>${iconBtn("repeat", "Réinitialiser le laboratoire", "resetLab")}</div>${settings[i]()}</section><section class="panel calc" id="results" aria-live="polite"></section></div><div class="act">${join(course.map((m, j) => (m.lab === i ? `<a class="btn soft" href="#module/${j}">${I("book", 17)}${m.title}</a>` : "")))}</div>`;
+    `<div class="gap panel case"><h2>${scenarios[i][0]}</h2><p>${scenarios[i][1]}</p></div><div class="labgrid"><section class="panel" id="settings"><div class="row"><h3>${tr("Paramètres", "Parameters")}</h3>${iconBtn("repeat", tr("Réinitialiser le laboratoire", "Reset lab"), "resetLab")}</div>${settings[i]()}</section><section class="panel calc" id="results" aria-live="polite"></section></div><div class="act">${join(course.map((m, j) => (m.lab === i ? `<a class="btn soft" href="#module/${j}">${I("book", 17)}${m.title}</a>` : "")))}</div>`;
   calc();
 }
 const fmt = (x, n = 1) =>
-    Number(x).toLocaleString("fr-FR", { maximumFractionDigits: n }),
-  pct = (x, n = 1) => (Number.isFinite(x) ? fmt(x * 100, n) + " %" : "n.d."),
+    Number(x).toLocaleString(tr("fr-FR", "en-US"), {
+      maximumFractionDigits: n,
+    }),
+  pct = (x, n = 1) =>
+    Number.isFinite(x) ? fmt(x * 100, n) + " %" : tr("n.d.", "N/A"),
   stats = (arr) =>
     `<div class="metrics">${join(arr.map(([a, b]) => `<div class="stat"><small>${a}</small><b>${b}</b></div>`))}</div>`,
   legend = (a) =>
@@ -870,19 +1064,27 @@ function calc() {
   if (active === 0) {
     const k = a[0],
       { order, useful, r, rank } = AtlasMetrics.retrieval(k, idx[1] === 1);
-    html = `<h2>Passages par rang</h2>${stats([
-      ["Précision à " + k, pct(r / k)],
-      ["Rappel à " + k, pct(r / 3)],
-      ["Rang réciproque à " + k, fmt(rank > k ? 0 : 1 / rank, 2)],
-    ])}<div class="blocks">${order.map((n, j) => `<div title="Document ${n}, rang ${j + 1}" class="block ${useful.includes(n) ? (j < k ? "ok" : "miss") : j < k ? "in" : ""}">${n}</div>`).join("")}</div>${legend(
+    html = `<h2>${tr("Passages par rang", "Passages by rank")}</h2>${stats([
+      [tr("Précision à ", "Precision@") + k, pct(r / k)],
+      [tr("Rappel à ", "Recall@") + k, pct(r / 3)],
       [
-        [green, "Preuve retenue"],
-        ["#dce7f1", "Bruit retenu"],
-        ["#ededed", "Hors sélection"],
+        tr("Rang réciproque à ", "Reciprocal rank@") + k,
+        fmt(rank > k ? 0 : 1 / rank, 2),
       ],
-    )}<p class="notice">Les numéros identifient les documents. Le meilleur rang est à gauche. Un contour pointillé signale une preuve manquée.</p>${explain(r + " preuve" + (r > 1 ? "s" : "") + " sur 3", `La précision vaut ${r}/${k}, le rappel ${r}/3. ${r == 3 ? "Les trois preuves sont présentes. Essaie de réduire k en gardant ce rappel." : "Observe le premier rang auquel les trois preuves sont toutes retenues."} Le MRR serait la moyenne des rangs réciproques sur plusieurs requêtes.`)}`;
+    ])}<div class="blocks">${order.map((n, j) => `<div title="Document ${n}${tr(", rang", ", rank")} ${j + 1}" class="block ${useful.includes(n) ? (j < k ? "ok" : "miss") : j < k ? "in" : ""}">${n}</div>`).join("")}</div>${legend(
+      [
+        [green, tr("Preuve retenue", "Selected evidence")],
+        ["#dce7f1", tr("Bruit retenu", "Selected noise")],
+        ["#ededed", tr("Hors sélection", "Excluded")],
+      ],
+    )}<p class="notice">${tr("Les numéros identifient les documents. Le meilleur rang est à gauche. Un contour pointillé signale une preuve manquée.", "Numbers identify documents. The best match is on the left. A dashed outline marks missed evidence.")}</p>${explain(r + tr(" preuve", " relevant passage") + (r > 1 || (EN && r === 0) ? "s" : "") + tr(" sur 3", " of 3"), `${tr("La précision vaut", "Precision is")} ${r}/${k}${tr(", le rappel", ", recall is")} ${r}/3. ${r == 3 ? tr("Les trois preuves sont présentes. Essaie de réduire k en gardant ce rappel.", "All three relevant passages are present. Try reducing k while maintaining recall.") : tr("Observe le premier rang auquel les trois preuves sont toutes retenues.", "Find the smallest k that includes all three relevant passages.")} ${tr("Le MRR serait la moyenne des rangs réciproques sur plusieurs requêtes.", "MRR averages reciprocal rank across queries.")}`)}`;
   } else if (active === 1) {
-    let labels = ["Chiffre d’affaires", "Progression", "Marge", "Cause"],
+    let labels = [
+        tr("Chiffre d’affaires", "Revenue"),
+        tr("Progression", "Growth"),
+        tr("Marge", "Margin"),
+        tr("Cause", "Cause"),
+      ],
       rows = labels
         .map((t, i) => [
           t,
@@ -893,10 +1095,12 @@ function calc() {
         .filter((v) => !v[2]),
       n = rows.length,
       h = rows.filter((v) => v[3]).length;
-    html = `<h2>Vérification des affirmations</h2>${stats([
-      ["Fidélité", pct(h / n)],
-      ["Couverture des 3 faits", pct(h / 3)],
-    ])}<div class="chart">${rows.map(([t, v, _, good]) => `<div class="response ${good ? "good" : "bad"}"><strong>${t} (${v})</strong><br>${good ? "Confirmé par le rapport" : t === "Cause" ? "Cause non documentée" : "Contredit le rapport"}</div>`).join("")}</div>${explain(n ? `${h} affirmation(s) étayée(s) sur ${n}` : "Aucune affirmation à noter", n ? "La fidélité divise les affirmations justifiées par les affirmations émises. La couverture compte les faits attendus effectivement restitués. Supprime un fait exact pour observer la différence." : "La fidélité reste indéfinie lorsque le dénominateur est nul. Une réponse vide ne reçoit pas automatiquement une note parfaite.")}`;
+    html = `<h2>${tr("Vérification des affirmations", "Claim check")}</h2>${stats(
+      [
+        [tr("Fidélité", "Faithfulness"), pct(h / n)],
+        [tr("Couverture des 3 faits", "Coverage of 3 facts"), pct(h / 3)],
+      ],
+    )}<div class="chart">${rows.map(([t, v, _, good]) => `<div class="response ${good ? "good" : "bad"}"><strong>${t} (${v})</strong><br>${good ? tr("Confirmé par le rapport", "Supported by the report") : t === tr("Cause", "Cause") ? tr("Cause non documentée", "Unsubstantiated cause") : tr("Contredit le rapport", "Contradicts the report")}</div>`).join("")}</div>${explain(n ? `${h} ${tr("affirmation(s) étayée(s) sur", "supported claims out of")} ${n}` : tr("Aucune affirmation à noter", "No claims to assess"), n ? tr("La fidélité divise les affirmations justifiées par les affirmations émises. La couverture compte les faits attendus effectivement restitués. Supprime un fait exact pour observer la différence.", "Faithfulness divides supported claims by all claims made. Coverage measures how many expected facts appear. Remove one correct fact to see the difference.") : tr("La fidélité reste indéfinie lorsque le dénominateur est nul. Une réponse vide ne reçoit pas automatiquement une note parfaite.", "Faithfulness is undefined when the denominator is zero. An empty answer does not earn a perfect score."))}`;
   } else if (active === 2) {
     const counts = AtlasMetrics.classify,
       [tp, fp, fn, tn] = counts(a[0]),
@@ -907,17 +1111,17 @@ function calc() {
       best = Array.from({ length: 21 }, (_, j) => 5 * j).sort(
         (a, b) => cost(a) - cost(b),
       )[0];
-    html = `<h2>Matrice de confusion</h2>${stats([
-      ["Précision", pct(tp / (tp + fp))],
-      ["Rappel", pct(tp / 5)],
-      ["F1", pct((2 * tp) / (2 * tp + fn + fp))],
-      ["Coût", cost(a[0]) + " €"],
-    ])}<div class="matrix"><div>Réalité</div><div>Alerte</div><div>Sans alerte</div><div>Urgent</div><div class="yes"><b>${tp}</b>Vrais positifs</div><div class="no"><b>${fn}</b>Faux négatifs</div><div>Ordinaire</div><div class="no"><b>${fp}</b>Faux positifs</div><div class="yes"><b>${tn}</b>Vrais négatifs</div></div>${legend(
+    html = `<h2>${tr("Matrice de confusion", "Confusion matrix")}</h2>${stats([
+      [tr("Précision", "Precision"), pct(tp / (tp + fp))],
+      [tr("Rappel", "Recall"), pct(tp / 5)],
+      [tr("F1", "F1"), pct((2 * tp) / (2 * tp + fn + fp))],
+      [tr("Coût", "Cost"), cost(a[0]) + " €"],
+    ])}<div class="matrix"><div>${tr("Réalité", "Actual")}</div><div>${tr("Alerte", "Alert")}</div><div>${tr("Sans alerte", "No alert")}</div><div>${tr("Urgent", "Urgent")}</div><div class="yes"><b>${tp}</b>${tr("Vrais positifs", "True positives")}</div><div class="no"><b>${fn}</b>${tr("Faux négatifs", "False negatives")}</div><div>${tr("Ordinaire", "Routine")}</div><div class="no"><b>${fp}</b>${tr("Faux positifs", "False positives")}</div><div class="yes"><b>${tn}</b>${tr("Vrais négatifs", "True negatives")}</div></div>${legend(
       [
-        ["#bde3cd", "Classement correct"],
-        ["#f5c99d", "Erreur"],
+        ["#bde3cd", tr("Classement correct", "Correct decision")],
+        ["#f5c99d", tr("Erreur", "Error")],
       ],
-    )}${thresholdChart(counts, a[0])}${explain("Seuil optimal observé à " + best + " %", `${fp} fausses alertes × ${a[1]} € + ${fn} cas manqués × ${a[2]} € = ${cost(a[0])} €. Le coût minimal par pas de 5 points est ${cost(best)} €. Teste ensuite le seuil sur des données indépendantes. Sans alerte, la précision est indéfinie.`)}`;
+    )}${thresholdChart(counts, a[0])}${explain(tr("Seuil optimal observé à ", "Best observed threshold at ") + best + " %", `${fp} ${tr("fausses alertes ×", "false alerts ×")} ${a[1]} € + ${fn} ${tr("cas manqués ×", "missed cases ×")} ${a[2]} € = ${cost(a[0])} ${tr("€. Le coût minimal par pas de 5 points est", "€. The minimum cost across five-point steps is")} ${cost(best)} ${tr("€. Teste ensuite le seuil sur des données indépendantes. Sans alerte, la précision est indéfinie.", "€. Validate the threshold on independent data. Precision is undefined when there are no alerts.")}`)}`;
   } else if (active === 3) {
     const { weights, kv, total } = AtlasMetrics.memory(
         a[0],
@@ -928,70 +1132,97 @@ function calc() {
       ),
       max = Math.max(total, a[4]),
       left = a[4] - total,
-      gb = (n) => fmt(n, 2) + " Gio";
-    html = `<h2>Budget mémoire estimé</h2>${stats([
-      ["Total", gb(total)],
-      ["Capacité", gb(a[4])],
-      [left >= 0 ? "Marge" : "Dépassement", gb(Math.abs(left))],
-    ])}<div class="chart">${bar("Poids du modèle", gb(weights), weights / max, blue)}${bar("Cache KV", gb(kv), kv / max, green)}${bar("Réserve", gb(a[5]), a[5] / max, orange)}${bar("Total", gb(total), total / max, left > 0 ? green : orange)}${bar("Capacité", gb(a[4]), a[4] / max, "#40505f")}</div>${explain(left > 0 ? "Sous la limite théorique" : "Peu ou pas de marge", `Les poids valent paramètres × bits / 8. Le cache occupe ici 128 Kio par token actif, soit ${fmt(a[2] * a[3])} tokens en tout. Le graphique utilise la même échelle pour toutes les barres.`)}<p class="notice">1 Gio = 2³⁰ octets. Simulation d’inférence sans partage de préfixe. La réserve est une hypothèse pour le moteur, les métadonnées et les buffers. Seul un test réel confirme la capacité.</p>`;
+      gb = (n) => fmt(n, 2) + tr(" Gio", " GiB");
+    html = `<h2>${tr("Budget mémoire estimé", "Estimated memory budget")}</h2>${stats(
+      [
+        [tr("Total", "Total"), gb(total)],
+        [tr("Capacité", "Capacity"), gb(a[4])],
+        [
+          left >= 0 ? tr("Marge", "Margin") : tr("Dépassement", "Over budget"),
+          gb(Math.abs(left)),
+        ],
+      ],
+    )}<div class="chart">${bar(tr("Poids du modèle", "Model weights"), gb(weights), weights / max, blue)}${bar(tr("Cache KV", "KV cache"), gb(kv), kv / max, green)}${bar(tr("Réserve", "Reserve"), gb(a[5]), a[5] / max, orange)}${bar(tr("Total", "Total"), gb(total), total / max, left > 0 ? green : orange)}${bar(tr("Capacité", "Capacity"), gb(a[4]), a[4] / max, "#40505f")}</div>${explain(left > 0 ? tr("Sous la limite théorique", "Within the estimate") : tr("Peu ou pas de marge", "Little or no headroom"), `${tr("Les poids valent paramètres × bits / 8. Le cache occupe ici 128 Kio par token actif, soit", "Weight size in bytes equals parameters × bits / 8. This KV cache uses 128 KiB per active token across")} ${fmt(a[2] * a[3])} ${tr("tokens en tout. Le graphique utilise la même échelle pour toutes les barres.", "tokens in total. The bars use the same scale.")}`)}<p class="notice">${tr("1 Gio = 2³⁰ octets. Simulation d’inférence sans partage de préfixe. La réserve est une hypothèse pour le moteur, les métadonnées et les buffers. Seul un test réel confirme la capacité.", "1 GiB = 2³⁰ bytes. This inference simulation assumes no prefix sharing. The allowance for runtime overhead, metadata and buffers is an estimate. Verify capacity under real load.")}</p>`;
   } else if (active === 4) {
     let steps = [
-        ["Identité", idx[0] ? "Refus d’accès" : "Accès autorisé", idx[0] === 0],
         [
-          "Transaction",
+          tr("Identité", "Identity"),
+          idx[0]
+            ? tr("Refus d’accès", "Access denied")
+            : tr("Accès autorisé", "Access granted"),
+          idx[0] === 0,
+        ],
+        [
+          tr("Transaction", "Transaction"),
           [
-            "Nouvelle opération",
-            "Déjà remboursé, rendre le reçu existant",
-            "Vérifier le statut côté paiement",
+            tr("Nouvelle opération", "New operation"),
+            tr(
+              "Déjà remboursé, rendre le reçu existant",
+              "Already refunded, return the existing receipt",
+            ),
+            tr(
+              "Vérifier le statut côté paiement",
+              "Check status with the payment service",
+            ),
           ][idx[3]],
           idx[3] === 0,
         ],
         [
-          "Politique",
+          tr("Politique", "Policy"),
           a[1] <= 100
-            ? "Sous le seuil ou à la limite"
+            ? tr("Sous le seuil ou à la limite", "At or below the limit")
             : [
-                "Attendre une décision humaine",
-                "Approbation enregistrée",
-                "Demande refusée",
+                tr("Attendre une décision humaine", "Wait for human approval"),
+                tr("Approbation enregistrée", "Approval recorded"),
+                tr("Demande refusée", "Request rejected"),
               ][idx[2]],
           a[1] <= 100 || idx[2] === 1,
         ],
         [
-          "Service",
-          "Simuler un remboursement de " + a[1] + " € avec une clé stable",
+          tr("Service", "Service"),
+          tr("Simuler un remboursement de ", "Simulate a refund of ") +
+            a[1] +
+            tr(" € avec une clé stable", " € with a stable key"),
           true,
         ],
       ],
       stop = steps.findIndex((s) => !s[2]);
     html =
-      "<h2>Trace de décision</h2>" +
+      tr("<h2>Trace de décision</h2>", "<h2>Decision trace</h2>") +
       steps
         .map(
           ([t, d], j) =>
-            `<div class="response ${j === stop ? "bad" : stop < 0 || j < stop ? "good" : ""}"><strong>${t}</strong><br>${stop >= 0 && j > stop ? "Non exécuté" : d}</div>`,
+            `<div class="response ${j === stop ? "bad" : stop < 0 || j < stop ? "good" : ""}"><strong>${t}</strong><br>${stop >= 0 && j > stop ? tr("Non exécuté", "Skipped") : d}</div>`,
         )
         .join("") +
       legend([
-        ["#bde3cd", "Validé"],
-        ["#f5c99d", "Arrêt du flux"],
-        ["#eee", "Ignoré"],
+        ["#bde3cd", tr("Validé", "Passed")],
+        ["#f5c99d", tr("Arrêt du flux", "Stopped")],
+        ["#eee", tr("Ignoré", "Skipped")],
       ]) +
       explain(
-        "Décision simulée",
+        tr("Décision simulée", "Simulated decision"),
         stop < 0
-          ? "Les conditions de cet exercice sont réunies. Aucune transaction réelle n’est lancée."
-          : "Le premier contrôle bloquant interrompt la suite. Modifie ses paramètres pour comprendre quelle décision peut être prise.",
+          ? tr(
+              "Les conditions de cet exercice sont réunies. Aucune transaction réelle n’est lancée.",
+              "All conditions in this example are met. No funds are transferred.",
+            )
+          : tr(
+              "Le premier contrôle bloquant interrompt la suite. Modifie ses paramètres pour comprendre quelle décision peut être prise.",
+              "Processing stops at the first blocking check. Change the inputs to see which action is allowed.",
+            ),
       );
   } else {
     const d = a[0],
       r = a[1],
       { num, base, add } = AtlasMetrics.lora(d, r, a[2], a[3]);
-    html = `<h2>Paramètres des projections</h2>${stats([
-      ["Base gelée", fmt(base / 1e6, 2) + " M"],
-      ["Adaptateurs", fmt(add / 1e6, 3) + " M"],
-      ["Rapport LoRA / base", pct(add / base, 3)],
-    ])}<div class="chart">${bar("Poids de base", fmt(base), 1, blue)}${bar("Poids ajoutés", fmt(add), add / base, orange)}</div>${explain("Deux matrices par projection", `Pour chaque projection, on apprend A de taille ${r} × ${d} et B de taille ${d} × ${r}. Soit ${fmt(2 * d * r)} poids × ${num} projections = ${fmt(add)} paramètres ajoutés. Doubler le rang double ce nombre.`)}<p class="notice">Échelle linéaire commune. M signifie million. Le rapport compare les matrices ciblées uniquement, hors biais et autres couches. Il ne représente ni la mémoire totale ni le gain de qualité.</p>`;
+    html = `<h2>${tr("Paramètres des projections", "Projection parameters")}</h2>${stats(
+      [
+        [tr("Base gelée", "Frozen base"), fmt(base / 1e6, 2) + " M"],
+        [tr("Adaptateurs", "Adapters"), fmt(add / 1e6, 3) + " M"],
+        [tr("Rapport LoRA / base", "LoRA / base ratio"), pct(add / base, 3)],
+      ],
+    )}<div class="chart">${bar(tr("Poids de base", "Base weights"), fmt(base), 1, blue)}${bar(tr("Poids ajoutés", "Added weights"), fmt(add), add / base, orange)}</div>${explain(tr("Deux matrices par projection", "Two matrices per projection"), `${tr("Pour chaque projection, on apprend A de taille", "For each projection, learn a matrix A of size")} ${r} × ${d} ${tr("et B de taille", "and a matrix B of size")} ${d} × ${r}${tr(". Soit", ". This gives")} ${fmt(2 * d * r)} ${tr("poids ×", "weights ×")} ${num} projections = ${fmt(add)} ${tr("paramètres ajoutés. Doubler le rang double ce nombre.", "added parameters. Doubling the rank doubles this count.")}`)}<p class="notice">${tr("Échelle linéaire commune. M signifie million. Le rapport compare les matrices ciblées uniquement, hors biais et autres couches. Il ne représente ni la mémoire totale ni le gain de qualité.", "Shared linear scale. M means million. The ratio compares targeted matrices only, excluding biases and other layers. It tells you neither total memory consumption nor quality improvement.")}</p>`;
   }
   $("#results").innerHTML = html;
 }
@@ -1012,11 +1243,11 @@ function thresholdChart(counts, t) {
       v = pts[t / 5][k];
     return `<polyline fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" points="${path}"/>${isFinite(v) ? `<circle cx="${X(t)}" cy="${Y(v)}" r="5" fill="${col}" stroke="white" stroke-width="1.5"/>` : ""}`;
   };
-  return `<div class="plot"><strong>Effet du seuil de décision</strong><svg viewBox="0 0 390 216" role="img" aria-label="Précision et rappel selon le seuil de classification. Les points indiquent le seuil sélectionné."><g font-family="DM, sans-serif" font-size="15" fill="#41586b">${[0, 0.25, 0.5, 0.75, 1].map((y) => `<line x1="50" y1="${Y(y)}" x2="363" y2="${Y(y)}" stroke="#d7dee2"/><text x="42" y="${Y(y) + 5}" text-anchor="end">${100 * y}%</text><text x="${X(y * 100)}" y="185" text-anchor="middle">${y * 100}</text>`).join("")}<text x="206" y="209" text-anchor="middle">Seuil (%)</text></g><line x1="${X(t)}" x2="${X(t)}" y1="10" y2="164" stroke="#455667" stroke-width="2" stroke-dasharray="4 4"/>${line(1, orange)}${line(2, blue)}</svg>${legend(
+  return `<div class="plot"><strong>${tr("Effet du seuil de décision", "Effect of the decision threshold")}</strong><svg viewBox="0 0 390 216" role="img" aria-label="${tr("Précision et rappel selon le seuil de classification. Les points indiquent le seuil sélectionné.", "Precision and recall by classification threshold. Dots mark the selected threshold.")}"><g font-family="DM, sans-serif" font-size="15" fill="#41586b">${[0, 0.25, 0.5, 0.75, 1].map((y) => `<line x1="50" y1="${Y(y)}" x2="363" y2="${Y(y)}" stroke="#d7dee2"/><text x="42" y="${Y(y) + 5}" text-anchor="end">${100 * y}%</text><text x="${X(y * 100)}" y="185" text-anchor="middle">${y * 100}</text>`).join("")}<text x="206" y="209" text-anchor="middle">${tr("Seuil (%)", "Threshold (%)")}</text></g><line x1="${X(t)}" x2="${X(t)}" y1="10" y2="164" stroke="#455667" stroke-width="2" stroke-dasharray="4 4"/>${line(1, orange)}${line(2, blue)}</svg>${legend(
     [
-      [orange, "Précision"],
-      [blue, "Rappel"],
-      ["#455667", "Seuil choisi"],
+      [orange, tr("Précision", "Precision")],
+      [blue, tr("Rappel", "Recall")],
+      ["#455667", tr("Seuil choisi", "Selected threshold")],
     ],
-  )}<p class="notice">Mesures tous les 5 points. À 100 %, aucune alerte n’est émise et la précision est indéfinie.</p></div>`;
+  )}<p class="notice">${tr("Mesures tous les 5 points. À 100 %, aucune alerte n’est émise et la précision est indéfinie.", "Measured in five-point steps. At 100% no alerts fire and precision is undefined.")}</p></div>`;
 }
