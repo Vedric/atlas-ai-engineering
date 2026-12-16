@@ -174,8 +174,8 @@ const Study = (() => {
       : tr("Entretiens techniques", "Technical interviews");
     const line = glossary
       ? tr(
-          "Explore les définitions et leurs cas d’usage, ou teste ta mémoire avec des cartes de révision.",
-          "Explore definitions and practical examples, or test your memory with flashcards.",
+          "Explore les cas d’usage ou teste ta mémoire avec les cartes de révision.",
+          "Explore practical examples or test your memory with flashcards.",
         )
       : tr(
           "Réponds à voix haute, compare avec le corrigé et repère les questions à revoir.",
@@ -213,7 +213,8 @@ const Study = (() => {
       `<section class="catalog" aria-labelledby="studyTitle">
       <div class="studyHeading"><h2 id="studyTitle">${bankTitle()}</h2>
       <span class="studyCount" id="studyCount" role="status"></span></div>
-      <div class="bar">${field(glossary ? "lex" : "q", text, search)}${topicSelect(glossary ? "lexTopic" : "topic", topic)}</div>
+      <div class="bar">${field(glossary ? "lex" : "q", text, search)}${topicSelect(glossary ? "lexTopic" : "topic", topic)}
+        ${glossary ? `<div class="sel initialFilter"><select id="initialFilter" aria-label="${tr("Initiale", "First letter")}"></select>${I("down", 16)}</div>` : ""}</div>
       <div class="studyChoices ${glossary ? "letters" : "ratings"}" id="studyChoices" role="group" aria-label="${glossary ? tr("Initiale", "First letter") : tr("Autoévaluation", "Self-assessment")}"></div>
       <div id="${glossary ? "lexItems" : "qItems"}"></div></section>`;
     const box = $(glossary ? "#lex" : "#q");
@@ -230,6 +231,12 @@ const Study = (() => {
       letter = "";
       refresh();
     };
+    if (glossary)
+      $("#initialFilter").onchange = (event) => {
+        letter = event.target.value;
+        target = undefined;
+        refresh();
+      };
     $("#batch").onchange = (ev) => (batch = Number(ev.target.value));
     refresh();
   }
@@ -278,6 +285,14 @@ const Study = (() => {
     const choices = $("#studyChoices");
     if (glossary) {
       const available = new Set(pool.map(initial));
+      const compact = $("#initialFilter");
+      compact.innerHTML =
+        '<option value="">A-Z</option>' +
+        Array.from(
+          available,
+          (c) => `<option value="${e(c)}">${e(c)}</option>`,
+        ).join("");
+      compact.value = letter;
       choices.innerHTML =
         select(letter, "", "letter", tr("Tout", "All")) +
         Array.from(new Set(terms.map(initial)))
