@@ -5,7 +5,15 @@ const fs = require("node:fs"),
   path = require("node:path");
 const load = (key) =>
   fs.readFileSync(path.join(__dirname, "../docs/scripts", key + ".js"), "utf8");
-const sources = ["course", "cloud", "tools", "films", "learning"]
+const sources = [
+  "course",
+  "cloud",
+  "tools",
+  "films",
+  "studio",
+  "connections",
+  "learning",
+]
   .map(load)
   .join("\n");
 function suite(EN = false) {
@@ -20,7 +28,7 @@ function suite(EN = false) {
     seen: [],
   };
   return vm.runInNewContext(
-    sources + ";({Learn,Toolkit,Films,course,logos,state})",
+    sources + ";({Learn,Connections,Toolkit,Films,course,logos,state})",
     {
       tr: (fr, en) => (EN ? en : fr),
       EN,
@@ -151,6 +159,105 @@ test("Every module has a unique, in-context tool decision using its actual marks
       assert.equal(course[i].logos.filter((k) => k === key).length, 1);
       assert.ok(question.length > 50 && reason.length > 100);
       assert.doesNotMatch(question + reason, /[\u2013\u2014]/);
+    });
+  }
+});
+
+test("All documented tools have an attributed, locally decodable image", () => {
+  const { Connections, Toolkit } = suite();
+  const figures = Connections.figures;
+  const bundles = [0, 1].map(
+    (n) =>
+      new Map(
+        fs
+          .readFileSync(
+            path.join(__dirname, "../docs/assets/views-" + n + ".txt"),
+            "utf8",
+          )
+          .trim()
+          .split(/\r?\n\r?\n/)
+          .map((x) => {
+            const [key, ...lines] = x.split(/\r?\n/);
+            return [key, Buffer.from(lines.join(""), "base64")];
+          }),
+      ),
+  );
+  assert.equal(new Set(figures.map((f) => f.id)).size, 21);
+  assert.deepEqual(
+    new Set(figures.map((f) => f.key)),
+    new Set(Toolkit.items.map((t) => t.key)),
+  );
+  for (const f of figures) {
+    assert.match(f.href, /^https:\/\//);
+    const bytes = bundles[f.pack].get(f.id);
+    assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+    assert.equal(bytes.readUInt32LE(4) + 8, bytes.length);
+  }
+});
+test("Six architecture cases connect all tools and keep progress independent", () => {
+  for (const lang of [false, true]) {
+    const { Connections, Toolkit, state, Learn, Films } = suite(lang);
+    const cases = Connections.cases;
+    assert.equal(cases.length, 6);
+    const keys = new Set();
+    cases.forEach((c) => {
+      assert.ok(
+        c.chain.length >= 3 && c.answers[c.answer] && c.why.length > 80,
+      );
+      assert.ok(Films.ids.includes(c.film));
+      assert.equal(Toolkit.byKey(c.cloud).group, 3);
+      keys.add(c.cloud);
+      c.chain.forEach(([key, label, body]) => {
+        keys.add(key);
+        assert.ok(label && body.length > 70);
+      });
+      assert.doesNotMatch(JSON.stringify(c), /[\u2013\u2014]/);
+    });
+    assert.deepEqual(keys, new Set(Toolkit.items.map((t) => t.key)));
+    Learn.restore({
+      systems: [2, 0, 2, -1, "3", 6],
+      voiceOff: "true",
+      hideCC: true,
+    });
+    assert.deepEqual([...state.systems], [0, 2]);
+    assert.equal(state.voiceOff, false);
+    assert.equal(state.hideCC, true);
+    assert.equal(Learn.stats().passed, 0);
+  }
+});
+test("Narration, caption intervals and notation agree with the film clock", () => {
+  const { Films } = suite();
+  for (const lang of ["fr", "en"]) {
+    Films.ids.forEach((id, i) => {
+      const f = Films.info(id, lang === "en");
+      let last = 0;
+      for (const [from, to, line] of f.cues) {
+        assert.ok(line && from >= last && from < to && to <= Films.duration);
+        last = to;
+      }
+      f.chapters.forEach((chapter, j) => {
+        const phrases = f.cues
+          .filter(([t]) => Films.shot(t) === j)
+          .map((x) => x[2]);
+        assert.equal(phrases.join(" "), chapter.text);
+        assert.ok(Films.notation(i, j, lang === "en"));
+      });
+      const file = path.join(
+        __dirname,
+        "../docs/assets/voice-" + lang + "-" + Math.floor(i / 3) + ".txt",
+      );
+      const clips = fs
+        .readFileSync(file, "utf8")
+        .trim()
+        .split(/\r?\n\r?\n/);
+      assert.equal(clips.length, 3);
+      const track = Buffer.from(clips[i % 3], "base64");
+      assert.equal(track.toString("ascii", 4, 8), "ftyp");
+      const movie = track.indexOf("mvhd");
+      assert.ok(movie > 0);
+      const duration =
+        track.readUInt32BE(movie + 20) / track.readUInt32BE(movie + 16);
+      assert.ok(Math.abs(duration - Films.duration) < 0.1);
     });
   }
 });
