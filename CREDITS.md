@@ -43,7 +43,7 @@ Brand marks identify their respective projects. No affiliation or endorsement is
 
 ## Atlas films and field illustrations
 
-Original Atlas storyboards, narration scripts, captions, score and motion graphics. Synthetic speech generated offline with [Kokoro 82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) using ff_siwis and af_heart. No voice model, user recording or third-party speech service is loaded at runtime.
+Original Atlas storyboards, narration scripts, captions, score and motion graphics. Synthetic speech generated offline with [Kokoro 82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) using ff_siwis for French and a blend of af_heart (72%) and af_bella (28%) for English. The 24 local AAC tracks use custom scripts, pronunciation adjustments and pauses aligned with the six scenes. No voice model, user recording or third-party speech service is loaded at runtime.
 
 The following screenshots and figures are attributed to their original publishers. They document specific versions and are shown in WebP for study. No affiliation or endorsement is implied. Third-party rights remain with their respective holders. Review applicable permissions and brand terms before commercial distribution.
 
