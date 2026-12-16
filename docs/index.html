@@ -18,10 +18,24 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta
       name="description"
-      content="Atlas, un parcours illustré de neuf modules en français et en anglais pour comprendre les systèmes IA, explorer six laboratoires et neuf animations, décider en entreprise et préparer ses entretiens."
+      content="Atlas, un parcours illustré de neuf modules en français et en anglais pour comprendre les systèmes IA, explorer six laboratoires et neuf schémas interactifs, décider en entreprise et préparer ses entretiens."
     />
     <meta name="apple-mobile-web-app-title" content="Atlas" />
     <meta name="mobile-web-app-capable" content="yes" />
+    <link
+      rel="preload"
+      href="./assets/fonts/DMSans_400Regular.woff"
+      as="font"
+      type="font/woff"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./assets/fonts/Fraunces_400Regular.woff"
+      as="font"
+      type="font/woff"
+      crossorigin
+    />
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./theatre.css" />
   </head>
@@ -59,6 +73,7 @@
       <a href="#journal">Journal de bord</a
       ><button class="mythFoot" data-do="gallery">Emblèmes de l’Olympe</button
       ><button data-do="credits">Sources et crédits</button>
+      <button id="refreshAtlas" hidden></button>
     </footer>
     <dialog id="modal" aria-labelledby="modalName"></dialog>
     <div class="toast" id="toast" role="status"></div>
