@@ -24,7 +24,7 @@
   gap: 18px;
 }
 .boardTop {
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
   align-items: center;
   padding: clamp(20px, 3vw, 34px);
   gap: clamp(20px, 4vw, 70px);
@@ -62,14 +62,122 @@
   padding-left: clamp(16px, 3.8vw, 52px);
   border-left: 1px solid var(--line);
 }
-.boardProgress p {
-  display: inline-block;
-  margin: 15px 14px 0 0;
+.nextAction {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 18px;
+  row-gap: 9px;
 }
-.boardProgress .btn {
-  min-height: 42px;
-  padding: 8px 13px;
-  margin-top: 12px;
+.nextAction > span {
+  color: var(--dim);
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+.nextAction .btn {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  text-wrap: pretty;
+  padding: 10px 15px;
+  margin: 0;
+  line-height: 1.36;
+  overflow-wrap: anywhere;
+}
+.nextAction svg {
+  flex: none;
+}
+.goalField > label {
+  display: block;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.goalMenu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  width: min(100%, 21.5rem);
+  margin-top: 9px;
+}
+.goalMenu > * {
+  grid-area: 1 / 1;
+}
+.goalIcon,
+.goalArrow {
+  display: grid;
+  place-items: center;
+  position: relative;
+  pointer-events: none;
+  color: var(--foam);
+}
+.goalIcon {
+  justify-self: start;
+  width: 30px;
+  height: 30px;
+  margin-inline-start: 9px;
+  border-radius: 9px;
+  background: var(--seaGlass);
+}
+.goalArrow {
+  justify-self: end;
+  margin-inline-end: 14px;
+}
+.goalMenu #track {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 11px 42px 11px 50px;
+  min-height: 50px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.42;
+  text-overflow: ellipsis;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--foam) 36%, var(--surface));
+  border-radius: 14px;
+  box-shadow: 0 2px 6px #10273409;
+}
+.goalMenu #track:hover,
+.goalMenu #track:open {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--seaGlass);
+}
+.goalMenu #track:open + .goalArrow {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .goalArrow {
+    transition: transform 0.19s ease-out;
+  }
+  .goalMenu #track {
+    transition:
+      border-color 0.16s,
+      box-shadow 0.16s;
+  }
+}
+@container (max-width:18rem) {
+  .goalIcon {
+    display: none;
+  }
+  .goalMenu #track {
+    padding-inline: 13px 37px;
+  }
+  .goalArrow {
+    margin-inline-end: 10px;
+  }
+  .nextAction .btn {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+.goalField,
+.boardProgress {
+  container-type: inline-size;
 }
 .meterHead,
 .lessonStrip,
@@ -632,7 +740,14 @@ body.filmOpen {
     grid-template-columns: minmax(0, 1fr);
   }
   .boardTop {
-    gap: 10px;
+    gap: 19px;
+  }
+  .boardTop .boardProgress {
+    padding-top: 17px;
+    border-top: 1px solid var(--line);
+  }
+  .goalMenu {
+    width: 100%;
   }
   .boardTop p {
     margin-bottom: 4px;
@@ -1094,11 +1209,14 @@ dialog:has(.inspectView) {
 }
 @media (max-width: 530px) {
   #cc {
-    grid-column: span 2;
+    grid-column: auto;
     min-width: 0;
   }
   .screenControls div {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #timecode {
+    grid-column: auto;
   }
   #expandFilm {
     grid-column: span 2;
@@ -1351,10 +1469,21 @@ dialog:has(.inspectView) {
   .codeEditor.workshop .ide {
     margin-inline: 0;
   }
-  .codeEditor .pyActions button {
-    flex: 1 1 43%;
+  .codeEditor .pyActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .codeEditor .pyActions button,
+  .codeEditor .pyActions #savePy {
+    min-height: 44px;
+    min-width: 0;
     margin: 0;
+    overflow-wrap: anywhere;
     justify-content: center;
+  }
+  .codeEditor .pyActions:not(:has(#checkCode)) #runPy {
+    grid-column: 1/-1;
   }
 }
 
@@ -1421,7 +1550,7 @@ main .intro > p,
   font-size: clamp(1rem, 1.3vw, 1.11rem);
   line-height: 1.56;
 }
-main .boardTop p {
+main .goalField p {
   max-width: 49ch;
   margin: 9px 0 0;
   font-size: 0.95rem;
@@ -1459,11 +1588,6 @@ main .sel select,
 }
 #codePick {
   display: none;
-}
-#track {
-  max-width: 25rem;
-  margin: 8px 0 0;
-  font-weight: 700;
 }
 main select:focus-visible,
 #track:focus-visible,
@@ -1519,6 +1643,20 @@ main .screenControls select:focus-visible {
     #track {
       appearance: base-select;
     }
+    .goalMenu #track,
+    main .toolPair select {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      appearance: base-select;
+    }
+    @media (max-width: 850px) {
+      #codePick {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
     main select::picker(select) {
       background: var(--surface);
       color: var(--ink);
@@ -1541,6 +1679,10 @@ main .screenControls select:focus-visible {
       font-size: 0.8rem;
       margin-inline-start: 8px;
     }
+    #track::picker-icon,
+    main .picker select::picker-icon,
+    main .playrow select::picker-icon,
+    #tune::picker-icon,
     main .sel select::picker-icon {
       display: none;
     }
@@ -1561,6 +1703,28 @@ main .screenControls select:focus-visible {
       font: 400 0.96rem/1.4 var(--ui);
       background: var(--surface);
       letter-spacing: -0.005em;
+    }
+    #track::picker(select) {
+      padding: 7px;
+      border-radius: 16px;
+      border-color: color-mix(in srgb, var(--foam) 28%, var(--surface));
+    }
+    #track option {
+      min-height: 46px;
+      font-weight: 600;
+      gap: 12px;
+    }
+    #track option::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border: 1px solid var(--dim);
+      border-radius: 50%;
+      flex: none;
+    }
+    #track option:checked::before {
+      background: var(--foam);
+      border-color: var(--foam);
     }
     main select option::checkmark {
       order: 2;
