@@ -25,11 +25,21 @@ The [12 short films](https://ai.atlaspath.dev/?lang=en#films) render locally wit
 
 The 9 animated diagrams with prediction exercises, 9 decision exercises, 6 labs, 63 glossary entries and 72 interview questions run locally in the browser. Controls support step-by-step playback and reduced motion. All numerical examples use deterministic synthetic inputs. Published case studies have separate source links. No model provider, API key or database is required.
 
+## Architecture and narrated films
+
+[Six case studies](https://ai.atlaspath.dev/?lang=en#systems) trace data across tools, with independent progress and a runnable Python exercise in each. The 21 annotated interfaces and figures are attributed in [CREDITS.md](CREDITS.md). [Twelve short films](https://ai.atlaspath.dev/?lang=en#films) include optional French or English synthetic narration, captions, transcripts and worked equations.
+
+The optional local WebP and AAC bundles are Base64 text in `docs/assets`. Images are keyed by ID. Each audio file holds three clips in film order separated by a blank line. The service worker caches these on demand. The first visit to a new media bundle requires connectivity.
+
+## Coding studio
+
+Write free-form code or solve the same six data problems in [Python](https://ai.atlaspath.dev/#studio/python), [JavaScript](https://ai.atlaspath.dev/#studio/js) and [SQL](https://ai.atlaspath.dev/#studio/sql). Each solution has a hint, a separate reveal and four example datasets. A passing result means the output matches the fixtures. It does not certify general correctness. Drafts remain in page memory. Download code before reloading.
+
 ## Cloud and Python
 
 Follow a simulated incident on [AWS](https://ai.atlaspath.dev/?lang=en#cloud/aws), [Azure](https://ai.atlaspath.dev/?lang=en#cloud/azure) or [Google Cloud](https://ai.atlaspath.dev/?lang=en#cloud/gcp). Each case has an architecture walkthrough, adjustable simulation, incident response, two interview questions and links to the provider’s documentation. No cloud calls are made. Provider logos in `docs/scripts/cloud.js` come from [AWS](https://a0.awsstatic.com/libra-css/images/logos/aws_logo_smile_179x109.png), [Azure](https://github.com/Azure) and [Google Cloud](https://github.com/GoogleCloudPlatform). Their owners retain all rights.
 
-The [nine Python labs](https://ai.atlaspath.dev/?lang=en#python) support reading, editing, local execution, reset, hints and download. The optional coaching prompt copies only the original exercise. Atlas makes no API calls to AI vendors. See [the security model](SECURITY.md) for runtime limits.
+The [fifteen Python labs](https://ai.atlaspath.dev/?lang=en#python) support reading, editing, local execution, reset, hints and download. The optional coaching prompt copies only the original exercise. Atlas makes no API calls to AI vendors. See [the security model](SECURITY.md) for runtime limits.
 
 Appearance follows the device by default. Choose light or dark in the header. Progress, self-assessments and preferences stay in the current browser. Cloud cases have their own completion count. See [privacy](https://ai.atlaspath.dev/?lang=en#privacy) and [accessibility](https://ai.atlaspath.dev/?lang=en#help).
 
@@ -45,7 +55,7 @@ Open [local Atlas](http://127.0.0.1:8080/). Use `docker compose down` to stop. I
 
 ## Static preview
 
-Open `docs/index.html` directly for a quick look. For Python execution and offline installation, serve the contents of `docs/` from HTTPS or run this command at the repository root.
+Open `docs/index.html` directly for a quick look. For media, code execution and offline installation, serve the contents of `docs/` from HTTPS or run this command at the repository root.
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
