@@ -302,9 +302,47 @@
 [data-theme="dark"] .library p {
   color: #cee5de;
 }
+/* Use the same night sky inside the SVG and behind the text. */
+[data-theme="dark"] .library #horizon stop:first-child,
+[data-theme="dark"] .library #haze stop {
+  stop-color: #143438;
+}
+[data-theme="dark"] .library #horizon stop:nth-child(2) {
+  stop-color: #365764;
+}
+[data-theme="dark"] .library #horizon stop:nth-child(3) {
+  stop-color: #be7961;
+}
 [data-theme="dark"] .library .studyArt {
-  opacity: 0.86;
-  filter: brightness(0.76) saturate(0.8);
+  mask-image: linear-gradient(90deg, transparent 2%, black 47%);
+}
+[data-theme="dark"] .library .gulls {
+  stroke: #f4cf97;
+}
+/* Colored engravings on white paper use a light ink against midnight. */
+[data-theme="dark"]
+  :is(
+    .tileArt,
+    .studySeal,
+    .stageIntro img,
+    .modHero img,
+    .mythCard img,
+    .mythBody img,
+    .win img
+  ) {
+  mix-blend-mode: screen;
+  filter: invert(1) hue-rotate(180deg) saturate(0.8) brightness(1.48);
+}
+[data-theme="dark"] :is(input, textarea)::placeholder {
+  color: #a4b9c9;
+  opacity: 1;
+}
+.cloudHero .over {
+  display: block;
+  line-height: 1.55;
+}
+#caseState {
+  white-space: nowrap;
 }
 [data-theme="dark"] .studyHero .sel {
   background: #162e40;
