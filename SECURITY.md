@@ -12,6 +12,14 @@ Atlas distributes public training material. Every lesson and bundled file can be
 | Docker | Pinned base image, unprivileged runtime, read-only filesystem, no Linux capabilities, local-only port, no mounts, HTTP GET and HEAD only. The server serves an in-memory list built from docs. | The loopback server uses HTTP. Remote use requires an operator-managed TLS endpoint, access policy and network controls. Rebuild when base image security fixes are available. |
 | Offline data | A scoped service worker caches public assets only. Interview drafts stay in the page. Progress stays in local browser storage. | Old tabs can retain a previous release. Remove site data to clear progress and offline assets from that device. |
 
+## Local Python
+
+Each explicit run starts a dedicated worker and a new [MicroPython](https://github.com/micropython/micropython/tree/v1.29.0) WebAssembly instance with no imports, external modules, JS bridge or guest network and filesystem APIs. Drafts are held in memory. The UI escapes tokens, renders output as text, limits source and output to 16 KiB each and terminates the worker after 3 seconds of execution or on navigation. Loading has a separate 15 second deadline. Background tabs can delay timers. The 4 MiB heap is single-use, with no mid-run collection. The 8 MiB linear memory ceiling excludes browser overhead. Use only small, trusted examples.
+
+The app checks the decompressed bytes against a SHA-256 digest. This catches mismatches but cannot protect against someone able to replace both files. The container permits WebAssembly compilation only on the worker response. GitHub Pages controls its own response headers. Browsers without secure contexts, gzip stream decompression or compatible WebAssembly support can read, copy and download examples.
+
+The vendored text bundle includes license notices and gzipped bytes for text-only distribution. To rebuild with Zig 0.14.1 on Linux run `sh maintenance/build-python.sh` from the repository. Review upstream sources, license notices, compiler and input hashes before changing versions. Verify the digest against `docs/scripts/python-worker.js`, run `npm run build` and `npm test`. The tests run all samples in both CPython and the bundled interpreter and require zero host imports.
+
 ## Operating policy
 
 Do not put credentials, personal data or enterprise documents into examples. Use synthetic cases only. If you connect a paid provider later, keep credentials server-side, authenticate users, restrict tools, enforce quotas and spending limits, and define retention before accepting requests. An assistant's answer alone never authorizes a business operation.

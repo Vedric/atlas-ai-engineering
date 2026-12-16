@@ -11,7 +11,7 @@ const examples = [
       "Remove A-17 from the second list and compare the scores. How would you handle a duplicate within one list?",
     ],
     out: "A-17 0.03252",
-    code: 'from collections import Counter\n\nrankings = [["A-09", "A-17"], ["A-17", "A-25"]]\nscores = Counter()\nfor ranking in rankings:\n    for rank, doc in enumerate(ranking, start=1):\n        scores[doc] += 1 / (60 + rank)\ndoc, score = scores.most_common(1)[0]\nprint(doc, round(score, 5))',
+    code: 'rankings = [["A-09", "A-17"], ["A-17", "A-25"]]\nscores = {}\nfor ranking in rankings:\n    for rank, doc in enumerate(ranking, 1):\n        scores[doc] = scores.get(doc, 0) + 1 / (60 + rank)\ndoc = max(scores, key=scores.get)\nprint(doc, round(scores[doc], 5))',
   },
   {
     title: [
@@ -127,21 +127,110 @@ const examples = [
     code: "def elapsed(search, catalog, generation):\n    return max(search, catalog) + generation\nfor search in (200, 100, 500):\n    wall = elapsed(search, 300, 400)\n    work = search + 300 + 400\n    print(wall, work)",
   },
 ];
-function practicePanel(i) {
+// Source never enters markup unescaped. Keep the editor a native textarea for
+// IME, dictation, touch selection, undo, keyboard navigation and copy/paste.
+function pythonTokens(source) {
+  const pattern =
+    /#[^\n]*|(?:[fFrRbB]{0,2})(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|[a-zA-Z_]\w*|\b(?:0x[\da-fA-F_]+|\d[\d_]*(?:\.[\d_]*)?(?:[eE][+-]?\d+)?)|[-+*/%<>=!&|^~@]+/g;
+  const keys =
+    /^(?:and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)$/;
+  let html = "",
+    pos = 0;
+  for (const match of source.matchAll(pattern)) {
+    const [token] = match;
+    html += e(source.slice(pos, match.index));
+    pos = match.index + token.length;
+    const type = token.startsWith("#")
+      ? "comment"
+      : /['"]/.test(token)
+        ? "string"
+        : keys.test(token)
+          ? "keyword"
+          : /^(?:[0-9]|True$|False$|None$)/.test(token)
+            ? "number"
+            : source[pos] === "(" && /^\w/.test(token)
+              ? "call"
+              : /^\W/.test(token)
+                ? "operator"
+                : "";
+    html += type ? `<span class="py-${type}">${e(token)}</span>` : e(token);
+  }
+  return html + e(source.slice(pos));
+}
+const pythonDrafts = new Map();
+let stopPython = () => {};
+function practicePanel(i, standalone = false) {
   const ex = examples[i];
   return `<section class="panel workshop" tabindex="-1" id="workshop">
-    <div class="over">${tr("Atelier de code", "Coding workshop")} · Python 3.10+</div>
+    <div class="over">${tr("Atelier Python", "Python lab")} · ${String(i + 1).padStart(2, "0")} / ${examples.length}</div>
     <h2>${tr(...ex.title)}</h2><p>${tr(...ex.goal)}</p>
-    <div class="codebox"><div><span>atlas_${i + 1}.py</span><button id="copyCode">${tr("Copier le code", "Copy code")}</button></div><pre tabindex="0"><code>${e(ex.code)}</code></pre></div>
-    <p class="notice">${tr("Enregistre le code dans un fichier puis exécute", "Save the code to a file, then run")} <code>python3 atlas_${i + 1}.py</code></p>
-    <button class="link gap" id="showOut" aria-expanded="false" aria-controls="sampleOut">${I("result", 18)}${tr("Résultat attendu", "Expected output")}</button>
+    <div class="ide">
+      <div class="pyBar"><b>${I("code", 18)} atlas_${i + 1}.py</b><button id="copyCode">${tr("Copier", "Copy")}</button><button id="editPy" aria-pressed="false">${tr("Modifier", "Edit")}</button></div>
+      <div class="pyScroll" id="pyScroll" tabindex="0" role="region" aria-label="${tr("Code Python", "Python code")}"><div class="pyLayer"><pre id="pyVisual"><code id="pyTokens"></code></pre><textarea id="pyInput" aria-label="${tr("Éditeur Python", "Python editor")}" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off" autocorrect="off" maxlength="16384" hidden></textarea></div></div>
+      <div class="pyBar pyActions"><button id="runPy" aria-keyshortcuts="Control+Enter Meta+Enter">${I("play", 15)}${tr("Exécuter", "Run")}</button><button id="resetPy">${tr("Rétablir", "Reset")}</button><button id="savePy">${tr("Télécharger", "Download")} .py</button></div>
+      <section id="consolePy" role="status" aria-atomic="true" hidden><b id="runState"></b><pre id="pyResult"></pre></section>
+    </div>
+    <button class="link gap" id="showOut" aria-expanded="false" aria-controls="sampleOut">${I("result", 18)}${tr("Résultat de l’exemple", "Sample output")}</button>
     <pre id="sampleOut" hidden>${e(ex.out)}</pre>
-    <h3 class="gap">${tr("À toi de modifier le code", "Your turn")}</h3>
+    <h3 class="gap">${tr("À toi de jouer", "Your turn")}</h3>
     <p>${tr(...ex.task)}</p>
+    <details class="pyHelp"><summary>${tr("Un indice et les limites de l’atelier", "Hint and lab limits")}</summary><p>${pythonHints[i]}</p>
+    <p>${tr("Utilise Ctrl ou ⌘ + Entrée pour lancer le code. Les brouillons restent en mémoire jusqu’au rechargement. Télécharge ton fichier pour le garder.", "Press Ctrl or ⌘ + Enter to run. Drafts remain in memory until reload. Download your file to keep it.")}</p>
+    <p>${tr("MicroPython 1.29.0 s’exécute ici sans accès aux fichiers ni au réseau. Il diffère de CPython, avec une bibliothèque réduite et sans pip. Limites par essai de 3 s, 4 Mio de tas et 16 Kio chacun pour le code et la sortie. Pour aller plus loin, utilise Python 3.10+ sur ta machine.", "MicroPython 1.29.0 runs here with no file or network access. It differs from CPython, with fewer libraries and no pip. Each run allows 3 s, a 4 MiB heap and 16 KiB each for source and output. For more, use Python 3.10+ on your machine.")}</p></details>
     <button class="btn soft gap" id="copyTask">${tr("Copier l’exercice pour Claude ou Codex", "Copy exercise for Claude or Codex")}</button>
-    <p class="footnote"><em>* ${tr("Le bouton copie une consigne et cet exemple fictif. Colle-les dans ton outil si tu le souhaites. Atlas n’envoie rien au fournisseur. Vérifie le code proposé avant de l’exécuter.", "The button copies a prompt and this fictional example. Paste them into your chosen tool if you want to. Atlas sends no data to the provider. Review any suggested code before running it.")}</em></p>
+    <p class="footnote"><em>* ${tr("Cette consigne contient l’exemple initial. Ton brouillon reste ici. Si tu colles la consigne dans un assistant, tu la partages avec son fournisseur. Vérifie le code proposé avant de l’exécuter.", "This prompt uses the original example. Your draft stays here. Pasting the prompt into an assistant shares it with the provider. Review any suggested code before running it.")}</em></p>
+    ${standalone ? "" : `<a class="link gap" href="#python/${i}">${tr("Voir tous les ateliers Python", "Browse all Python labs")} ${I("arrow", 17)}</a>`}
   </section>`;
 }
+const pythonHints = [
+  tr(
+    "Ajoute un set des identifiants déjà vus pour chaque classement. Décide si le doublon occupe un rang.",
+    "Use a fresh set of seen IDs per ranking. Decide whether a duplicate takes up a rank.",
+  ),
+  tr(
+    "Commence par tester le dénominateur de chaque ratio. L’absence de claims et l’absence de faits attendus sont deux cas distincts.",
+    "Check each denominator first. No claims and no expected facts are different cases.",
+  ),
+  tr(
+    "Compare une paire (devise, destinataire) validée à celle du reçu avant de le retourner.",
+    "Compare a verified (currency, recipient) pair against the receipt before returning it.",
+  ),
+  tr(
+    "Ajoute un exemple dont le score vaut 50. Compare ensuite >= et > sans changer les autres paramètres.",
+    "Add a score of 50. Compare >= with > while holding everything else constant.",
+  ),
+  tr(
+    "Affiche sum(weights), puis la somme des valeurs arrondies. Essaie trois scores identiques.",
+    "Print sum(weights), then sum the rounded values. Try three equal scores.",
+  ),
+  tr(
+    "Additionne count(4096, 1024, 8) pour chaque projection concernée.",
+    "Add count(4096, 1024, 8) for each affected projection.",
+  ),
+  tr(
+    "Retire les poids et la réserve du budget. Divise le reste par la mémoire d’une séquence avant d’arrondir à l’entier inférieur.",
+    "Subtract weights and headroom from the budget. Divide by the memory per sequence and round down.",
+  ),
+  tr(
+    "Commence par assert not allowed(None, None, True). Vérifie aussi une chaîne vide.",
+    "Start with assert not allowed(None, None, True). Also check an empty string.",
+  ),
+  tr(
+    "Ajoute 80 à la fin de la branche catalogue dans max(). Cette attente ne représente pas nécessairement du travail CPU.",
+    "Add 80 to the catalog finish time in max(). This delay need not represent CPU work.",
+  ),
+];
+
+function pythonPage(i) {
+  main.innerHTML = `<div class="pyLanding"><div class="over">Atlas · Python</div><h1>${tr("Le laboratoire Python", "Python lab")}</h1>
+   <p>${tr("Lis le code, prédis sa sortie puis teste une variante sur ton appareil. Aucun compte requis.", "Read the code, predict its output, then test a variation on your device. No account needed.")}</p></div>
+   <div class="pyLayout"><aside class="panel"><h3>${tr("Ateliers", "Exercises")}</h3><div class="pyList">${examples.map((x, j) => `<a href="#python/${j}" ${j === i ? 'aria-current="page"' : ""}><small>${String(j + 1).padStart(2, "0")}</small>${tr(...x.title)}</a>`).join("")}</div>
+   <label class="picker">${tr("Exercice", "Exercise")} <select id="exercise">${examples.map((x, j) => `<option value="${j}" ${i === j ? "selected" : ""}>${j + 1}. ${tr(...x.title)}</option>`).join("")}</select></label>
+   <a class="link gap" href="#module/${i}">${I("book", 16)} ${tr("Lire le module", "Read the lesson")}</a></aside>${practicePanel(i, true)}</div>`;
+  $("#exercise").onchange = (ev) => go("python/" + ev.target.value);
+  setupPractice(i, true);
+}
+
 function exerciseText(i) {
   const ex = examples[i];
   return [
@@ -170,11 +259,156 @@ function setupPractice(i) {
       $("#manualCopy").select();
     }
   };
-  $("#toCode").onclick = () => {
-    $("#workshop").focus();
-    $("#workshop").scrollIntoView({ block: "start" });
+  const source = $("#pyInput"),
+    preview = $("#pyVisual"),
+    scroll = $("#pyScroll");
+  const button = $("#runPy"),
+    initial = examples[i].code,
+    result = $("#pyResult");
+  const runText = button.innerHTML;
+  let worker = null,
+    timeout;
+  function paint() {
+    $("#pyTokens").innerHTML = pythonTokens(source.value) + "\n";
+    $("#resetPy").disabled = source.value === initial;
+    if (source.value === initial) pythonDrafts.delete(i);
+    else pythonDrafts.set(i, source.value);
+  }
+  function toggle(editing) {
+    source.hidden = !editing;
+    preview.setAttribute("aria-hidden", String(editing));
+    scroll.tabIndex = editing ? -1 : 0;
+    $("#editPy").setAttribute("aria-pressed", String(editing));
+    $("#editPy").textContent = editing
+      ? tr("Lire", "Read")
+      : tr("Modifier", "Edit");
+    if (editing) source.focus({ preventScroll: true });
+  }
+  function write(status, title, value = "") {
+    const box = $("#consolePy");
+    box.hidden = false;
+    box.dataset.state = status;
+    $("#runState").textContent = title;
+    result.textContent = value;
+    result.hidden = !value;
+    result.scrollTop = 0;
+  }
+  function stop() {
+    clearTimeout(timeout);
+    worker?.terminate();
+    worker = null;
+    button.innerHTML = runText;
+    button.classList.remove("running");
+    source.readOnly = false;
+    $("#resetPy").disabled = source.value === initial;
+  }
+  stopPython = () => {
+    stop();
+    stopPython = () => {};
   };
-  $("#copyCode").onclick = () => copy(examples[i].code);
+  function finish(status, value) {
+    stop();
+    const messages = {
+      unavailable: tr(
+        "Moteur indisponible. Recharge la page en ligne ou télécharge le fichier pour Python 3.10+.",
+        "Interpreter unavailable. Reload online or download the file for Python 3.10+.",
+      ),
+      size: tr("Le code dépasse 16 Kio.", "Source exceeds 16 KiB."),
+      limit: tr(
+        "Limite atteinte. Réduis la sortie, la récursion ou la mémoire utilisée.",
+        "Runtime limit reached. Reduce output, recursion or memory use.",
+      ),
+      timeout: tr(
+        "Arrêt après 3 secondes. Vérifie tes boucles.",
+        "Stopped after 3 seconds. Check your loops.",
+      ),
+      stopped: tr("Exécution interrompue.", "Run stopped."),
+      error: tr("Erreur Python", "Python error"),
+      done: value
+        ? value.trim() === examples[i].out
+          ? tr("Sortie identique à l’exemple", "Output matches the sample")
+          : tr("Sortie de ton programme", "Program output")
+        : tr(
+            "Terminé. Utilise print() pour afficher un résultat.",
+            "Finished. Use print() to display a result.",
+          ),
+    };
+    write(status, messages[status], value);
+  }
+  function run() {
+    if (worker) {
+      finish("stopped");
+      return;
+    }
+    write("wait", tr("Chargement de MicroPython…", "Loading MicroPython…"));
+    try {
+      worker = new Worker("./scripts/python-worker.js");
+      const current = worker;
+      worker.onerror = () => {
+        if (current === worker) finish("unavailable");
+      };
+      worker.onmessage = ({ data }) => {
+        if (current !== worker) return;
+        if (data.status === "started") {
+          write("wait", tr("Exécution locale…", "Running locally…"));
+          clearTimeout(timeout);
+          timeout = setTimeout(() => finish("timeout"), 3000);
+        } else finish(data.status, data.text);
+      };
+      timeout = setTimeout(() => finish("unavailable"), 15000);
+      button.textContent = tr("Arrêter", "Stop");
+      button.classList.add("running");
+      source.readOnly = true;
+      $("#resetPy").disabled = true;
+      worker.postMessage(source.value);
+    } catch {
+      finish("unavailable");
+    }
+  }
+  source.value = pythonDrafts.get(i) ?? initial;
+  paint();
+  source.oninput = () => {
+    paint();
+    $("#consolePy").hidden = true;
+  };
+  source.onkeydown = (ev) => {
+    if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter" && !ev.isComposing) {
+      ev.preventDefault();
+      if (!ev.repeat) run();
+    }
+  };
+  $("#editPy").onclick = () => toggle(source.hidden);
+  $("#resetPy").onclick = () => {
+    if (
+      !window.confirm(
+        tr(
+          "Remplacer ton brouillon par l’exemple initial ?",
+          "Replace your draft with the original example?",
+        ),
+      )
+    )
+      return;
+    source.value = initial;
+    source.oninput();
+    scroll.scrollLeft = scroll.scrollTop = 0;
+  };
+  $("#savePy").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([source.value], { type: "text/plain;charset=utf-8" }),
+    );
+    a.download = "atlas_" + (i + 1) + ".py";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  };
+  button.onclick = run;
+  if ($("#toCode"))
+    $("#toCode").onclick = () => {
+      $("#workshop").focus();
+      $("#workshop").scrollIntoView({ block: "start" });
+    };
+  $("#copyCode").onclick = () => copy(source.value);
+
   $("#copyTask").onclick = () => copy(exerciseText(i));
   $("#showOut").onclick = () => {
     const output = $("#sampleOut");

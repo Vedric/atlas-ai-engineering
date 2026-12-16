@@ -1,0 +1,1552 @@
+/* Atlas surfaces. The white backing on vendor marks preserves the original marks. */
+:root {
+  --surface: white;
+  --lift: #f3f5f5;
+  --spice: #973714;
+  --foam: #126157;
+  --sand: #fbf0df;
+  --seaGlass: #e3f2ee;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e1b29;
+  --surface: #152637;
+  --lift: #1e3346;
+  --ink: #f6f1e7;
+  --dim: #bbcbd6;
+  --line: #354b5d;
+  --soft: #1d3447;
+  --green: #84dfc5;
+  --hot: #ffab76;
+  --spice: #ffba81;
+  --foam: #92e3ce;
+  --sand: #382e2b;
+  --seaGlass: #143e40;
+  --blue: #9ccfff;
+  --tint: #1d3b55;
+}
+[data-theme="dark"] :focus-visible {
+  outline-color: #ffc888;
+}
+[data-theme="dark"] .brand g {
+  fill: var(--hot);
+}
+[data-theme="dark"]
+  :is(
+    header,
+    .skip,
+    .square:hover,
+    .sel,
+    .switch button[aria-pressed="true"],
+    .tile,
+    .panel,
+    .acc,
+    .field,
+    .pills button,
+    .empty,
+    dialog,
+    .modalhead,
+    .mythCard,
+    .conceptCard,
+    .studyQuestion,
+    .focusTerm,
+    .studyChoices button,
+    .letters > span,
+    .player,
+    .reels a,
+    .arrows button,
+    .scoreDisk strong,
+    .verdict .example
+  ) {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+[data-theme="dark"]
+  :is(
+    .switch,
+    .square:hover,
+    .example,
+    .response,
+    .step,
+    .stat,
+    .chartBar,
+    .progress,
+    .acc summary:hover,
+    .qPlus,
+    .trainer #draft,
+    .mythBody .example,
+    .ruler
+  ) {
+  background: var(--lift);
+  border-color: var(--line);
+  color: var(--ink);
+}
+[data-theme="dark"]
+  :is(
+    .source,
+    .acc details + details,
+    .tile .by,
+    .language,
+    .decision,
+    .decision span,
+    .hit,
+    .tune,
+    .studyLaunch .sel,
+    .reels a
+  ) {
+  border-color: var(--line);
+}
+[data-theme="dark"]
+  :is(
+    .navlink,
+    .switch button,
+    .mark,
+    .link,
+    .language,
+    .bridge,
+    .switch button[aria-pressed="true"]
+  ) {
+  color: var(--ink);
+}
+[data-theme="dark"]
+  :is(
+    .stageIntro p,
+    .stageFoot p,
+    .script p,
+    .postscript,
+    .report p,
+    .bridgeBody p,
+    .panel p,
+    .panel p.footnote,
+    .footnote,
+    .ans p,
+    .definitionBody > p:first-child,
+    .jump small,
+    .reels small,
+    .letters > span
+  ) {
+  color: var(--dim);
+}
+[data-theme="dark"]
+  :is(
+    .avatar,
+    .btn:not(.soft),
+    .pills button[aria-pressed="true"],
+    .studyChoices button[aria-pressed="true"],
+    .studyQuestion[open] .qPlus,
+    .studyQuestion summary:hover .qPlus,
+    .arrows button:enabled:hover,
+    .toast,
+    .decision[aria-pressed="true"]
+  ) {
+  background: #f7d097;
+  color: #112336;
+  border-color: #f7d097;
+}
+[data-theme="dark"] :is(.btn:not(.soft):hover, .avatar:hover) {
+  background: #ffe5bd;
+  color: #112336;
+}
+[data-theme="dark"] .btn.soft {
+  background: var(--lift);
+  color: var(--ink);
+  border-color: #496173;
+}
+[data-theme="dark"]
+  :is(
+    .btn.soft:hover,
+    .tile:hover,
+    .conceptCard:hover,
+    .step:hover,
+    .opt:hover,
+    .arrows button:hover,
+    .mythCard:hover,
+    .hit:hover,
+    .decision:hover,
+    .pills button:hover,
+    .studyChoices button:hover
+  ) {
+  border-color: var(--hot);
+}
+[data-theme="dark"]
+  :is(
+    .source,
+    .studyDest a,
+    .qTools .link,
+    .relatedTerms + .link,
+    #timeToggle,
+    .jump a:nth-child(2) svg
+  ) {
+  color: var(--foam);
+}
+[data-theme="dark"]
+  :is(
+    .over,
+    .eyebrow,
+    .eyebrow svg,
+    .navlink[aria-current],
+    .navlink:hover,
+    .link:hover,
+    .showAll,
+    .square:hover,
+    .saved,
+    .saved svg,
+    .emblemLink,
+    .bridgeBody a,
+    .mythFoot,
+    .jump svg,
+    .win small,
+    #amount,
+    .range b,
+    .hit:hover,
+    .versions a:hover,
+    .recap li::marker,
+    .language:hover
+  ) {
+  color: var(--spice);
+}
+[data-theme="dark"] .studyChoices [aria-pressed="true"] small {
+  color: #334254;
+}
+[data-theme="dark"] .saved svg {
+  fill: #fff0dd21;
+}
+[data-theme="dark"]
+  :is(
+    .jump a,
+    .step.on,
+    .opt.on,
+    .opt.on svg,
+    .case,
+    .badge,
+    .confidence,
+    .definitionBody .example,
+    .emblemLink,
+    .win,
+    .response.bad,
+    .reels a[aria-current],
+    .reels a:hover,
+    .jump a:hover
+  ) {
+  background: var(--sand);
+  color: var(--spice);
+  border-color: #795841;
+}
+[data-theme="dark"] :is(.jump a, .case, .win, .definitionBody .example) {
+  color: var(--ink);
+}
+[data-theme="dark"] .definitionBody .example strong {
+  color: var(--hot);
+}
+[data-theme="dark"]
+  :is(
+    .response.good,
+    .confidence.positive,
+    .verdict,
+    #sampleOut,
+    .predict button[aria-pressed="true"],
+    #finding,
+    .jump a:nth-child(2)
+  ) {
+  background: var(--seaGlass);
+  color: var(--foam);
+  border-color: #3b726b;
+}
+[data-theme="dark"] #finding p {
+  color: #d8f6ed;
+}
+[data-theme="dark"] :is(.pills, .studyChoices) button[aria-pressed="true"] svg {
+  color: inherit;
+}
+[data-theme="dark"]
+  :is(
+    .picker select,
+    #tune:not(input),
+    .playrow select,
+    .playrow button:hover
+  ) {
+  background-color: #f8eedc;
+  color: #142a3a;
+}
+[data-theme="dark"] .playrow .btn {
+  color: #192c3d;
+}
+[data-theme="dark"]
+  :is(.studyVotes .btn:not(.soft):last-child, .memory #corr > .btn) {
+  background: #8adbc9;
+  color: #102537;
+}
+[data-theme="dark"] .studyVotes .btn:not(.soft):first-child {
+  background: #ffbc91;
+  color: #172838;
+}
+[data-theme="dark"] .conceptCard {
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, var(--tone) 15%, var(--surface)),
+    var(--surface) 64%
+  );
+}
+[data-theme="dark"] .studyTopic {
+  color: color-mix(in srgb, var(--tone) 31%, white);
+}
+[data-theme="dark"] .studyHero {
+  border: 1px solid var(--line);
+}
+[data-theme="dark"] .library {
+  background: #143438;
+  color: #fff4db;
+}
+[data-theme="dark"] .library p {
+  color: #cee5de;
+}
+[data-theme="dark"] .library .studyArt {
+  opacity: 0.86;
+  filter: brightness(0.76) saturate(0.8);
+}
+[data-theme="dark"] .studyHero .sel {
+  background: #162e40;
+  color: #fff4db;
+  border-color: #597280;
+}
+[data-theme="dark"] .studyHero .sel option {
+  color: var(--ink);
+  background: var(--paper);
+}
+[data-theme="dark"] .studyHero .btn {
+  color: #132839;
+  background: #ffdea6;
+}
+[data-theme="dark"] .plot text {
+  fill: var(--dim);
+}
+[data-theme="dark"] .plot line[stroke="#455667"] {
+  stroke: #d9e3eb;
+}
+[data-theme="dark"] .plot :is(circle, polyline),
+[data-theme="dark"] .chartBar i,
+[data-theme="dark"] .key,
+[data-theme="dark"] .level i {
+  filter: brightness(1.38) saturate(0.86);
+}
+[data-theme="dark"] .block.miss {
+  color: #12372a;
+}
+[data-theme="dark"] :is(.logoRow img, .tool img, .versions img) {
+  background: #fcfbf8;
+  border-radius: 6px;
+  padding: 2px;
+}
+[data-theme="dark"] .hero {
+  background: #12273d;
+  outline: 1px solid #ffffff12;
+}
+[data-theme="dark"] .hero:before {
+  filter: brightness(0.75) saturate(0.86);
+}
+[data-theme="dark"] .hero:after {
+  background:
+    linear-gradient(
+      90deg,
+      #12273d 4%,
+      #12273dfa 29%,
+      #12273db5 44%,
+      #1327380c 69%
+    ),
+    linear-gradient(0deg, #0d21388a, transparent 58%);
+}
+[data-theme="dark"] .hero :is(p, .facts) {
+  color: #e1ebf2;
+}
+[data-theme="dark"] .hero h1 {
+  color: #fff4db;
+}
+[data-theme="dark"] .hero .btn {
+  background: #f7cf96;
+  color: #132739;
+}
+[data-theme="dark"] .hero .btn:hover {
+  background: #ffe2ae;
+}
+[data-theme="dark"] .constellation {
+  color: #ffe7b0;
+}
+@media (max-width: 750px) {
+  [data-theme="dark"] .hero:after {
+    display: block;
+    background: linear-gradient(
+      #12273d 10%,
+      #12273df9 40%,
+      #12273d66 65%,
+      #10213630
+    );
+  }
+}
+.appearance svg:last-child,
+[data-theme="dark"] .appearance svg:first-child {
+  display: none;
+}
+[data-theme="dark"] .appearance svg:last-child {
+  display: block;
+  color: var(--hot);
+}
+.palettes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.palettes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 9px;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+.palettes button[aria-pressed="true"] {
+  border-color: var(--hot);
+  box-shadow: 0 0 0 1px var(--hot);
+}
+.palettes button[aria-pressed="false"] > svg {
+  visibility: hidden;
+}
+.swatch {
+  width: 100%;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: linear-gradient(120deg, #f9ebd4 50%, #132c42 50%);
+  color: #bf6132;
+}
+[data-mode="light"] .swatch {
+  background: #f9ebd4;
+}
+[data-mode="dark"] .swatch {
+  background: #132c42;
+  color: #ffca81;
+}
+.head {
+  gap: clamp(16px, 2.1vw, 36px);
+}
+.head nav {
+  gap: clamp(14px, 1.45vw, 22px);
+}
+.head .right {
+  gap: 6px;
+}
+.head .navlink {
+  white-space: nowrap;
+}
+@media (max-width: 1340px) {
+  .head nav .navlink svg {
+    display: none;
+  }
+  .head .navlink .briefNav {
+    display: block;
+  }
+  .head .navlink .longNav {
+    display: none;
+  }
+}
+@media (max-width: 1110px) {
+  .head {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0;
+    min-height: 0;
+    padding-top: 10px;
+  }
+  .head nav {
+    order: 3;
+    gap: 0;
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+  .head .navlink {
+    min-height: 46px;
+  }
+  html {
+    scroll-padding-top: 113px;
+  }
+}
+@media (max-width: 750px) {
+  .head .navlink {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 58px;
+    font-size: clamp(0.7rem, 2.85vw, 0.89rem);
+    align-items: center;
+  }
+  .head nav .navlink svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+  }
+  .right .avatar {
+    margin-left: 0;
+  }
+  .head .right {
+    gap: 3px;
+  }
+  .head nav {
+    display: flex;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 380px) {
+  .head .right {
+    gap: 0;
+  }
+  .head .brand {
+    gap: 4px;
+    font-size: 1.38rem;
+  }
+  .head .brand svg {
+    width: 28px;
+  }
+  .head .navlink {
+    font-size: 0.67rem;
+  }
+}
+@media (max-width: 344px) {
+  .head .navlink {
+    font-size: 0.625rem;
+  }
+  .head .brand svg {
+    width: 25px;
+  }
+  .head .right :is(.square, .language, .avatar) {
+    width: 36px;
+    min-width: 36px;
+  }
+}
+.tile .by {
+  flex-wrap: wrap;
+}
+.tileInfo {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  margin-left: auto;
+}
+.lessonState {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--dim);
+  line-height: 1.35;
+}
+.lessonState.underway {
+  color: var(--spice);
+}
+.lessonState.complete {
+  color: var(--green);
+}
+.mythMeta {
+  flex-wrap: wrap;
+}
+#colophon[hidden] {
+  display: none;
+}
+#colophon {
+  display: block;
+  margin-top: clamp(45px, 6vw, 92px);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #102436;
+  color: #d4e2eb;
+  border-top: 1px solid #284353;
+}
+#colophon:before {
+  content: "";
+  display: block;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cpath fill='none' stroke='%23e3b46e' stroke-width='1.5' d='M0 13H24V3H8V8H18M28 0v16'/%3E%3C/svg%3E")
+    repeat-x center;
+  opacity: 0.5;
+}
+.colophon {
+  display: grid;
+  grid-template-columns: 1.52fr repeat(4, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  padding: 52px 0 36px;
+}
+#colophon .brand {
+  color: #fff4db;
+  font-size: 2rem;
+  display: inline-flex;
+}
+#colophon .brand g {
+  fill: #ffc77f;
+}
+.colophon h2 {
+  color: #ffd297;
+  font:
+    700 0.77rem/1.45 DM,
+    sans-serif;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+#colophon :is(a, button):not(.brand) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 37px;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: #d4e2eb;
+  font-weight: 400;
+  padding-block: 5px;
+}
+#colophon :is(button, a):hover,
+.infoPage a:hover {
+  color: #ffcb88;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.signature p {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  max-width: 31ch;
+  margin: 12px 0;
+  color: #c1d1dc;
+}
+#colophon #connected {
+  font-size: 0.86rem;
+}
+#connected:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7bdcb7;
+  box-shadow: 0 0 0 4px #80f5c512;
+  margin: 0 6px;
+}
+#connected.offline:before {
+  background: #ffb773;
+}
+#colophon #refreshAtlas[hidden] {
+  display: none;
+}
+#colophon #refreshAtlas {
+  color: #ffc77f;
+  font-weight: 700;
+}
+.footline {
+  border-top: 1px solid #ffffff29;
+  display: flex;
+  align-items: center;
+  gap: 10px 24px;
+  flex-wrap: wrap;
+  padding: 16px 0 24px;
+}
+.footline strong {
+  margin-right: auto;
+  font-size: 0.92rem;
+  color: #acc3d4;
+}
+#colophon .footline :is(a, button):not(.brand) {
+  font-size: 0.86rem;
+}
+.infoPage {
+  max-width: 770px;
+  margin: auto;
+}
+.infoPage h1,
+.pyLanding h1,
+.cloudHero h1 {
+  font-size: clamp(2rem, 4.2vw, 3.8rem);
+  letter-spacing: -0.05em;
+  line-height: 1.09;
+  margin: 14px 0;
+}
+.infoPage section {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  border-top: 1px solid var(--line);
+  padding: 28px 0;
+}
+.infoPage section > span,
+.pyList small {
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  color: var(--spice);
+}
+.infoPage h2 {
+  font-size: 1.48rem;
+  margin-bottom: 10px;
+}
+.infoPage p,
+.pyLanding p {
+  line-height: 1.72;
+  color: var(--dim);
+}
+.infoPage .act a,
+.infoPage .act a:hover {
+  color: var(--foam);
+  font-weight: bold;
+}
+@media (max-width: 1010px) {
+  .colophon {
+    grid-template-columns: repeat(4, 1fr);
+    padding-block: 34px;
+  }
+  .signature {
+    grid-column: 1/-1;
+  }
+  .signature p {
+    max-width: 54ch;
+  }
+}
+@media (max-width: 750px) {
+  .colophon {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 16px;
+  }
+  .colophon h2 {
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+  }
+  #colophon :is(a, button):not(.brand) {
+    min-height: 44px;
+    font-size: 0.93rem;
+  }
+  .footline {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 10px;
+  }
+  .footline strong,
+  .footline a:first-of-type {
+    grid-column: 1/-1;
+  }
+  .footline strong {
+    margin-bottom: 10px;
+  }
+}
+
+/* Native editing surface, one shared scroll container for text and tokens. */
+.pyLanding {
+  margin: 8px 0 25px;
+}
+.pyLayout,
+.cloudSplit {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.34fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+.pyLayout .panel,
+.cloudSplit .panel,
+.workshop,
+.pyLayout .picker {
+  min-width: 0;
+}
+.pyList > a,
+.pyBar,
+.pyBar b,
+.pyBar button,
+.cloudNav,
+.exploreStrip,
+.exploreStrip a,
+.cloudNav a,
+.cloudShelf section > b,
+.caseActions button,
+.flowPath button,
+.cloudOpts,
+.cloudMeter div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pyList > a {
+  font-size: 0.94rem;
+  line-height: 1.35;
+  padding: 12px 10px;
+  border-radius: 10px;
+  min-height: 44px;
+}
+.pyList {
+  margin-top: 12px;
+}
+.pyList a[aria-current],
+.pyList a:hover {
+  background: var(--sand);
+  color: var(--spice);
+  font-weight: 700;
+}
+.pyLayout .picker {
+  display: none;
+}
+.ide,
+.cloudSplit pre {
+  color: #e2eef7;
+  background: #0d2032;
+  border-radius: 15px;
+  margin-top: 20px;
+  overflow: hidden;
+  border: 1px solid #304658;
+  color-scheme: dark;
+}
+[data-theme="dark"] .ide,
+[data-theme="dark"] .cloudSplit pre {
+  background: #091624;
+}
+.pyBar {
+  padding: 9px 14px;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: #ffffff06;
+}
+.pyBar b {
+  margin-right: auto;
+  gap: 7px;
+  color: #c7dded;
+  font-size: 0.88rem;
+}
+.pyBar button {
+  padding: 0 10px;
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: bold;
+  color: #b1ebd9;
+  justify-content: center;
+}
+.pyBar button:hover,
+.pyBar #editPy {
+  background: #ffffff12;
+}
+.pyBar button:disabled {
+  opacity: 0.55;
+  cursor: default;
+  background: transparent;
+}
+.pyActions {
+  border-top: 1px solid #354c5d;
+}
+.pyActions #runPy {
+  background: #99e9ca;
+  color: #0b2836;
+  padding: 0 15px;
+}
+.pyActions #runPy:hover {
+  background: #c1ffe4;
+}
+.pyActions #runPy.running {
+  background: #ffbc91;
+}
+#savePy {
+  margin-left: auto;
+  color: #d0e3ef;
+}
+.pyScroll {
+  border-top: 1px solid #354c5d;
+  overflow: auto;
+  max-height: min(65vh, 490px);
+  overscroll-behavior-x: contain;
+  scrollbar-color: #50687a #102436;
+}
+.pyScroll:focus-within {
+  outline: 2px solid #ffc777;
+  outline-offset: -2px;
+}
+.pyLayer {
+  width: max-content;
+  min-width: 100%;
+  position: relative;
+  isolation: isolate;
+}
+.workshop .ide pre,
+.workshop #pyInput,
+.workshop #pyTokens,
+.cloudSplit pre,
+.cloudSplit pre code {
+  font:
+    15px/1.72 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    "Liberation Mono",
+    monospace;
+  font-variant-ligatures: none;
+  text-align: left;
+  text-transform: none;
+  white-space: pre;
+  tab-size: 4;
+  letter-spacing: normal;
+  word-spacing: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+  padding: 16px 18px;
+  display: block;
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  box-shadow: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.workshop #pyTokens,
+.cloudSplit pre code {
+  padding: 0;
+}
+.workshop .ide #pyVisual {
+  min-height: 10em;
+  overflow: visible;
+}
+.workshop #pyInput {
+  position: absolute;
+  inset: 0;
+  resize: none;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  outline: none;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: #ffdc94;
+  appearance: none;
+}
+.workshop #pyInput[hidden],
+.workshop #pyResult[hidden],
+.workshop .ide [hidden] {
+  display: none;
+}
+.workshop #pyInput::selection {
+  background: #93c7ff55;
+}
+.py-comment {
+  color: #adc2cb;
+  font-style: italic;
+}
+.py-keyword {
+  color: #edb3ff;
+}
+.py-number {
+  color: #ffc480;
+}
+.py-call {
+  color: #84d6ff;
+}
+.py-string {
+  color: #9fe2b5;
+}
+.py-operator {
+  color: #f9b9b2;
+}
+#consolePy {
+  padding: 14px 18px;
+  border-top: 1px solid #354c5d;
+  background: #0002;
+}
+#runState {
+  color: #ffb390;
+  font-size: 0.91rem;
+}
+#consolePy[data-state="done"] b {
+  color: #98e9c9;
+}
+#consolePy[data-state="wait"] b {
+  color: #f8cc8d;
+}
+.workshop .ide #pyResult {
+  padding: 7px 0 0;
+  max-height: 210px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pyHelp {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+}
+.pyHelp summary {
+  cursor: pointer;
+  padding: 15px 0;
+  font-weight: 700;
+  color: var(--foam);
+}
+.pyHelp p {
+  margin: 0 0 12px;
+}
+@media (max-width: 900px) {
+  .pyLayout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .pyLayout aside.panel {
+    display: flex;
+    align-items: center;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .pyLayout aside h3,
+  .pyList {
+    display: none;
+  }
+  .pyLayout .picker {
+    display: grid;
+    flex: 1 1 270px;
+    gap: 5px;
+  }
+  .pyLayout .picker select {
+    width: 100%;
+    min-width: 0;
+  }
+  .pyLayout aside .link {
+    margin: 0;
+    min-height: 36px;
+  }
+  .workshop .ide pre,
+  .workshop #pyInput,
+  .workshop #pyTokens {
+    font-size: 16px;
+  }
+}
+@media (max-width: 580px) {
+  .ide {
+    margin-inline: -6px;
+  }
+  .pyBar {
+    padding: 7px;
+    gap: 4px;
+  }
+  .pyBar button {
+    padding-inline: 7px;
+    font-size: 0.84rem;
+    min-height: 42px;
+  }
+  .pyBar b svg {
+    display: none;
+  }
+  .pyBar b {
+    font-size: 0.8rem;
+  }
+  .pyActions #runPy {
+    padding: 0 10px;
+    flex: 1;
+  }
+  .pyBar #savePy {
+    flex: 1 1 100%;
+    min-height: 37px;
+  }
+  .workshop .ide #pyVisual,
+  .workshop #pyInput {
+    padding: 12px;
+  }
+}
+@media (forced-colors: active) {
+  #pyVisual[aria-hidden="true"] {
+    visibility: hidden;
+  }
+  .workshop #pyInput {
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+    caret-color: CanvasText;
+  }
+}
+/* Cloud field guide */
+.exploreStrip,
+.cloudNav {
+  flex-wrap: wrap;
+  gap: 8px 15px;
+}
+.exploreStrip {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  margin: 6px 0 25px;
+}
+.exploreStrip a,
+.cloudNav a {
+  padding: 5px 9px;
+  border-radius: 9px;
+  font-weight: 700;
+  min-height: 44px;
+  line-height: 1.25;
+  font-size: 0.94rem;
+}
+.exploreStrip a:hover,
+.cloudNav a:hover,
+.cloudNav a[aria-current] {
+  background: var(--lift);
+}
+.exploreStrip .explorePy {
+  margin-left: auto;
+  color: var(--foam);
+}
+.exploreStrip .exploreLead {
+  color: var(--spice);
+  margin-right: auto;
+}
+.vendor {
+  width: 36px;
+  height: 36px;
+  background: white;
+  border-radius: 9px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid #0001;
+}
+.vendor img {
+  object-fit: contain;
+  max-width: 76%;
+  height: 26px;
+}
+.vendor.aws {
+  width: 48px;
+}
+.vendor.aws img {
+  max-width: 100%;
+  width: 100%;
+  height: 31px;
+}
+.cloudNav {
+  margin-bottom: 20px;
+}
+.cloudNav .link {
+  margin-right: auto;
+}
+.cloudShelf {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 28px 0;
+}
+.cloudShelf > a {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.cloudShelf a > div,
+.cloudHero {
+  background: radial-gradient(ellipse at 82% 30%, #284b5b, #12283c 69%);
+  color: var(--metal);
+}
+.cloudShelf section {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  flex: 1;
+}
+.cloudShelf .vendor {
+  width: 62px;
+  height: 54px;
+  margin-top: -48px;
+  margin-bottom: 12px;
+  box-shadow: 0 3px 15px #10243119;
+}
+.cloudShelf strong {
+  font-size: 0.88rem;
+  color: var(--spice);
+}
+.cloudShelf h2,
+.cloudPage h2 {
+  font-size: clamp(1.38rem, 2.1vw, 1.9rem);
+  line-height: 1.21;
+  letter-spacing: -0.03em;
+}
+.cloudShelf h2 {
+  margin-block: 10px 12px;
+}
+.cloudShelf p {
+  line-height: 1.63;
+  color: var(--dim);
+  margin-bottom: 24px;
+}
+.cloudShelf section > b {
+  margin-top: auto;
+  color: var(--foam);
+}
+.cloudPrint {
+  display: block;
+  width: min(78%, 265px);
+  margin: 14px auto 26px;
+}
+.cloudMatrix > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 15px 0;
+  align-items: center;
+}
+.cloudMatrix {
+  margin-top: 24px;
+}
+.cloudMatrix span {
+  display: grid;
+  font-size: 0.95rem;
+}
+.cloudMatrix small {
+  font-weight: bold;
+  color: var(--spice);
+}
+.cloudPage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.cloudHero {
+  display: grid;
+  grid-template-columns: 1fr 30%;
+  gap: 16px;
+  align-items: center;
+  padding: clamp(22px, 3.8vw, 50px);
+  border-radius: 21px;
+}
+.cloudHero h1 {
+  color: #fff3dc;
+  max-width: 24ch;
+}
+.cloudHero p {
+  color: #e0eaf0;
+  line-height: 1.59;
+  max-width: 68ch;
+}
+.cloudHero .cloudPrint {
+  width: 100%;
+  max-width: 320px;
+  margin: auto;
+}
+.cloudHero .over,
+[data-theme="dark"] .cloudHero .over {
+  color: var(--metal);
+}
+.cloudPage h3 {
+  margin: 18px 0 9px;
+  font-size: 1.1rem;
+}
+.cloudPage .panel p {
+  line-height: 1.6;
+}
+.cloudSplit {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.cloudSplit pre {
+  overflow: auto;
+  max-width: 100%;
+  margin-bottom: 16px;
+  background: #102436;
+  color: #dfeafa;
+}
+.flowPanel .row {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.flowPanel h2 {
+  margin: 0;
+}
+.flowPath,
+.caseActions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 22px;
+}
+.flowPath button,
+.caseActions button,
+.cloudOpts button {
+  background: var(--lift);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 14px;
+  font-weight: bold;
+  line-height: 1.4;
+  min-height: 46px;
+  position: relative;
+  font-size: 0.97rem;
+}
+.flowPath b,
+.caseActions b {
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--spice);
+  font-variant-numeric: tabular-nums;
+}
+.flowPath button:not(:last-child):after {
+  position: absolute;
+  content: "";
+  width: 24px;
+  height: 2px;
+  left: calc(100% + 1px);
+  background: var(--line);
+}
+.flowPath button[aria-pressed="true"]:after {
+  background: var(--hot);
+}
+.cloudPage button[aria-pressed="true"] {
+  background: var(--seaGlass);
+  border-color: var(--foam);
+  color: var(--foam);
+}
+.cloudPage button:hover {
+  border-color: var(--hot);
+}
+.flowPanel small {
+  color: var(--dim);
+  display: block;
+  margin-top: 10px;
+}
+#flowCaption .example {
+  margin: 18px 0 0;
+}
+#flowCaption p {
+  margin: 6px 0 0;
+}
+.caseActions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.cloudOpts {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.cloudOpts button {
+  flex: 1;
+  text-align: center;
+  padding: 9px;
+}
+.cloudMeter {
+  display: grid;
+  gap: 12px;
+  margin: 21px 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.cloudMeter div {
+  display: grid;
+  grid-template-columns: minmax(76px, auto) 1fr 67px;
+}
+.cloudMeter span {
+  display: block;
+  height: 10px;
+  border-radius: 10px;
+  background: var(--lift);
+  overflow: hidden;
+}
+.cloudMeter i {
+  display: block;
+  height: 100%;
+  border-radius: 10px;
+  background: var(--foam);
+}
+.cloudMeter output {
+  text-align: right;
+}
+@media (max-width: 950px) {
+  .cloudShelf {
+    grid-template-columns: 1fr;
+  }
+  .cloudShelf > a {
+    display: grid;
+    grid-template-columns: 28% auto;
+  }
+  .cloudShelf .vendor {
+    margin-top: 0;
+  }
+  .cloudShelf a > div {
+    display: grid;
+    place-items: center;
+  }
+  .flowPath button {
+    flex-direction: column;
+    text-align: center;
+  }
+  .cloudSplit {
+    grid-template-columns: 1fr;
+  }
+  .flowPath button:after {
+    top: 50%;
+  }
+  .caseActions {
+    grid-template-columns: 1fr;
+  }
+  .exploreStrip {
+    gap: 6px;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 760px) {
+  .exploreStrip,
+  .cloudNav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .exploreStrip a,
+  .cloudNav a {
+    justify-content: center;
+    font-size: 0.9rem;
+    padding-inline: 0;
+    gap: 6px;
+  }
+  .exploreStrip .exploreLead,
+  .cloudNav .link {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .exploreStrip .explorePy {
+    grid-column: 1/-1;
+    justify-self: stretch;
+    margin: 0;
+    background: var(--seaGlass);
+  }
+  .exploreStrip :is(.explorePy, .exploreLead) {
+    font-size: 0.95rem;
+  }
+  .cloudNav a:not(.link),
+  .exploreStrip a:not(.exploreLead, .explorePy) {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cloudHero {
+    grid-template-columns: 1fr;
+  }
+  .cloudHero .cloudPrint {
+    width: 190px;
+  }
+  .cloudShelf > a {
+    display: flex;
+  }
+  .cloudShelf .vendor {
+    margin-top: -48px;
+  }
+  .cloudShelf .cloudPrint {
+    width: 186px;
+  }
+  .cloudMatrix > div {
+    grid-template-columns: 1fr;
+  }
+  .cloudMatrix span {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 6px;
+  }
+  .flowPath {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .flowPath button {
+    flex-direction: row;
+    padding: 10px 14px;
+    text-align: left;
+  }
+  .flowPath button:not(:last-child):after {
+    top: calc(100% + 1px);
+    left: 20px;
+    height: 12px;
+    width: 2px;
+  }
+  .cloudPage .panel {
+    padding: 18px;
+  }
+  .cloudMeter div {
+    grid-template-columns: 75px 1fr 59px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cloudShelf a,
+  .cloudPage button,
+  .pyBar button,
+  .palettes button,
+  .exploreStrip a,
+  .cloudNav a,
+  .pyList a,
+  .colophon a,
+  .colophon button {
+    transition:
+      transform 0.22s var(--ease),
+      color 0.2s,
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  .cloudMeter i {
+    transition: width 0.48s var(--ease);
+  }
+  .starArc {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rotateSky 1.65s var(--ease);
+  }
+  .cloudHero,
+  .cloudShelf a,
+  .pyLanding,
+  .pyLayout,
+  .infoPage section,
+  .exploreStrip,
+  #flowCaption .example,
+  .pyHelp[open] p,
+  #cloudAnswer .response,
+  #consolePy:not([hidden]),
+  .palettes,
+  .panel .response,
+  .lessonState.complete {
+    animation: liftIn 0.35s var(--ease) backwards;
+  }
+  .cloudShelf a:nth-child(2),
+  .infoPage section:nth-of-type(2) {
+    animation-delay: 65ms;
+  }
+  .cloudShelf a:nth-child(3),
+  .infoPage section:nth-of-type(3) {
+    animation-delay: 125ms;
+  }
+  .flowPath button[aria-pressed="true"]:after {
+    animation: connectLine 0.5s var(--ease);
+    transform-origin: left top;
+  }
+  .pyBar button:active,
+  .palettes button:active,
+  .cloudPage button:active {
+    transform: scale(0.97);
+  }
+  @keyframes connectLine {
+    from {
+      transform: scale(0.1);
+      opacity: 0.2;
+    }
+  }
+  @keyframes rotateSky {
+    from {
+      opacity: 0;
+      transform: rotate(-60deg);
+    }
+  }
+  @media (hover: hover) {
+    .cloudShelf a:hover {
+      transform: translateY(-4px);
+      border-color: var(--hot);
+      box-shadow: 0 9px 23px #12243614;
+    }
+    .colophon :is(a, button):hover,
+    .exploreStrip a:hover,
+    .pyList a:hover {
+      transform: translateX(3px);
+    }
+  }
+}

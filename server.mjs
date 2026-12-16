@@ -73,6 +73,13 @@ export function makeServer() {
     "/index.html",
     "/sw.js",
     "/scripts/atlas.js",
+    "/scripts/interface.js",
+    "/scripts/cloud.js",
+    "/scripts/python-worker.js",
+    "/assets/micropython.txt",
+    "/night.css",
+    "/study.css",
+    "/scripts/study.js",
     "/scripts/course.js",
     "/scripts/locale.js",
     "/scripts/english.js",
@@ -144,6 +151,11 @@ export function makeServer() {
         Vary: "Accept-Encoding",
         ...(gzip ? { "Content-Encoding": "gzip" } : {}),
       };
+      // Allow Wasm compilation only inside the disposable Python worker.
+      if (path === "/scripts/python-worker.js") {
+        response["Content-Security-Policy"] =
+          "default-src 'none'; script-src 'wasm-unsafe-eval'; connect-src 'self'; base-uri 'none'";
+      }
       const previous = (req.headers["if-none-match"] || "")
         .split(",")
         .map((s) => s.trim().replace(/^W\//, ""));
