@@ -77,3 +77,35 @@ for (const [i, x] of fr.examples.entries()) {
     assert.equal(result.trim(), x.out);
   });
 }
+
+test("Leaving a completed prediction clears the verdict and the selected answer", () => {
+  // The animation is finished, so there is no animation frame left to cancel.
+  const result = { textContent: "Correct." };
+  const choices = ["true", "false", "false"];
+  const animation = fs.readFileSync(
+    path.resolve(__dirname, "../docs/scripts/animation.js"),
+    "utf8",
+  );
+  const theatre = vm.runInNewContext(animation + "\nTheatre", {
+    AtlasMetrics: {},
+    clearInterval,
+    document: { addEventListener() {} },
+    $: (id) => (id === "#predictionResult" ? result : null),
+    all: (selector, visit) => {
+      if (selector === "[data-prediction]")
+        choices.forEach((_, i) =>
+          visit(
+            {
+              setAttribute: (name, value) => {
+                if (name === "aria-pressed") choices[i] = String(value);
+              },
+            },
+            i,
+          ),
+        );
+    },
+  });
+  theatre.stop();
+  assert.equal(result.textContent, "");
+  assert.deepEqual(choices, ["false", "false", "false"]);
+});
