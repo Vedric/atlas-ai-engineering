@@ -58,20 +58,6 @@
   border-radius: 10px;
   font-weight: 700;
 }
-#track {
-  font:
-    400 clamp(1.34rem, 2.2vw, 1.9rem) / 1.2 FR,
-    Georgia,
-    serif;
-  letter-spacing: -0.04em;
-  margin-top: 8px;
-  cursor: pointer;
-}
-#track option {
-  font:
-    1rem DM,
-    Arial;
-}
 .boardProgress {
   padding-left: clamp(16px, 3.8vw, 52px);
   border-left: 1px solid var(--line);
@@ -475,7 +461,7 @@
 }
 .screen canvas {
   cursor: pointer;
-  aspect-ratio: 1280/540;
+  aspect-ratio: 16/9;
 }
 #filmCaption {
   border-top: 1px solid #d8ae73;
@@ -582,7 +568,7 @@ body.filmOpen {
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
 .expandedFilm canvas {
-  max-width: calc((100dvh - 230px) * 2.37);
+  max-width: calc((100dvh - 272px) * 1.7778);
   min-width: min(100%, 520px);
   flex: none;
 }
@@ -796,5 +782,817 @@ body.filmOpen {
   .toolCard:hover,
   .logoHit:hover {
     transform: none;
+  }
+}
+
+/* Documented interfaces, case navigation and playback */
+#filmCaption[hidden],
+.photo [hidden] {
+  display: none;
+}
+#voiceState:not(:empty) {
+  display: block;
+  padding: 12px 0 0;
+}
+#cc {
+  min-width: 8.6em;
+}
+.formulaKey {
+  margin-top: 24px;
+  padding: 4px 20px;
+  border-left: 3px solid var(--spice);
+}
+.formulaKey p {
+  margin: 8px 0;
+  line-height: 1.55;
+}
+.exhibit,
+.systemFlow,
+.checkpoint {
+  margin: 24px 0;
+  min-width: 0;
+}
+.exhibit h2,
+.systemFlow h2,
+.checkpoint h2,
+.systemTile h2 {
+  margin: 9px 0 16px;
+  font-size: clamp(1.48rem, 2.4vw, 2rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.exhibit figure,
+.systemIndex {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin: 0;
+}
+.exhibit figure {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+}
+.exhibit {
+  container-type: inline-size;
+}
+.exhibit figcaption h3,
+#handover h3 {
+  margin: 8px 0 0;
+  line-height: 1.2;
+  font-size: 1.32rem;
+  overflow-wrap: anywhere;
+}
+.exhibit figcaption small,
+.systemTile small {
+  display: block;
+  color: var(--dim);
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.exhibit .photo {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  align-items: center;
+  width: 100%;
+  border-radius: 14px;
+  min-height: 180px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--lift);
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.photo img {
+  object-fit: contain;
+  display: block;
+  width: 100%;
+  max-height: min(350px, 48vh);
+  min-width: 0;
+  border-radius: 6px;
+}
+.photo b {
+  margin-top: 12px;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.inspectView > div {
+  max-height: 54dvh;
+  overflow: auto;
+  background: var(--lift);
+  border-radius: 8px;
+}
+.inspectView img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+.inspectView.zoomed img {
+  width: max(200%, 950px);
+}
+dialog:has(.inspectView) {
+  width: min(96vw, 1350px);
+  max-width: 96vw;
+  max-height: 94dvh;
+}
+.inspectView p,
+.exhibit p,
+.systemFlow p,
+.systemTile p {
+  line-height: 1.6;
+  margin: 10px 0 15px;
+}
+.switchView,
+.logoChain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.switchView button,
+.inspectView button,
+.checkpoint button {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 9px 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.inspectView button {
+  margin-bottom: 10px;
+}
+.switchView button[aria-pressed="true"],
+.inspectView button[aria-pressed="true"],
+.chainBars button[aria-pressed="true"],
+.checkpoint button[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--seaGlass);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.checkpoint .decision {
+  display: grid;
+  gap: 10px;
+}
+.systemsProgress,
+.systemTile {
+  background: var(--surface);
+  padding: clamp(18px, 3vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+}
+.systemsProgress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(100px, 0.7fr) auto auto;
+  gap: 16px;
+  align-items: center;
+  margin: 20px 0;
+}
+.systemsProgress b {
+  display: block;
+  margin-top: 3px;
+}
+.systemsProgress progress {
+  max-width: 100%;
+  width: 100%;
+  accent-color: var(--green);
+  height: 12px;
+}
+.systemTile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.systemTile p {
+  color: var(--dim);
+  margin-top: 0;
+}
+.systemTile .logoChain {
+  margin: auto 0 0;
+  gap: clamp(3px, 1vw, 12px);
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.logoChain .vendorMark {
+  width: clamp(32px, 5vw, 58px);
+  height: 42px;
+}
+.systemTile .over {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chainBars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.chainBars button {
+  background: var(--lift);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 8px;
+  line-height: 1.3;
+  min-height: 48px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.chainBars button:not(:last-child)::after {
+  position: absolute;
+  content: "›";
+  left: 100%;
+  width: 21px;
+  top: calc(50% - 14px);
+  color: var(--dim);
+  font-size: 22px;
+  text-align: center;
+}
+.chainBars small {
+  font-weight: 700;
+  color: var(--spice);
+}
+.chainBars span {
+  font-size: 0.85rem;
+  color: var(--dim);
+  max-width: 100%;
+}
+#handover article {
+  padding-top: 20px;
+}
+#handover .studyLinks,
+.exhibit .studyLinks {
+  margin-bottom: 0;
+}
+#handover .studyLinks button {
+  margin-left: auto;
+}
+@container (max-width:690px) {
+  .exhibit figure {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
+  }
+}
+@media (max-width: 820px) {
+  .systemIndex {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .systemsProgress {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+  }
+  .systemsProgress progress {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .systemsProgress .over {
+    font-size: 0.68rem;
+  }
+  .chainBars {
+    grid-auto-flow: row;
+    gap: 14px;
+  }
+  .chainBars button {
+    grid-template-columns: auto 44px minmax(0, 1fr) minmax(0, 0.78fr);
+    text-align: left;
+    justify-items: start;
+    padding: 9px;
+    gap: 8px;
+    font-size: 0.92rem;
+  }
+  .chainBars img {
+    width: 42px;
+    height: 36px;
+  }
+  .chainBars button:not(:last-child)::after {
+    top: calc(100% - 6px);
+    left: calc(50% - 10px);
+    transform: rotate(90deg);
+  }
+  .chainBars span {
+    justify-self: end;
+    text-align: right;
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 530px) {
+  #cc {
+    grid-column: span 2;
+    min-width: 0;
+  }
+  .screenControls div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #expandFilm {
+    grid-column: span 2;
+  }
+  .screenControls {
+    padding-inline: 10px;
+  }
+  #transport {
+    padding-inline: 2px;
+    gap: 2px;
+  }
+  .switchView button {
+    font-size: 0.86rem;
+  }
+  .exhibit .photo {
+    padding: 7px;
+    min-height: 128px;
+  }
+  #handover .studyLinks button {
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes focusPlate {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes tracePath {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .photo img,
+  .documented figcaption,
+  #handover article,
+  .systemTile {
+    animation: focusPlate 0.32s ease-out both;
+  }
+  #handover article::before {
+    display: block;
+    content: "";
+    height: 2px;
+    width: 62px;
+    background: var(--spice);
+    margin-bottom: 12px;
+    animation: tracePath 0.45s ease-out both;
+    transform-origin: left;
+  }
+  .chainBars button,
+  .switchView button,
+  .photo,
+  .systemTile,
+  .systemsProgress {
+    transition:
+      background 0.19s,
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .chainBars button[aria-pressed="true"] img {
+    animation: focusPlate 0.33s ease-out both;
+  }
+}
+@media (hover: hover) {
+  .systemTile:hover,
+  .systemsProgress:hover,
+  .switchView button:hover,
+  .photo:hover,
+  .chainBars button:hover,
+  .checkpoint button:hover {
+    border-color: var(--spice);
+  }
+}
+
+.codeLanguages,
+.codeTasks a,
+.codeScore {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.codeLanguages {
+  margin: 18px 0;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.codeLanguages a,
+.codeTasks a {
+  padding: 10px 15px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  text-decoration: none;
+}
+.codeLanguages [aria-current],
+.codeTasks [aria-current] {
+  background: var(--seaGlass);
+  border-color: var(--green);
+}
+.codeLanguages a:hover,
+.codeTasks a:hover {
+  border-color: var(--spice);
+}
+.codeDesk {
+  display: grid;
+  grid-template-columns: minmax(245px, 1fr) minmax(0, 2.4fr);
+  gap: 22px;
+  align-items: start;
+}
+.codeScore {
+  margin: 18px 0;
+  font-size: 0.92rem;
+}
+.codeScore progress {
+  height: 10px;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  accent-color: var(--green);
+}
+.codeDesk > * {
+  min-width: 0;
+}
+.codeTasks {
+  display: grid;
+  gap: 8px;
+}
+.codeTasks a {
+  padding: 10px;
+  font-size: 0.94rem;
+}
+.codeTasks small {
+  color: var(--spice);
+}
+#codePick {
+  display: none;
+  width: 100%;
+  padding: 10px 7px;
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  min-height: 44px;
+}
+.fixture {
+  overflow: auto;
+  max-height: 300px;
+  max-width: 100%;
+}
+.fixture table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.fixture th,
+.fixture td {
+  font-size: 0.92rem;
+  padding: 5px 9px;
+  border-bottom: 1px solid var(--line);
+}
+.codeEditor .pyHelp h3 {
+  margin: 18px 0 8px;
+  font-size: 1.04rem;
+}
+.codeEditor .pyHelp {
+  margin: 18px 0;
+}
+.codeEditor #pyVisual {
+  min-height: 16em;
+}
+.codeEditor .pyBar {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.codeEditor #pyInput,
+.codeEditor #pyTokens,
+.codeEditor .ide pre#pyVisual {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.codeEditor pre.solutionSrc {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  background: #102436;
+  color: #f1f8fd;
+  border-radius: 12px;
+  text-align: left;
+  padding: 18px;
+  white-space: pre;
+  font: 15px/1.6 monospace;
+}
+.codeEditor .solutionSrc code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  white-space: inherit;
+}
+#checkCode {
+  color: #ffdc94;
+  border: 1px solid currentColor;
+}
+.codeEditor #pyResult {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 24em;
+  overflow: auto;
+}
+@media (max-width: 850px) {
+  .codeDesk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .codeDesk aside.panel {
+    padding: 16px;
+  }
+  .codeTasks {
+    display: none;
+  }
+  #codePick {
+    display: block;
+  }
+  .codeScore {
+    margin: 6px 0 12px;
+  }
+  .codeDesk aside .gap {
+    margin-top: 12px;
+  }
+  .codeLanguages a {
+    padding: 10px 12px;
+    font-size: 0.95rem;
+  }
+}
+@media (max-width: 520px) {
+  .codeEditor.panel {
+    padding: 14px;
+  }
+  .codeEditor.workshop .ide {
+    margin-inline: 0;
+  }
+  .codeEditor .pyActions button {
+    flex: 1 1 43%;
+    margin: 0;
+    justify-content: center;
+  }
+}
+
+/* A single reading face for the interface. The wordmark and film titles retain their display face. */
+:root {
+  --ui: DM, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body,
+button,
+select,
+option,
+input,
+textarea:not(#pyInput) {
+  font-family: var(--ui);
+}
+main :is(h1, h2, h3),
+dialog :is(h2, h3),
+.guide h3,
+.stat b,
+.conceptCard strong,
+.scoreDisk strong {
+  font-family: var(--ui);
+  font-weight: 700;
+  letter-spacing: -0.026em;
+  line-height: 1.21;
+  overflow-wrap: anywhere;
+}
+main h1 {
+  font-size: clamp(2rem, 4vw, 3.55rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+main .hero h1 {
+  font-size: clamp(2.35rem, 5vw, 4.35rem);
+  line-height: 1.07;
+  letter-spacing: -0.045em;
+}
+main h2,
+dialog h2 {
+  font-size: clamp(1.34rem, 2.1vw, 1.85rem);
+}
+main h3,
+dialog h3 {
+  font-size: clamp(1.1rem, 1.6vw, 1.31rem);
+}
+main .guide h3,
+.conceptCard strong {
+  font-size: clamp(1.2rem, 1.6vw, 1.5rem);
+  line-height: 1.2;
+}
+.stat b,
+.scoreDisk strong {
+  font-size: clamp(1.22rem, 1.9vw, 1.62rem);
+  font-variant-numeric: tabular-nums;
+}
+main .over {
+  font-size: 0.735rem;
+  letter-spacing: 0.105em;
+  line-height: 1.5;
+}
+main .intro > p,
+.pyLanding p,
+.toolHead p {
+  font-size: clamp(1rem, 1.3vw, 1.11rem);
+  line-height: 1.56;
+}
+main .boardTop p {
+  max-width: 49ch;
+  margin: 9px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.52;
+}
+main .boardTop > div {
+  min-width: 0;
+}
+main select,
+main .sel select,
+.picker select,
+.playrow select,
+.toolPair select,
+#codePick,
+#track {
+  font-family: var(--ui);
+  font-weight: 600;
+  letter-spacing: -0.009em;
+  line-height: 1.32;
+}
+#track,
+.toolPair select,
+#codePick {
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+  min-height: 46px;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--dim) 32%, var(--surface));
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px #10273407;
+}
+#codePick {
+  display: none;
+}
+#track {
+  max-width: 25rem;
+  margin: 8px 0 0;
+  font-weight: 700;
+}
+main select:focus-visible,
+#track:focus-visible,
+#codePick:focus-visible,
+.sel:has(select:focus-visible) {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+main .sel select:focus-visible {
+  outline: none;
+}
+main .screenControls select:focus-visible {
+  outline-color: #95ead1;
+}
+@media (min-width: 851px) {
+  .codeDesk aside .codeTasks {
+    display: grid;
+  }
+}
+@media (max-width: 850px) {
+  #codePick {
+    display: block;
+  }
+}
+@media (pointer: coarse) {
+  main
+    :is(
+      select,
+      .sel select,
+      .picker select,
+      .catalog .bar select,
+      .studyLaunch .sel select,
+      .screenControls select
+    ) {
+    font-size: 1rem;
+    min-height: 44px;
+  }
+}
+@media (hover: hover) {
+  #track:hover,
+  .toolPair select:hover,
+  #codePick:hover,
+  .sel:has(select:hover) {
+    border-color: var(--green);
+  }
+}
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  @media (pointer: fine) {
+    main select:not([multiple]),
+    main select:not([multiple])::picker(select),
+    main .sel select,
+    #codePick,
+    #track {
+      appearance: base-select;
+    }
+    main select::picker(select) {
+      background: var(--surface);
+      color: var(--ink);
+      font: 500 1rem/1.35 var(--ui);
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      box-shadow:
+        0 16px 40px #0e253729,
+        0 3px 8px #0e253712;
+      padding: 6px;
+      max-height: min(65dvh, 26rem);
+      max-width: calc(100vw - 20px);
+      margin-block: 6px;
+      overscroll-behavior: contain;
+      scrollbar-color: var(--dim) transparent;
+    }
+    main select::picker-icon {
+      color: currentColor;
+      opacity: 0.72;
+      font-size: 0.8rem;
+      margin-inline-start: 8px;
+    }
+    main .sel select::picker-icon {
+      display: none;
+    }
+    main select:open::picker-icon {
+      rotate: 180deg;
+    }
+    main select option,
+    #track option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 42px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      color: var(--ink);
+      font: 400 0.96rem/1.4 var(--ui);
+      background: var(--surface);
+      letter-spacing: -0.005em;
+    }
+    main select option::checkmark {
+      order: 2;
+      margin-left: auto;
+      color: var(--green);
+      font-weight: 700;
+    }
+    main select option:checked,
+    #track option:checked {
+      background: var(--seaGlass);
+      color: var(--green);
+      font-weight: 700;
+    }
+    main select option:hover,
+    #track option:hover {
+      background: var(--sand);
+    }
+    main select option:focus-visible,
+    #track option:focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: -2px;
+    }
+    main select option:disabled {
+      opacity: 0.55;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      main select::picker-icon {
+        transition: rotate 0.2s ease;
+      }
+      main select:open::picker(select) {
+        animation: focusPlate 0.15s ease-out both;
+      }
+    }
   }
 }
