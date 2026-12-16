@@ -11,36 +11,69 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - run: node --test tests/*.test.js
-      - run: python3 maintenance/test_releases.py
-      - run: node cache-manifest.mjs && git diff --exit-code -- docs/sw.js
-      - name: Check official release feeds
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run numerical, course and HTTP tests
+        run: npm test && python3 -B maintenance/test_releases.py
+      - name: Verify the offline manifest
+        run: npm run build && git diff --exit-code -- docs/sw.js
+      - name: Start the container as an unprivileged user
+        run: docker compose up --wait --wait-timeout 90 --build
+      - name: Check health and compare deployed files
+        run: |
+          curl -fsS http://127.0.0.1:8080/healthz
+          node check-deployment.mjs http://127.0.0.1:8080/
+      - if: always()
+        run: docker compose down
+      - name: Validate release feeds without writing to GitHub
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           python3 maintenance/releases.py
-          node cache-manifest.mjs
-          node --test tests/*.test.js
+          npm run build
+          npm test
           git diff -- docs/scripts/releases.js >> "$GITHUB_STEP_SUMMARY"
   refresh:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
+    outputs:
+      revision: ${{ steps.update.outputs.revision }}
     steps:
-      - uses: actions/checkout@v6
-      - name: Refresh validated version metadata only
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Update the two validated generated files
+        id: update
         run: |
           python3 maintenance/releases.py
           node cache-manifest.mjs
-          node --test tests/*.test.js
+          node --test
           git add -- docs/scripts/releases.js docs/sw.js
-          git diff --cached --quiet && exit 0
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh official release references'
-          git push origin HEAD:main
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh official release references'
+            git push origin HEAD:main
+            echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+  publish:
+    needs: [verify, refresh]
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      needs.verify.result == 'success' &&
+      (github.event_name == 'push' ||
+      (github.event_name == 'schedule' && needs.refresh.result == 'success' &&
+      needs.refresh.outputs.revision != ''))
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      revision: ${{ needs.refresh.outputs.revision || github.sha }}

@@ -2,6 +2,11 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; worker-src 'self'"
+    />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
@@ -13,7 +18,7 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta
       name="description"
-      content="Atlas, un parcours illustré de neuf modules en français pour comprendre les systèmes IA, explorer six laboratoires et neuf animations, décider en entreprise et préparer ses entretiens."
+      content="Atlas, un parcours illustré de neuf modules en français et en anglais pour comprendre les systèmes IA, explorer six laboratoires et neuf animations, décider en entreprise et préparer ses entretiens."
     />
     <meta name="apple-mobile-web-app-title" content="Atlas" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -63,6 +68,9 @@
     <script src="./scripts/animation.js"></script>
     <script src="./scripts/releases.js"></script>
     <script src="./scripts/field.js"></script>
+    <script src="./scripts/english.js"></script>
+    <script src="./scripts/locale.js"></script>
+    <script src="./scripts/practice.js"></script>
     <script src="./scripts/atlas.js"></script>
 
     <script src="./scripts/offline.js"></script>

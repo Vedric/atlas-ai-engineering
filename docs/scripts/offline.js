@@ -16,10 +16,18 @@ if (
       });
       const registration = await navigator.serviceWorker.ready;
       if (registration.active)
-        updateStatus("Atlas est disponible hors connexion dans ce navigateur.");
+        updateStatus(
+          tr(
+            "Atlas est disponible hors connexion dans ce navigateur.",
+            "Atlas is available offline in this browser.",
+          ),
+        );
     } catch {
       updateStatus(
-        "Le stockage hors connexion n’est pas disponible dans ce navigateur.",
+        tr(
+          "Le stockage hors connexion n’est pas disponible dans ce navigateur.",
+          "Offline storage is unavailable in this browser.",
+        ),
       );
     }
   });
