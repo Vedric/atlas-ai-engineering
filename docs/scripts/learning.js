@@ -560,9 +560,11 @@ ${full ? "" : more()}</section>`;
         c = chapters[index];
       const still = reduced();
       if (!still || index !== last || force) {
-        const pos = still
-          ? Math.min(duration, c.at + (index > 0 && index < 5 ? 5.7 : 3.5))
-          : time;
+        // A paused chapter uses a settled illustration while the clock stays at the exact cue.
+        const pos =
+          still || (!playing && time === c.at)
+            ? Math.min(duration, c.at + (index > 0 && index < 5 ? 5.7 : 3.5))
+            : time;
         if (!draw(canvas, film, pos)) canvas.hidden = true;
       }
       if (index !== last) {
@@ -627,8 +629,8 @@ ${full ? "" : more()}</section>`;
     buttons.forEach(
       (b, j) =>
         (b.onclick = () => {
-          seek(chapters[j].at + (playing ? 0 : j === 0 ? 0 : 2.9));
-          if (screen.getBoundingClientRect().bottom < 100) moveTo(screen);
+          seek(chapters[j].at);
+          if (screen.getBoundingClientRect().top < -5) moveTo(screen);
         }),
     );
     audioBtn.onclick = async () => {
@@ -713,7 +715,7 @@ ${full ? "" : more()}</section>`;
       say(plans[state.track][0] + " · " + stats().percent + " %");
     });
     main.addEventListener("click", (ev) => {
-      if (ev.target.closest(".caseActions button")) {
+      if (ev.target.closest(".cloudPage .caseActions button")) {
         refresh();
         if ($("#cloudAnswer .good"))
           $("#cloudAnswer").insertAdjacentHTML("beforeend", forward());
@@ -734,7 +736,134 @@ ${full ? "" : more()}</section>`;
     if (p === "project") return project(+n);
     if (p === "films") return films(n);
   }
+  // One decision per module. Choose a tool for the stated constraint.
+  const drills = [
+    [
+      "neoa",
+      T(
+        "L’avenant B remplace A, qui corrige le contrat initial. Quel outil permet de suivre ces liens explicites avec une requête de graphe ?",
+        "Amendment B supersedes A, which corrects the original contract. Which tool follows those explicit links with a graph query?",
+      ),
+      T(
+        "Dans Neo4j, parcours les relations entre avenants et contrôle les dates. Qdrant aide à retrouver un passage voisin et le Hub de Hugging Face à retrouver la révision de l’encodeur. La similarité seule ne détermine pas quel texte prévaut.",
+        "Traverse the amendment edges in Neo4j and check effective dates. Qdrant helps find similar clauses and the Hugging Face Hub identifies the encoder revision. Similarity alone cannot establish precedence.",
+      ),
+    ],
+    [
+      "ml",
+      T(
+        "L’équipe a testé douze prompts sur le même lot. Où conserver dans des runs les paramètres, les scores et les sorties annotées de chaque essai ?",
+        "Your team tested twelve prompts on the same batch. Which tool records each trial’s parameters, scores and annotated outputs in runs?",
+      ),
+      T(
+        "MLflow Tracking associe les métriques et les artefacts à chaque run. Référence la version du dataset du Hub et conserve le lien vers la trace OpenTelemetry pour diagnostiquer un appel lent. Retire les données sensibles des artefacts.",
+        "MLflow Tracking ties metrics and artifacts to each run. Record the Hub dataset version and link an OpenTelemetry trace to investigate a slow call. Redact sensitive artifacts.",
+      ),
+    ],
+    [
+      "mcp.png",
+      T(
+        "Un éditeur de code et un assistant doivent découvrir les mêmes outils avec tools/list. Quel contrat d’échange adopter ?",
+        "An editor and an assistant need to discover the same tools with tools/list. Which protocol defines that exchange?",
+      ),
+      T(
+        "MCP définit la découverte et les appels. LangChain peut piloter la boucle de décision. FastAPI peut héberger l’API métier. Chaque opération reste soumise à une autorisation côté serveur.",
+        "MCP specifies discovery and invocation. LangChain can run the decision loop. FastAPI can host the business API. Enforce authorization on the server for every operation.",
+      ),
+    ],
+    [
+      "panda1",
+      T(
+        "1 000 factures deviennent 1 014 lignes après enrichissement. Avec quel outil imposer une jointure many_to_one sur la table clients ?",
+        "Enriching 1,000 invoices produces 1,014 rows. Which tool can enforce a many_to_one join against the customer table?",
+      ),
+      T(
+        "pandas vérifie la cardinalité avec validate. Commence par identifier les clés répétées dans la table clients. NumPy effectue les calculs sur les tableaux et scikit-learn entraîne la baseline une fois les données vérifiées.",
+        "pandas checks cardinality with validate. Inspect duplicate keys in the customer table first. NumPy handles array calculations and scikit-learn fits the baseline after data checks.",
+      ),
+    ],
+    [
+      "ptl",
+      T(
+        "La loss ne baisse plus. Où inspecter les gradients des poids après backward() ?",
+        "The loss has stopped falling. Where can you inspect weight gradients after backward()?",
+      ),
+      T(
+        "Avec PyTorch, inspecte grad sur les paramètres entraînables avant de remettre les gradients à zéro. Jupyter sert à explorer ces mesures et le Hub à identifier le checkpoint initial. Vérifie aussi que l’optimiseur reçoit les bons paramètres.",
+        "In PyTorch inspect grad on trainable parameters before clearing gradients. Use Jupyter to explore the measurements and the Hub to identify the starting checkpoint. Also check which parameters the optimizer received.",
+      ),
+    ],
+    [
+      "hf",
+      T(
+        "Un adaptateur LoRA a été appris sur un checkpoint public. Quel outil permet de télécharger le modèle de base du Hub au commit exact utilisé ?",
+        "A LoRA adapter was trained on a public checkpoint. Which tool downloads the base model from the Hub at the exact training commit?",
+      ),
+      T(
+        "Le client huggingface_hub accepte un hash de commit dans revision. Enregistre ce hash et la configuration dans MLflow. Au chargement, vérifie dans PyTorch la correspondance des noms et dimensions des couches.",
+        "Pass the commit hash to the revision argument in huggingface_hub. Log the hash and settings in MLflow. On load, check layer names and dimensions in PyTorch.",
+      ),
+    ],
+    [
+      "vllm3.png",
+      T(
+        "L’équipe veut évaluer un serveur dédié au continuous batching et à PagedAttention sur un GPU partagé. Lequel tester en premier ?",
+        "The team needs a server designed for continuous batching and PagedAttention on a shared GPU. Which should it benchmark first?",
+      ),
+      T(
+        "Teste vLLM avec des tailles de contexte et une concurrence réalistes. Mesure débit, p95 du premier token et saturation mémoire. Ollama convient à un essai local. PyTorch permet d’examiner le calcul et les allocations plus en détail.",
+        "Test vLLM with representative context lengths and concurrency. Measure throughput, p95 time to first token and memory saturation. Ollama is convenient for a local trial. PyTorch helps inspect computation and allocations.",
+      ),
+    ],
+    [
+      "kubernetes",
+      T(
+        "Le pod de l’agent ne doit pas lister les Secrets du cluster. Où limiter les droits de son ServiceAccount ?",
+        "The agent pod must not list cluster Secrets. Where should you restrict its ServiceAccount permissions?",
+      ),
+      T(
+        "Examine les RoleBindings et ClusterRoleBindings Kubernetes. Retire les droits inutiles et vérifie les permissions effectives. MCP définit l’interface des outils et OpenTelemetry aide au diagnostic. La décision d’accès appartient au serveur concerné.",
+        "Review Kubernetes RoleBindings and ClusterRoleBindings. Remove unnecessary grants and verify effective access. MCP defines the tool interface and OpenTelemetry helps with diagnostics. The relevant server enforces access.",
+      ),
+    ],
+    [
+      "otel",
+      T(
+        "Une seule requête lente traverse trois services. Où instrumenter les spans et propager leur contexte pour retrouver son chemin critique ?",
+        "A slow request crosses three services. Which instrumentation can propagate span context so you can find its critical path?",
+      ),
+      T(
+        "OpenTelemetry relie les spans, que tu consultes dans un backend de traces. Prometheus aide à détecter une dérive sur la population entière et MLflow à retrouver les expériences associées à la version du modèle.",
+        "OpenTelemetry connects spans for inspection in a tracing backend. Prometheus helps detect population-wide shifts and MLflow links back to experiments for the model version.",
+      ),
+    ],
+  ];
+  function toolDecision(i) {
+    const [key, question, reason] = drills[i];
+    const options = course[i].logos.map(Toolkit.byKey);
+    main.querySelector(".reading .case").insertAdjacentHTML(
+      "afterend",
+      `<section class="panel toolWalk">
+    <div class="over">${T("Choix d’architecture", "Architecture decision")}</div><h2>${T("Quel outil choisir ?", "Which tool fits?")}</h2><p>${question}</p>
+    <div class="processFlow" id="toolChoices">${options.map((t) => `<button aria-pressed="false" aria-controls="toolReason" style="display:grid;justify-items:center;text-align:center;overflow-wrap:anywhere;padding:10px"><img class="vendorMark" alt="" width="58" height="46" src="${t.src}">${t.name}</button>`).join("")}</div>
+    <div id="toolReason" aria-live="polite"></div><small>${T("Entraînement libre. Seul le test de fin de module compte pour ta progression.", "Optional practice. Only the end-of-module quiz earns credit.")}</small></section>`,
+    );
+    const choices = main.querySelectorAll("#toolChoices button");
+    choices.forEach(
+      (b, j) =>
+        (b.onclick = () => {
+          choices.forEach((button, n) =>
+            button.setAttribute("aria-pressed", j === n),
+          );
+          const ok = options[j].key === key;
+          $("#toolReason").innerHTML =
+            `<div class="response ${ok ? "good" : "bad"}"><strong>${ok ? T("Bon choix. ", "Good choice. ") : T("À revoir. ", "Try again. ")}</strong>${reason}</div><div class="studyLinks">${options.map((t) => `<a href="#tools/${t.id}">${t.name}${I("arrow", 14)}</a>`).join("")}</div>`;
+        }),
+    );
+  }
+
   function enhance(p, n) {
+    if (p === "module" && course[+n]) toolDecision(+n);
     const path = p + "/" + n,
       k = keyOf(path);
     if (k !== undefined) {
@@ -787,6 +916,7 @@ ${full ? "" : more()}</section>`;
     ];
   }
   return {
+    drills,
     plans,
     projects,
     route,
