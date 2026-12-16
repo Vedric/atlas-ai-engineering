@@ -143,3 +143,14 @@ test("The optional soundtrack fits the clock and stays within the PCM range", ()
   assert.ok(sample.every((x) => Number.isFinite(x) && Math.abs(x) < 1));
   assert.ok(sample.some((x) => x > 0.07));
 });
+test("Every module has a unique, in-context tool decision using its actual marks", () => {
+  for (const lang of [false, true]) {
+    const { Learn, course } = suite(lang);
+    assert.equal(Learn.drills.length, course.length);
+    Learn.drills.forEach(([key, question, reason], i) => {
+      assert.equal(course[i].logos.filter((k) => k === key).length, 1);
+      assert.ok(question.length > 50 && reason.length > 100);
+      assert.doesNotMatch(question + reason, /[\u2013\u2014]/);
+    });
+  }
+});
