@@ -8,6 +8,14 @@ A French and English field guide to applied AI engineering, designed for enginee
 
 Open the [interactive diagrams](https://ai.atlaspath.dev/#schemas) or [business cases](https://ai.atlaspath.dev/#terrain). The home carousel supports touch, trackpad, arrow controls and keyboard navigation. Existing links to the original nine diagrams remain valid. System motion preferences apply to transitions, diagrams and scrolling.
 
+## Learning paths, films and tools
+
+Choose one of [five paths](https://ai.atlaspath.dev/?lang=en#paths) and move through three levels. The complete path has 15 steps. Each module quiz, cloud incident or guided project earns one credit. Projects require three correct decisions. Switching paths preserves shared credits in this browser.
+
+The [tool guide](https://ai.atlaspath.dev/?lang=en#tools) connects each module logo to a worked example, trade-offs, an input-to-output walkthrough and official documentation. [Compare two tools](https://ai.atlaspath.dev/?lang=en#compare/qdrant) before choosing a service.
+
+The [12 short films](https://ai.atlaspath.dev/?lang=en#films) render locally with timed captions, transcripts, playback controls and an optional original score. Reduced motion uses a representative still for each scene. The player pauses when the page is hidden. Watching a film leaves assessment scores unchanged.
+
 ## What to try
 
 * **Attention**. Change one scaled logit in a three-token example. Follow the softmax weights and the weighted sum of values.
