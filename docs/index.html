@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#fcfbf8" />
+    <title>Atlas AI Engineering</title>
+    <link rel="icon" href="./assets/icons/temple.svg" />
+    <link rel="apple-touch-icon" href="./assets/icons/icon-180.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta
+      name="description"
+      content="Atlas, un parcours illustré de neuf modules en français pour comprendre les systèmes IA, explorer six laboratoires et neuf animations, décider en entreprise et préparer ses entretiens."
+    />
+    <meta name="apple-mobile-web-app-title" content="Atlas" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./theatre.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu</a>
+    <header>
+      <div class="wrap head">
+        <a class="brand" href="#parcours" aria-label="Atlas, parcours"
+          ><svg
+            viewBox="0 0 42 40"
+            width="40"
+            height="38"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <g fill="#d95224">
+              <path
+                fill-rule="evenodd"
+                d="M1 12 21 1l20 11v1.3H1zM21 6.4l-7.7 4h15.4Z"
+              />
+              <path d="M4 15h34v2.6H4zM5 32h32v2.3H5zM2 36h38v2.8H2z" />
+              <path d="M5 19h5l-.85 1.8.48 9.7h-4.26z" />
+              <path d="M14 19h5l-.85 1.8.48 9.7h-4.26z" />
+              <path d="M23 19h5l-.85 1.8.48 9.7h-4.26z" />
+              <path d="M32 19h5l-.85 1.8.48 9.7h-4.26z" />
+            </g></svg
+          >Atlas</a
+        >
+        <nav id="nav" aria-label="Navigation principale"></nav>
+        <div class="right" id="right"></div>
+      </div>
+    </header>
+    <main id="main" class="wrap" tabindex="-1"></main>
+    <footer class="wrap">
+      <a href="#journal">Journal de bord</a
+      ><button class="mythFoot" data-do="gallery">Emblèmes de l’Olympe</button
+      ><button data-do="credits">Sources et crédits</button>
+    </footer>
+    <dialog id="modal" aria-labelledby="modalName"></dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="./scripts/course.js"></script>
+    <script src="./scripts/metrics.js"></script>
+    <script src="./scripts/scenes.js"></script>
+    <script src="./scripts/animation.js"></script>
+    <script src="./scripts/releases.js"></script>
+    <script src="./scripts/field.js"></script>
+    <script src="./scripts/atlas.js"></script>
+
+    <script src="./scripts/offline.js"></script>
+  </body>
+</html>
