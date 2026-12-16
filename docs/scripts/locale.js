@@ -107,7 +107,7 @@ if (EN) {
   document.querySelector('footer [data-do="credits"]').textContent =
     "Sources and credits";
   document.querySelector("meta[name=description]").content =
-    "Learn AI engineering in nine illustrated modules with working code, interactive labs, business scenarios and interview practice.";
+    "Learn AI engineering in 26 modules with worked examples, interactive labs, practice questions and explained solutions, from first principles to production.";
 } else {
   course.forEach((m, i) => m.defs.forEach((d, j) => (d[3] = notes[i][j])));
 }
