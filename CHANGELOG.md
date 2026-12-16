@@ -4,6 +4,12 @@
 
 ## 2026-12-16
 
+### Concepts before examples
+
+* Open each of the 32 lessons on the first of three short concept cards. An optional true-or-false question explains the answer without changing course progress.
+* Separate concepts, worked examples and practice. Keep drafts when moving between stages and link back to earlier lessons from all 23 non-beginner entries.
+* Include the new definitions in search and the offline cache in both languages.
+
 ### First principles
 
 * Added bilingual introductions to all 26 modules, three cloud cases and three guided projects. Each includes two definitions, a three-step example and a separate problem with an explained solution.
