@@ -6,7 +6,14 @@ const vm = require("node:vm");
 const metrics = require("../docs/scripts/metrics.js");
 
 function load(en) {
-  const sources = ["course", "academy", "learning", "cloud", "foundations"]
+  const sources = [
+    "course",
+    "academy",
+    "learning",
+    "cloud",
+    "primers",
+    "foundations",
+  ]
     .map((s) =>
       fs.readFileSync(
         path.join(__dirname, "../docs/scripts", s + ".js"),
@@ -15,7 +22,7 @@ function load(en) {
     )
     .join("\n");
   return vm.runInNewContext(
-    sources + ";({Foundations, Academy, Learn, course, Cloud})",
+    sources + ";({Primers, Foundations, Academy, Learn, course, Cloud})",
     {
       AtlasMetrics: metrics,
       EN: en,
@@ -97,4 +104,61 @@ test("Worked examples agree with Atlas simulators at the stated inputs", () => {
   check("expert/3", [4, 10], [10, 7, 17]);
   check("expert/6", [5, 8], [1, 8, 1.35]);
   check("expert/7", [60, 45], [100, 105, 5]);
+});
+
+test("Every route opens on an explanation with three concepts before cases or practice", () => {
+  const fr = load(false),
+    en = load(true);
+  const routes = [
+    ...fr.Academy.lessons.keys(),
+    ...fr.course.map((_, i) => "module/" + i),
+    ...fr.Learn.projects.map((_, i) => "project/" + i),
+    "cloud/aws",
+    "cloud/azure",
+    "cloud/gcp",
+  ];
+  const statements = new Set();
+  for (const lang of [fr, en]) {
+    const { Primers, Foundations } = lang;
+    assert.deepEqual(new Set(Object.keys(Primers)), new Set(routes));
+    for (const route of routes) {
+      const intro = Primers[route],
+        html = Foundations.render(route);
+      assert.equal(intro.truth, fr.Primers[route].truth);
+      if (intro.review) {
+        assert.ok(routes.includes(intro.review));
+        assert.notEqual(intro.review, route);
+      }
+      assert.equal(typeof intro.truth, "boolean");
+      assert.match(intro.question, /\?$/);
+      assert.equal(intro.points.length, 3);
+      assert.equal(new Set(intro.points.map(([k]) => k)).size, 3);
+      for (const [name, meaning] of intro.points) {
+        assert.ok(Foundations.keywords(route).includes(name));
+        assert.ok(meaning.length > 45, route + " " + name);
+      }
+      assert.ok(intro.lead.length > 60);
+      assert.ok(intro.why.length > 45);
+      statements.add(intro.statement);
+      assert.doesNotMatch(JSON.stringify(intro), /[\u2013\u2014<>]/);
+      assert.match(
+        html,
+        /id="lesson-part-0" class="firstRead" aria-labelledby="ideaTitle">/,
+      );
+      assert.match(
+        html,
+        /id="lesson-part-1" aria-labelledby="basics-title" hidden>/,
+      );
+      assert.match(
+        html,
+        /id="lesson-part-2" aria-labelledby="activityTitle" hidden>/,
+      );
+      const start = html.split('id="lesson-part-1"')[0];
+      assert.doesNotMatch(start, /<textarea|<ol |class="basicsBody"/);
+      assert.equal((start.match(/data-word="\d+"/g) || []).length, 4);
+      assert.equal((start.match(/data-guess="/g) || []).length, 2);
+      assert.equal(Foundations.keywords(route).includes(intro.lead), true);
+    }
+  }
+  assert.equal(statements.size, 2 * routes.length);
 });

@@ -880,7 +880,7 @@ const Foundations = (() => {
         terms: [
           [
             "Poids du modèle",
-            "Paramètres chargés pour calculer les sorties. Dans cette expérience, une instance en mémoire sert plusieurs séquences qui partagent les mêmes poids.",
+            "Les poids sont les nombres appris par le modèle. Une seule copie en mémoire est partagée par plusieurs séquences, chacune représentant ici le texte d’une demande et sa réponse en cours.",
           ],
           [
             "Clés et valeurs",
@@ -888,8 +888,8 @@ const Foundations = (() => {
           ],
         ],
         steps: [
-          "Pour chaque token on garde deux ensembles, K et V. Avec 32 couches, 8 têtes KV, 128 nombres par tête et 2 octets par nombre, il faut 2 × 32 × 8 × 128 × 2 = 131 072 octets, soit 128 Kio.",
-          "Chaque séquence de 4 096 tokens demande 4 096 × 128 Kio = 512 Mio, soit 0,5 Gio. Douze séquences occupent donc 6 Gio de cache. On suppose que les séquences ne partagent aucun bloc.",
+          "Pour chaque token on garde deux ensembles, K et V. Une tête est une unité d’attention qui traite sa propre partie de ces informations. Avec 32 couches, 8 têtes KV, 128 nombres par tête et 2 octets par nombre, il faut 2 × 32 × 8 × 128 × 2 = 131 072 octets, soit 128 Kio.",
+          "Pour passer des Kio aux Mio puis aux Gio, divise par 1 024 à chaque étape. Chaque séquence de 4 096 tokens demande 4 096 × 128 Kio = 512 Mio, soit 0,5 Gio. Douze séquences occupent donc 6 Gio de cache. On suppose que les séquences ne partagent aucun bloc.",
           "Les 8 milliards de poids à 2 octets occupent environ 14,90 Gio après division par 1 073 741 824. Avec 3 Gio de réserve et le cache, le total passe de 23,90 à 24,40 Gio en ajoutant une séquence sur un GPU de 24 Gio.",
         ],
         prompt:
@@ -902,7 +902,7 @@ const Foundations = (() => {
         terms: [
           [
             "Model weights",
-            "Parameters loaded to compute outputs. In this example one in-memory instance serves multiple sequences that share the same weights.",
+            "Weights are the numbers the model learned. One copy in memory is shared by several sequences, each representing a request and its answer so far.",
           ],
           [
             "Keys and values",
@@ -910,8 +910,8 @@ const Foundations = (() => {
           ],
         ],
         steps: [
-          "Each token stores two sets, K and V. With 32 layers, 8 KV heads, 128 numbers per head and 2 bytes per number, this requires 2 × 32 × 8 × 128 × 2 = 131,072 bytes, or 128 KiB.",
-          "Each 4,096-token sequence needs 4,096 × 128 KiB = 512 MiB, or 0.5 GiB. Twelve sequences use 6 GiB of cache. Assume no shared blocks across sequences.",
+          "Each token stores two sets, K and V. A head is an attention unit that works on its own part of this information. With 32 layers, 8 KV heads, 128 numbers per head and 2 bytes per number, this requires 2 × 32 × 8 × 128 × 2 = 131,072 bytes, or 128 KiB.",
+          "To convert KiB to MiB and then to GiB, divide by 1,024 at each step. Each 4,096-token sequence needs 4,096 × 128 KiB = 512 MiB, or 0.5 GiB. Twelve sequences use 6 GiB of cache. Assume no shared blocks across sequences.",
           "Eight billion weights at 2 bytes each take about 14.90 GiB after dividing by 1,073,741,824. With 3 GiB of overhead plus cache, adding one sequence raises the total from 23.90 to 24.40 GiB on a 24 GiB GPU.",
         ],
         prompt:
@@ -1501,31 +1501,186 @@ const Foundations = (() => {
       "https://cloud.google.com/vertex-ai/generative-ai/docs/provisioned-throughput/error-code-429",
     ],
   };
+  // Only the concept is visible on entry. All views share one DOM so switching
+  // back to a definition keeps the reader's work, simulator settings and quiz.
   function render(route) {
     if (!Object.hasOwn(cases, route)) return "";
     const { title, terms, steps, prompt, answer } = cases[route];
+    const { question, points, statement } = Primers[route];
     const source = reading[route];
-    return `<section class="basics" aria-labelledby="basics-title">
-      <div class="over">${tr("Les fondements", "First principles")}</div>
-      <h2 id="basics-title">${e(title)}</h2>
-      <div class="basicsBody">
-      <dl>${terms.map(([name, text]) => `<div><dt>${e(name)}</dt><dd>${e(text)}</dd></div>`).join("")}</dl>
-      <div><h3>${tr("Exemple pas à pas", "Worked example")}</h3>
-      <ol role="list">${steps.map((text, i) => `<li><span aria-hidden="true">0${i + 1}</span><div>${e(text)}</div></li>`).join("")}</ol>
-      ${source ? `<a class="source" href="${e(source[1])}" target="_blank" rel="noopener noreferrer">${e(source[0])} ${I("external", 15)}</a>` : ""}</div></div>
-      <div class="basicsTry">
-        <h3>${tr("À toi de raisonner", "Try a new case")}</h3>
-        <label for="basics-draft">${e(prompt)}</label>
-        <textarea id="basics-draft" rows="2" autocomplete="off" spellcheck="false" aria-describedby="basics-hint" placeholder="${tr("Écris ton raisonnement ici…", "Write your reasoning here…")}"></textarea>
-        <small id="basics-hint">${tr("Brouillon facultatif, effacé en quittant la page. Compare ta réponse au corrigé.", "Optional scratchpad, cleared when you leave this page. Compare your reasoning with the solution.")}</small>
-        <details><summary>${I("plus", 18)} ${tr("Corrigé expliqué", "Explained solution")}</summary><p>${e(answer)}</p></details>
-      </div>
+    const labels = tr(
+      ["Comprendre", "Exemple guidé", "Pratiquer"],
+      ["Understand", "Worked example", "Practice"],
+    );
+    const choice = tr("Vrai ou faux ?", "True or false?");
+    const names = [...points.map(([word]) => word), choice];
+    const target = (n, text) =>
+      `<button type="button" class="link" data-page="${n}">${n === 0 ? I("back", 16) : ""}${text}${n ? I("arrow", 17) : ""}</button>`;
+    return `<section class="basics" aria-label="${tr("Étapes de la leçon", "Lesson stages")}">
+      <nav class="lessonPages" aria-label="${tr("Dans cette leçon", "In this lesson")}">
+        ${labels.map((text, i) => `<button type="button" data-page="${i}" aria-controls="lesson-part-${i}" aria-pressed="${i === 0}">${I(["book", "layers", "lab"][i], 18)}${text}</button>`).join("")}
+      </nav>
+      <section id="lesson-part-0" class="firstRead" aria-labelledby="ideaTitle">
+        <h2 tabindex="-1" id="ideaTitle">${e(question)}</h2>
+        <div class="wordWalk">
+          <div class="wordList" role="group" aria-label="${tr("Explorer les notions", "Explore the concepts")}">
+            ${names.map((name, i) => `<button type="button" data-word="${i}" aria-pressed="${i === 0}" aria-controls="word-${i}"><span aria-hidden="true">${i === 3 ? "?" : "0" + (i + 1)}</span>${e(name)}${I("chev", 16)}</button>`).join("")}
+          </div>
+          <div class="wordDeck">
+            ${points
+              .map(
+                (
+                  [name, meaning],
+                  i,
+                ) => `<section class="wordCard" id="word-${i}" aria-labelledby="word-title-${i}" ${i ? "hidden" : ""}>
+              <div class="over">${tr("Notion", "Concept")} ${i + 1} / 3</div>
+              <h3 id="word-title-${i}" tabindex="-1">${e(name)}</h3><p>${e(meaning)}</p>
+              <button type="button" class="btn" data-next-word="${i + 1}">${i === 2 ? tr("Tester ma compréhension", "Check my understanding") : tr("Découvrir", "Explore") + " · " + e(names[i + 1])} ${I("arrow", 17)}</button>
+            </section>`,
+              )
+              .join("")}
+            <section id="word-3" class="wordCard" aria-labelledby="word-title-3" hidden>
+              <div class="over">${tr("Sans note", "Ungraded")}</div>
+              <h3 id="word-title-3" tabindex="-1">${choice}</h3>
+              <p>${e(statement)}</p>
+              <div class="wordChoices">${tr(["Vrai", "Faux"], ["True", "False"])
+                .map(
+                  (label, i) =>
+                    `<button type="button" data-guess="${i === 0}" aria-pressed="false">${label}</button>`,
+                )
+                .join("")}</div>
+              <p role="status" id="wordWhy"></p>
+              ${target(1, tr("Voir l’exemple guidé", "See the worked example"))}
+            </section>
+          </div>
+        </div>
+        <div class="wordFoot">${target(1, tr("Passer à l’exemple", "Go to the example"))}</div>
+      </section>
+      <section id="lesson-part-1" aria-labelledby="basics-title" hidden>
+        <h2 tabindex="-1" id="basics-title">${e(title)}</h2>
+        <div class="basicsBody">
+          <dl>${terms.map(([name, text]) => `<div><dt>${e(name)}</dt><dd>${e(text)}</dd></div>`).join("")}</dl>
+          <div><h3>${tr("Le raisonnement pas à pas", "Step by step")}</h3>
+            <ol role="list">${steps.map((text, i) => `<li><span aria-hidden="true">0${i + 1}</span><div>${e(text)}</div></li>`).join("")}</ol>
+            ${source ? `<a class="source" href="${e(source[1])}" target="_blank" rel="noopener noreferrer">${e(source[0])} ${I("external", 15)}</a>` : ""}
+          </div>
+        </div>
+        <details class="otherCase"><summary>${I("plus", 18)} ${tr("Essayer un autre cas avec corrigé", "Try another case with a solution")}</summary>
+          <div class="basicsTry">
+            <label for="basics-draft">${e(prompt)}</label>
+            <textarea id="basics-draft" rows="2" autocomplete="off" spellcheck="false" aria-describedby="basics-hint" placeholder="${tr("Écris ton raisonnement ici…", "Write your reasoning here…")}"></textarea>
+            <small id="basics-hint">${tr("Brouillon facultatif, effacé en quittant la leçon. Compare ta réponse au corrigé.", "Optional scratchpad, cleared when you leave this lesson. Compare your reasoning with the solution.")}</small>
+            <details><summary>${I("plus", 18)} ${tr("Corrigé expliqué", "Explained solution")}</summary><p>${e(answer)}</p></details>
+          </div>
+        </details>
+        <div class="wordFoot">${target(0, tr("Revoir les notions", "Review concepts"))}${target(2, tr("Passer à la pratique", "Start practicing"))}</div>
+      </section>
+      <section id="lesson-part-2" aria-labelledby="activityTitle" hidden>
+        <h2 tabindex="-1" id="activityTitle">${tr("À toi de jouer", "Your turn")}</h2>
+        <p class="activityLead"></p>
+      </section>
     </section>`;
+  }
+  function mount(route) {
+    if (!Object.hasOwn(cases, route)) return;
+    const hero = main.querySelector(".acIntro, .modHero, .cloudHero, .intro");
+    const lead = hero.querySelector("p");
+    const primer = Primers[route];
+    // Preserve the existing case brief for the practical stage only.
+    const activity = [];
+    for (
+      let node = hero.nextElementSibling;
+      node;
+      node = node.nextElementSibling
+    ) {
+      node.classList.add("practiceOnly");
+      node.hidden = true;
+      activity.push(node);
+    }
+    hero.insertAdjacentHTML("afterend", render(route));
+    const guide = hero.nextElementSibling;
+    guide.querySelector(".activityLead").textContent = lead.textContent;
+    lead.textContent = primer.lead;
+    const cards = Array.from(guide.querySelectorAll(".wordCard"));
+    const words = guide.querySelectorAll("[data-word]");
+    const pages = guide.querySelectorAll(":scope > section");
+    const bar = guide.querySelector(".lessonPages");
+    const controls = bar.querySelectorAll("button");
+    const foot = guide.querySelector(".firstRead .wordFoot");
+    // Make the technical glossary available before any activity, without
+    // opening its embedded examples on entry.
+    const glossary = main.querySelector(".reading .acc");
+    if (glossary) {
+      const label = main.querySelector(".reading .smH");
+      const more = document.createElement("details");
+      more.className = "wordMore";
+      more.innerHTML = `<summary>${I("library", 17)} ${e(label.textContent)}${I("down", 16)}</summary>`;
+      glossary.querySelectorAll("details").forEach((d) => (d.open = false));
+      more.append(glossary);
+      label.remove();
+      foot.prepend(more);
+    }
+    if (primer.review) {
+      const earlier = Learn.keyOf(primer.review);
+      const review = document.createElement("a");
+      review.className = "link revisit";
+      review.href = "#" + primer.review;
+      review.textContent =
+        tr("Revoir les bases", "Review the basics") +
+        " · " +
+        Learn.title(earlier);
+      foot.before(review);
+    }
+    const focus = (el, top) => {
+      el.focus({ preventScroll: true });
+      const box = top.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > window.innerHeight) moveTo(top);
+    };
+    function showPage(index) {
+      pages.forEach((section, j) => (section.hidden = j !== index));
+      controls.forEach((button, j) =>
+        button.setAttribute("aria-pressed", j === index),
+      );
+      activity.forEach((node) => (node.hidden = index !== 2));
+      focus(pages[index].querySelector("h2"), guide);
+    }
+    function showWord(index) {
+      words.forEach((button, j) =>
+        button.setAttribute("aria-pressed", j === index),
+      );
+      cards.forEach((card, j) => (card.hidden = j !== index));
+      foot.querySelector("[data-page]").hidden = index === 3;
+      focus(cards[index].querySelector("h3"), cards[index]);
+    }
+    function guess(button) {
+      const correct = (button.dataset.guess === "true") === primer.truth;
+      guide
+        .querySelectorAll("[data-guess]")
+        .forEach((b) => b.setAttribute("aria-pressed", b === button));
+      const feedback = guide.querySelector("#wordWhy");
+      feedback.dataset.correct = String(correct);
+      const verdict = correct
+        ? tr("Bien vu ! ", "That’s right! ")
+        : primer.truth
+          ? tr("C’est vrai. ", "It’s true. ")
+          : tr("C’est faux. ", "It’s false. ");
+      feedback.textContent = verdict + primer.why;
+    }
+    guide.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button");
+      if (!btn) return;
+      const { page, word, nextWord } = btn.dataset;
+      if (page !== undefined) showPage(+page);
+      else if (word !== undefined || nextWord !== undefined)
+        showWord(+(word ?? nextWord));
+      else if (btn.hasAttribute("data-guess")) guess(btn);
+    });
   }
   function keywords(route) {
     if (!Object.hasOwn(cases, route)) return "";
     const { title, terms } = cases[route];
-    return [title, ...terms.flat()].join(" ");
+    const { lead, question, points } = Primers[route];
+    return [title, ...terms.flat(), lead, question, ...points.flat()].join(" ");
   }
-  return { render, keywords };
+  return { render, mount, keywords };
 })();

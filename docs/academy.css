@@ -768,3 +768,383 @@
     margin-bottom: 16px;
   }
 }
+
+/* The first screen explains one idea. An explicit switch reveals worked cases and practice. */
+main .practiceOnly[hidden],
+.basics > section[hidden],
+.wordCard[hidden],
+.wordFoot > [hidden] {
+  display: none !important;
+}
+.lessonPages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px;
+  margin-bottom: clamp(18px, 2.4vw, 30px);
+  border-radius: 14px;
+  background: var(--lift);
+}
+.lessonPages button,
+.wordList button,
+.wordChoices button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.99rem;
+  white-space: normal;
+  line-height: 1.32;
+  gap: 9px;
+  padding: 10px 12px;
+  min-height: 46px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+}
+.lessonPages button {
+  color: var(--dim);
+  background: transparent;
+}
+.lessonPages button[aria-pressed="true"],
+.wordChoices button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.basics :is(button, summary) svg {
+  flex: none;
+}
+.basics :is(h2, h3)[tabindex="-1"]:focus {
+  outline: none;
+}
+.basics :is(h2, h3)[tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--foam);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.basics .firstRead h2 {
+  max-width: 51ch;
+  margin-top: 0;
+}
+.wordWalk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.15fr);
+  align-items: stretch;
+  gap: clamp(12px, 2vw, 24px);
+}
+.wordList {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+}
+.wordList button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  text-align: left;
+  justify-content: stretch;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 12px;
+  min-height: 57px;
+}
+.wordList button span {
+  display: grid;
+  place-items: center;
+  height: 29px;
+  width: 29px;
+  background: var(--lift);
+  color: var(--dim);
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+}
+.wordList button svg {
+  color: var(--dim);
+}
+.wordList button[aria-pressed="true"] {
+  background: var(--seaGlass);
+  border-color: var(--foam);
+  color: var(--foam);
+}
+.wordList button[aria-pressed="true"] span {
+  background: var(--foam);
+  color: var(--surface);
+}
+.wordList button:last-child:not([aria-pressed="true"]) span {
+  background: var(--sand);
+  color: var(--spice);
+}
+.wordDeck {
+  min-width: 0;
+  border-radius: 14px;
+  background: var(--seaGlass);
+}
+.wordCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  padding: clamp(20px, 2.6vw, 32px);
+  scroll-margin-block: 16px;
+}
+.wordCard .over {
+  color: var(--foam);
+}
+.basics .wordCard h3 {
+  font-size: clamp(1.38rem, 2.24vw, 1.9rem);
+  margin: 7px 0 10px;
+  text-wrap: balance;
+}
+.wordCard p,
+.basics .activityLead {
+  margin: 0;
+  line-height: 1.65;
+  font-size: clamp(1rem, 1.28vw, 1.12rem);
+  max-width: 67ch;
+  color: var(--ink);
+}
+.basics .wordCard :is(.btn, .link),
+.wordChoices {
+  margin-top: 18px;
+  max-width: 100%;
+  white-space: normal;
+}
+.wordChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wordChoices button {
+  min-width: min(96px, 100%);
+  border: 1px solid var(--foam);
+}
+.wordChoices button[aria-pressed="false"] {
+  color: var(--ink);
+  background: var(--surface);
+}
+#wordWhy:not(:empty) {
+  font-size: 1rem;
+  margin-top: 16px;
+  padding-inline-start: 14px;
+  border-left: 3px solid var(--foam);
+}
+#wordWhy[data-correct="false"] {
+  border-left-color: var(--spice);
+}
+.basics .link {
+  min-height: 44px;
+  color: var(--foam);
+}
+.wordFoot {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.wordFoot:empty {
+  display: none;
+}
+.wordFoot > button:last-child {
+  margin-inline-start: auto;
+}
+.wordMore {
+  flex: 1 1 270px;
+  min-width: 0;
+}
+.wordMore[open] {
+  flex-basis: 100%;
+}
+.wordMore > summary,
+.otherCase > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--spice);
+  width: fit-content;
+}
+.wordMore[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.otherCase[open] > summary svg {
+  transform: rotate(45deg);
+}
+.otherCase {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 10px;
+}
+.otherCase .basicsTry {
+  border: 0;
+  margin: 0;
+  padding: 8px 0;
+}
+.basics #lesson-part-2 h2 {
+  margin-bottom: 10px;
+}
+.basics #lesson-part-2 p {
+  max-width: 80ch;
+}
+.basics .wordCard .link {
+  margin-top: 12px;
+}
+.cloudPage .basics {
+  margin-bottom: 0;
+}
+@media (hover: hover) {
+  .wordList button:hover,
+  .wordChoices button:hover {
+    border-color: var(--foam);
+  }
+  .lessonPages button[aria-pressed="false"]:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wordCard,
+  .basics > section:not([hidden]) {
+    animation: readIn 180ms ease-out both;
+  }
+  .wordList :is(button, span),
+  .lessonPages button {
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease;
+  }
+  @keyframes readIn {
+    from {
+      opacity: 0.6;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 840px) {
+  .wordWalk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wordList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wordList button {
+    grid-template-columns: auto minmax(0, 1fr);
+    font-size: 0.94rem;
+    padding: 10px 9px;
+    min-height: 48px;
+  }
+  .wordList button svg {
+    display: none;
+  }
+}
+@media (max-width: 610px) {
+  .lessonPages {
+    margin-inline: -6px;
+    padding: 4px;
+    gap: 2px;
+  }
+  .lessonPages button {
+    font-size: 0.89rem;
+    padding: 8px 3px;
+    min-height: 54px;
+  }
+  .lessonPages button svg {
+    display: none;
+  }
+  .wordCard {
+    padding: 17px;
+  }
+  .wordList button {
+    gap: 7px;
+    line-height: 1.3;
+  }
+  .wordList button span {
+    width: 23px;
+    height: 23px;
+    font-size: 0.73rem;
+  }
+  .wordCard .btn {
+    padding: 11px 13px;
+    font-size: 0.94rem;
+    line-height: 1.38;
+  }
+  .basics .wordFoot {
+    gap: 4px;
+  }
+  .basics .wordMore {
+    flex-basis: 100%;
+  }
+  .basics .link {
+    white-space: normal;
+    text-align: start;
+  }
+  main .modHero:has(+ .basics) {
+    display: block;
+    margin: 20px 0;
+  }
+  main .modHero:has(+ .basics) img {
+    width: 54px;
+    float: right;
+    margin-left: 10px;
+  }
+  main .modHero:has(+ .basics) h1,
+  .acIntro:has(+ .basics) h1 {
+    font-size: clamp(1.72rem, 6.6vw, 2.15rem);
+  }
+  .acIntro:has(+ .basics) {
+    padding: 18px 0 10px;
+  }
+}
+@media (max-width: 420px) {
+  .wordList button {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    padding: 9px 5px;
+  }
+  .wordList button span {
+    display: none;
+  }
+  .lessonPages button {
+    font-size: 0.825rem;
+  }
+  .basics {
+    padding: 14px;
+  }
+}
+@media (max-width: 350px) {
+  .lessonPages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lessonPages button {
+    min-height: 44px;
+    font-size: 0.95rem;
+  }
+  .wordList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.basics .revisit {
+  margin-top: 12px;
+  max-width: 100%;
+  color: var(--dim);
+  text-decoration: underline;
+  text-underline-offset: 0.21em;
+  text-decoration-color: var(--line);
+}
+.basics .revisit:hover {
+  color: var(--foam);
+  text-decoration-color: currentColor;
+}
+.basics .revisit + .wordFoot {
+  margin-top: 0;
+}

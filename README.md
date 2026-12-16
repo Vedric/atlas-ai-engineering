@@ -19,7 +19,7 @@ Open the [interactive diagrams](https://ai.atlaspath.dev/#schemas) or [business 
 
 ## From principles to practice
 
-Each of the 26 modules, three cloud cases and three guided projects starts with two definitions, a worked example in three steps and a second problem with an explained solution. Try [a misleading accuracy score](https://ai.atlaspath.dev/?lang=en#debutant/3), [a gradient update](https://ai.atlaspath.dev/?lang=en#module/4) or [a growing KV cache](https://ai.atlaspath.dev/?lang=en#expert/1).
+All 26 modules, three cloud cases and three guided projects open with a plain-language question. Explore three concepts one at a time and try an optional true-or-false check with feedback. Open the worked example when ready, then choose Practice to reach the original activities. Switching stages preserves the scratchpad until you leave the lesson. Try [a misleading accuracy score](https://ai.atlaspath.dev/?lang=en#debutant/3), [a gradient update](https://ai.atlaspath.dev/?lang=en#module/4) or [a growing KV cache](https://ai.atlaspath.dev/?lang=en#expert/1).
 
 Search includes the new terms in the selected language. Write out your reasoning before opening the solution. The optional scratchpad stays in the page and clears when you navigate away. Viewing a solution leaves progress unchanged.
 
@@ -87,7 +87,8 @@ Open [localhost](http://127.0.0.1:8080/index.html) and wait for the offline stat
 | Path | Responsibility |
 | :--- | :--- |
 | `docs/scripts/metrics.js` | Pure functions for diagrams and simulations |
-| `docs/scripts/foundations.js` | Bilingual definitions, worked examples and independent practice by route |
+| `docs/scripts/primers.js` | Bilingual concept cards, prerequisite links and ungraded checks for 32 lessons |
+| `docs/scripts/foundations.js` | Lesson stages, worked examples, practice and scratchpads |
 | `docs/scripts/academy.js` | Beginner and production lessons, entry quiz and experiments |
 | `docs/scripts/guidance.js` | Lab presets, provider CLI steps, local Terraform snippets and diagram comparison |
 | `docs/scripts/learning.js` | Path selection, progress, narrated player and reviews |

@@ -1233,16 +1233,6 @@ ${full ? "" : more()}</section>`;
     if (p === "films" && Films.ids.includes(n)) filmReview(n);
     const path = p + "/" + n,
       k = keyOf(path);
-    const start = Foundations.render(path);
-    if (start) {
-      const firstActivity = main.querySelector(
-        ".acExperiment, .reading, .cloudHero, .projectWork .decision",
-      );
-      firstActivity?.insertAdjacentHTML(
-        p === "cloud" ? "afterend" : "beforebegin",
-        start,
-      );
-    }
     if (k !== undefined) {
       if (!done(k) && plans[state.track][2].flat().includes(k))
         state.current = path;
@@ -1259,12 +1249,13 @@ ${full ? "" : more()}</section>`;
           `<div class="lessonStrip">${mini()}<a href="#films/${id}" class="filmJump">${I("play", 16)}<span><small>${T("Film", "Film")} · ${stamp(Films.duration)}</small>${f.title}</span></a>${p === "cloud" ? `<a class="link" href="#tools/${Toolkit.byKey(n).id}">${Toolkit.byKey(n).name} ${I("chev", 16)}</a>` : ""}</div>`,
         );
     }
+    Foundations.mount(path);
     if (p === "journal")
       main
         .querySelector(".intro")
         ?.insertAdjacentHTML(
           "afterend",
-          `<section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Du principe au cas pratique", "From principles to practice")}</h2><p>${T("Chaque module, projet et cas Cloud présente deux définitions, un exemple résolu en trois étapes et un exercice différent avec son corrigé. Tu peux écrire ton raisonnement avant de comparer. Le brouillon reste sur cette page.", "Each module, project and cloud case now includes two definitions, a three-step worked example and a new problem with an explained solution. Write out your reasoning before comparing. Your scratchpad stays on this page.")}</p><div class="studyLinks"><a href="#debutant/3">${T("Comprendre une erreur", "Understand a mistake")}</a><a href="#module/4">Deep learning</a><a href="#expert/1">KV cache</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Des premiers pas à la production", "From first steps to production")}</h2><p>${T("Neuf leçons pour débuter et huit pour approfondir. Explore CUDA, la mémoire GPU et le batching, compare deux réglages dans chaque schéma et reproduis les cas Cloud avec Terraform. Les douze films ont une nouvelle narration bilingue.", "Nine beginner lessons and eight advanced production lessons. Explore CUDA, GPU memory and batching, compare settings in every diagram and reproduce the cloud calculations in Terraform. All twelve films have new bilingual narration.")}</p><div class="studyLinks"><a href="#orientation">${T("Trouver mon niveau", "Find my starting point")}</a><a href="#debutant">${T("Débutant", "Beginner")}</a><a href="#expert">Expert</a><a href="#cloud">Cloud</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Six architectures et douze films commentés", "Six architectures and twelve narrated films")}</h2><p>${T("Suis une requête entre les outils, examine les captures documentées et teste les cas limites en Python.", "Follow a request across tools, explore documented interfaces and test edge cases in Python.")}</p>${more()}</section>`,
+          `<section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Comprendre avant de pratiquer", "Concepts before examples")}</h2><p>${T("Les 32 leçons présentent trois notions, une à la fois. Essaie le vrai ou faux pour vérifier ce que tu as compris. Tu peux te tromper et réessayer sans effet sur ta progression. Ouvre ensuite l’exemple guidé ou passe directement à la pratique.", "Each of the 32 lessons introduces three concepts, one at a time. Try the true-or-false question and read the explanation. You can try again without affecting your progress. Then open the worked example or jump straight to practice.")}</p><div class="studyLinks"><a href="#debutant/3">${T("Comprendre une erreur", "Understand a mistake")}</a><a href="#module/4">Deep learning</a><a href="#expert/1">KV cache</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Des premiers pas à la production", "From first steps to production")}</h2><p>${T("Neuf leçons pour débuter et huit pour approfondir. Explore CUDA, la mémoire GPU et le batching, compare deux réglages dans chaque schéma et reproduis les cas Cloud avec Terraform. Les douze films ont une nouvelle narration bilingue.", "Nine beginner lessons and eight advanced production lessons. Explore CUDA, GPU memory and batching, compare settings in every diagram and reproduce the cloud calculations in Terraform. All twelve films have new bilingual narration.")}</p><div class="studyLinks"><a href="#orientation">${T("Trouver mon niveau", "Find my starting point")}</a><a href="#debutant">${T("Débutant", "Beginner")}</a><a href="#expert">Expert</a><a href="#cloud">Cloud</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Six architectures et douze films commentés", "Six architectures and twelve narrated films")}</h2><p>${T("Suis une requête entre les outils, examine les captures documentées et teste les cas limites en Python.", "Follow a request across tools, explore documented interfaces and test edge cases in Python.")}</p>${more()}</section>`,
         );
     if (["schemas", "cloud"].includes(p) && !head)
       main.insertAdjacentHTML("beforeend", more());
