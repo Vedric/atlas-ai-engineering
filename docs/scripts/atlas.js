@@ -16,6 +16,11 @@ const $ = (q) => document.querySelector(q),
       .trim(),
   all = (q, fn) => document.querySelectorAll(q).forEach(fn);
 const glyph = {
+  code: "m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18",
+  moon: "M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10ZM17 3v5m-2.5-2.5h5",
+  sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2",
+  monitor: "M3 4h18v13H3zM8 21h8m-4-4v4",
+  cloud: "M7 19a5 5 0 1 1 0-10 6 6 0 0 1 11.6 1.5A4.3 4.3 0 0 1 18 19Z",
   arrow: "M3 12h17m-6-6 6 6-6 6",
   diagram: "M3 20h18M5 17V9m7 8v-5m7 5V6M4 5l8 3 8-6",
   book: "M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15",
@@ -52,9 +57,10 @@ const names = [
     tr("Entretiens", "Interviews"),
     tr("Lexique", "Glossary"),
     tr("Schémas interactifs", "Interactive diagrams"),
+    "Cloud",
   ],
-  pages = ["parcours", "labos", "entretiens", "lexique", "schemas"],
-  navI = ["book", "lab", "msg", "library", "diagram"],
+  pages = ["parcours", "labos", "entretiens", "lexique", "schemas", "cloud"],
+  navI = ["book", "lab", "msg", "library", "diagram", "cloud"],
   colors = [
     "#2a50be",
     "#dc4826",
@@ -150,7 +156,15 @@ function gallery() {
   );
 }
 
-let state = { done: [], marks: [], votes: {}, last: null, list: false },
+let state = {
+    visited: [],
+    cloud: [],
+    done: [],
+    marks: [],
+    votes: {},
+    last: null,
+    list: false,
+  },
   persistent = true,
   level = tr("Tous les niveaux", "All levels"),
   active = 0,
@@ -161,6 +175,8 @@ try {
   const ids = (a) =>
     Array.isArray(a) ? Array.from(new Set(a.filter(valid))) : [];
   state.done = ids(stored.done);
+  state.cloud = ids(stored.cloud).filter((i) => i < 3);
+  state.visited = ids([...ids(stored.visited), ...state.done, stored.last]);
   state.marks = ids(stored.marks);
   state.list = stored.list === true;
   if (valid(stored.last)) state.last = stored.last;
@@ -231,9 +247,10 @@ function header(p) {
     names[2],
     names[3],
     tr("Schémas", "Diagrams"),
+    "Cloud",
   ];
   $("#nav").innerHTML = join(
-    [0, 4, 1, 2, 3].map(
+    [0, 5, 4, 1, 2, 3].map(
       (i) =>
         `<a class="navlink" aria-label="${names[i]}" ${i == p ? 'aria-current="page"' : ""} href="#${pages[i]}">${I(navI[i], 18)}${names[i] === brief[i] ? names[i] : `<span class="longNav">${names[i]}</span><span class="briefNav">${brief[i]}</span>`}</a>`,
     ),
@@ -256,6 +273,7 @@ function header(p) {
   }
   $("#right").innerHTML =
     `<a class="language" href="?lang=${tr("en", "fr")}${e(location.hash)}" hreflang="${tr("en", "fr")}" lang="${tr("en", "fr")}" aria-label="${tr("View in English", "Voir en français")}" title="${tr("View in English", "Voir en français")}">${tr("EN", "FR")}</a>` +
+    `<button type="button" class="square appearance" data-do="appearance" aria-haspopup="dialog" title="${tr("Apparence", "Appearance")}" aria-label="${tr("Apparence", "Appearance")}">${I("moon", 21)}${I("sun", 21)}</button>` +
     iconBtn(
       "search",
       tr("Rechercher (Ctrl ou ⌘ K)", "Search (Ctrl or ⌘ K)"),
@@ -277,6 +295,8 @@ const levels = [
   tr("À terminer", "Incomplete"),
   tr("Terminés", "Completed"),
   tr("Favoris", "Bookmarked"),
+  tr("En cours", "In progress"),
+  tr("À commencer", "Not started"),
 ];
 // Content starts visible. Only animate on entry, then stop observing it.
 const reduced = () =>
@@ -561,6 +581,7 @@ function home() {
   main.innerHTML = `<section class="hero">${sky()}<div class="eyebrow"><svg width="26" height="24" viewBox="0 0 32 30" fill="currentColor" aria-hidden="true"><g id="bough"><path d="M15.7 26.4C7 24.9 2.4 15 7.8 6.6M15.7 26.4l3.6 1.9" stroke="currentColor" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="M7.1 8.7Q7.9 3.2 13.5 2q-1.6 5-6.4 6.7M5.2 13.7Q1.5 10 4 5q2.9 3 1.2 8.7M5.8 14.5q.7-5.3 6-6.2-2 4.8-6 6.2M6.5 19.7Q1 19 1 13q4.7 2.1 5.5 6.7M7.4 19.7q-1.2-4.8 3.5-7.3.2 4.1-3.5 7.3M11.5 25q-5.7.6-8.3-4.3 5.6-.1 8.3 4.3M12.1 24.5Q8 21 12 16.9q2.2 4.4.1 7.6"/></g><use href="#bough" transform="translate(32 0) scale(-1 1)"/></svg>${tr("Carnet de formation", "Field guide")}</div><h1>AI Engineering</h1><p>${tr("Du RAG aux agents IA, expérimente et résous des incidents de production.", "From RAG to AI agents, test your decisions against real-world production scenarios.")}</p>
 <div class="facts"><span>${I("layers", 17)}9 modules</span><span>${I("book", 17)}${tr("63 notions", "63 concepts")}</span><span>${I("msg", 17)}72 questions</span></div>
 <a class="btn" href="${next < 0 ? "#entretiens" : "#module/" + next}">${I("play", 16)}${next < 0 ? tr("Préparer un entretien", "Practice for an interview") : state.last === null ? tr("Commencer le parcours", "Start learning") : tr("Reprendre le parcours", "Continue learning")}</a></section>
+${Cloud.explore()}
 ${showcase()}
 ${careerGuide()}<div class="row sections"><div class="pair"><h2>${tr("Modules de formation", "Course modules")}</h2>${state.done.length ? `<span class="badge">${state.done.length} / 9</span>` : ""}</div>
 <div class="rail">${selector("level", levels, level, tr("Filtrer les modules", "Filter modules"), true)}<div class="switch">${["grid", "list"].map((x, i) => `<button aria-label="${i ? tr("Vue liste", "List view") : tr("Vue grille", "Grid view")}" title="${i ? tr("Vue liste", "List view") : tr("Vue grille", "Grid view")}" aria-pressed="${state.list == Boolean(i)}" data-do="layout:${i}">${I(x, 18)}</button>`).join("")}</div></div></div><div id="grid"></div>`;
@@ -583,6 +604,8 @@ function tiles() {
           !state.done.includes(i),
           state.done.includes(i),
           state.marks.includes(i),
+          state.visited.includes(i) && !state.done.includes(i),
+          !state.visited.includes(i),
         ][levels.indexOf(level)],
     );
   let grid = $("#grid");
@@ -592,7 +615,7 @@ function tiles() {
     ? join(
         list.map(
           ({ m, i }) =>
-            `<article class="tile" style="--c:${colors[i]}"><div class="cover"><img class="tileArt" src="${art[i]}" alt="${myth[i][0]}">${mark(i)}</div><div class="copy"><h3><a href="#module/${i}">${m.title}</a></h3><p>${m.desc}</p></div><div class="by"><div class="logoRow">${join(m.logos.map(logo))}</div>${state.done.includes(i) ? `<span class="icontext done">${I("check", 16)}${tr("Terminé", "Completed")}</span>` : `<span class="level"><b aria-hidden="true">${[1, 2, 3].map((k) => `<i style="height:${3 + k * 4}px;${k > levels.indexOf(m.level) ? "background:#d7dbde" : ""}"></i>`).join("")}</b>${m.level}</span>`}</div></article>`,
+            `<article class="tile" style="--c:${colors[i]}"><div class="cover"><img class="tileArt" src="${art[i]}" alt="${myth[i][0]}">${mark(i)}</div><div class="copy"><h3><a href="#module/${i}">${m.title}</a></h3><p>${m.desc}</p></div><div class="by"><div class="logoRow">${join(m.logos.map(logo))}</div><div class="tileInfo">${AtlasUI.status(i)}<span class="level"><b aria-hidden="true">${[1, 2, 3].map((k) => `<i style="height:${3 + k * 4}px;${k > levels.indexOf(m.level) ? "background:#d7dbde" : ""}"></i>`).join("")}</b>${m.level}</span></div></div></article>`,
         ),
       )
     : empty(
@@ -632,16 +655,17 @@ function definition([t, d, x, note], open = false) {
 function moduleView(i) {
   active = i;
   state.last = i;
+  if (!state.visited.includes(i)) state.visited.push(i);
   save();
   let m = course[i],
     done = state.done.includes(i);
-  main.innerHTML = `<div class="row"><a class="link" href="#parcours">${I("back")}${tr("Tous les modules", "All modules")}</a>${mark(i)}</div><div class="modHero"><img alt="" src="${art[i]}"><div><div class="pair mythMeta"><div class="over">${m.level}</div><button data-do="emblem:${i}" class="emblemLink">${myth[i][0]} ${I("plus", 14)}</button></div><h1>${m.title}</h1><p class="leader">${m.desc}</p></div></div>
+  main.innerHTML = `<div class="row"><a class="link" href="#parcours">${I("back")}${tr("Tous les modules", "All modules")}</a>${mark(i)}</div><div class="modHero"><img alt="" src="${art[i]}"><div><div class="pair mythMeta"><div class="over">${m.level}</div><span id="currentStatus">${AtlasUI.status(i)}</span><button data-do="emblem:${i}" class="emblemLink">${myth[i][0]} ${I("plus", 14)}</button></div><h1>${m.title}</h1><p class="leader">${m.desc}</p></div></div>
 <div class="reading"><div class="stack"><div class="jump"><a href="#schemas/${i}">${I("play", 18)}<span><small>${tr("Schéma interactif", "Interactive diagram")}</small>${scenes[i].title}</span></a><a href="#terrain/${i}">${I("flow", 21)}<span><small>${tr("Décision en entreprise", "Business decision")}</small>${fieldCases[i].title}</span></a></div>
 <section class="panel case"><div class="over">${tr("Cas pratique", "Case study")}</div><h2>${m.story[0]}</h2><p>${m.story[1]}</p><p><strong>${tr("Piste de résolution.", "One approach.")} </strong>${m.story[2]}</p></section>
 <section class="panel"><h2>${tr("Schéma interactif", "Interactive diagram")}</h2><p>${tr("Sélectionne une étape pour examiner son rôle.", "Select a step to see how it works.")}</p><div class="steps">${join(m.steps.map(([t], j) => `<button class="step" data-do="step:${j}">${I(["result", "layers", "flow", "check"][j], 23)}${t}</button>`))}</div><div class="legend"><span>${key("#df5624")} ${tr("Étape sélectionnée", "Selected step")}</span><span>${key("#b3bfc9")} ${tr("Ordre du flux", "Flow direction")}</span></div><div id="stepDetail" class="example" aria-live="polite"></div></section>
 <h2 class="smH">${tr("Les sept notions à retenir", "Seven key concepts")}</h2><div class="acc">${join(m.defs.map((d, j) => definition(d, j === 0)))}</div>
 ${practicePanel(i)}<section class="panel quiz" id="quiz"><div class="over">${tr("Test de compréhension", "Check your understanding")}</div><h3>${m.quiz[0]}</h3><div class="gap">${join(m.quiz.slice(1, 4).map((ans, j) => `<button class="opt" aria-pressed="false" data-do="quiz:${j}">${I("circle")}${ans}</button>`))}</div><div aria-live="polite" id="feedback">${done ? nextLesson(i) : ""}</div></section></div>
-<aside class="stack"><div class="panel"><h3>${tr("Pour t’exercer", "Practice")}</h3><div class="act"><a href="#labos/${m.lab}" class="btn">${I("lab", 18)}${labs[m.lab]}</a><a href="#entretiens/${i}" class="btn soft">${I("msg", 18)}${tr("8 questions corrigées", "8 sample answers")}</a></div><button class="link gap" id="toCode">${I("result", 18)}${tr("Atelier de code", "Coding workshop")}</button><div class="dividerH"></div><button class="link" data-do="toquiz">${I(done ? "check" : "circle", 18)}${done ? tr("Refaire le test du module", "Retake quiz") : tr("Passer le test", "Take the quiz")}</button></div><div class="panel"><h3>${tr("Outils du module", "Tools in this module")}</h3><div class="tools">${join(m.logos.map((k) => `<div class="tool">${logo(k)}${logos[k][0]}</div>`))}</div><h3 class="gap">${tr("Documentation", "Documentation")}</h3>${refs(m)}</div></aside></div><div class="postscript"><em>* ${fieldCases[i].note}</em>${fieldCases[i].reading ? refs({ refs: [fieldCases[i].reading] }) : ""}</div>`;
+<aside class="stack"><div class="panel"><h3>${tr("Pour t’exercer", "Practice")}</h3><div class="act"><a href="#labos/${m.lab}" class="btn">${I("lab", 18)}${labs[m.lab]}</a><a href="#entretiens/${i}" class="btn soft">${I("msg", 18)}${tr("8 questions corrigées", "8 sample answers")}</a></div><button class="link gap" id="toCode">${I("result", 18)}${tr("Atelier Python", "Python lab")}</button><div class="dividerH"></div><button class="link" data-do="toquiz">${I(done ? "check" : "circle", 18)}${done ? tr("Refaire le test du module", "Retake quiz") : tr("Passer le test", "Take the quiz")}</button></div><div class="panel"><h3>${tr("Outils du module", "Tools in this module")}</h3><div class="tools">${join(m.logos.map((k) => `<div class="tool">${logo(k)}${logos[k][0]}</div>`))}</div><h3 class="gap">${tr("Documentation", "Documentation")}</h3>${refs(m)}</div></aside></div><div class="postscript"><em>* ${fieldCases[i].note}</em>${fieldCases[i].reading ? refs({ refs: [fieldCases[i].reading] }) : ""}</div>`;
   step(0);
   setupPractice(i);
 }
@@ -669,6 +693,7 @@ function quiz(j) {
   });
   if (ok && !state.done.includes(active)) {
     state.done.push(active);
+    $("#currentStatus").innerHTML = AtlasUI.status(active);
     save();
   }
   $("#feedback").innerHTML =
@@ -710,12 +735,15 @@ function favorites() {
 }
 function profile() {
   let n = state.done.length,
-    good = Object.values(state.votes).filter((v) => v == Study.labels[3]).length,
+    good = Object.values(state.votes).filter(
+      (v) => v == Study.labels[3],
+    ).length,
     rev = Object.values(state.votes).length - good;
   popup(
     tr("Ma progression", "My progress"),
     `<div class="progressPanel"><p>${tr("Réussis le test de chaque module et évalue tes réponses d’entretien pour enregistrer ta progression.", "Pass the module quizzes and rate your interview answers to track your progress.")}</p>${[
       [tr("Modules validés", "Modules completed"), n, 9],
+      [tr("Cas Cloud résolus", "Cloud cases solved"), state.cloud.length, 3],
       [tr("Questions acquises", "Questions mastered"), good, qs.length],
       [tr("Questions à revoir", "Questions for review"), rev, qs.length],
     ]
@@ -748,6 +776,13 @@ function hits(q) {
       "Module",
       "module/" + i,
       m.logos.map((k) => logos[k][0]).join(" "),
+    ]),
+    ...Cloud.search(),
+    ...examples.map((x, i) => [
+      tr(...x.title),
+      "Python",
+      "python/" + i,
+      "Python " + course[i].title,
     ]),
     ...scenes.map((s, i) => [
       s.title,
@@ -799,6 +834,8 @@ function go(loc) {
   else location.hash = loc;
 }
 function render() {
+  stopPython();
+  Cloud.stop();
   entrances?.disconnect();
   railResize?.disconnect();
   Theatre.stop();
@@ -806,28 +843,40 @@ function render() {
   Study.stop();
   let [p, n] = (location.hash.slice(1) || "parcours").split("/"),
     t = pages.indexOf(p === "animations" ? "schemas" : p);
-  header(Math.max(0, t));
+  const info = Object.hasOwn(AtlasUI.pages(), p);
+  header(p === "python" ? 1 : info || p === "journal" ? -1 : Math.max(0, t));
   window.scrollTo(0, 0);
   if (p === "module" && course[+n]) moduleView(+n);
   else if (t === 4 && p === "schemas" && !scenes[+n]) galleryPage(false);
   else if (t === 4) Theatre.view(scenes[+n] ? +n : 0);
   else if (p === "terrain" && !fieldCases[+n]) galleryPage(true);
   else if (p === "terrain") fieldView(fieldCases[+n] ? +n : 0);
-  else if (p === "journal") journal();
+  else if (p === "journal") {
+    journal();
+    main.querySelector(".intro").insertAdjacentHTML("afterend", Cloud.news());
+  } else if (t === 5) Cloud.view(n);
+  else if (p === "python") pythonPage(examples[+n] ? +n : 0);
+  else if (info) AtlasUI.info(p);
   else if (t === 1) labView(labs[+n] ? +n : 0);
   else if (t === 2 || t === 3) Study.open(t === 3, n);
   else home();
   document.title =
-    (p === "module" && course[+n]
-      ? course[+n].title
-      : t === 4 && scenes[+n]
-        ? diagrams[+n][+EN]
-        : names[t] ||
-          (p === "terrain"
-            ? tr("Décisions en entreprise", "Business decisions")
-            : p === "journal"
-              ? tr("Journal de bord", "Changelog")
-              : tr("Parcours", "Path"))) + " | Atlas AI Engineering";
+    (info
+      ? AtlasUI.pages()[p][0]
+      : p === "python"
+        ? tr("Ateliers Python", "Python labs")
+        : t === 5
+          ? Cloud.title(n)
+          : p === "module" && course[+n]
+            ? course[+n].title
+            : t === 4 && scenes[+n]
+              ? diagrams[+n][+EN]
+              : names[t] ||
+                (p === "terrain"
+                  ? tr("Décisions en entreprise", "Business decisions")
+                  : p === "journal"
+                    ? tr("Journal de bord", "Changelog")
+                    : tr("Parcours", "Path"))) + " | Atlas AI Engineering";
   main.focus({ preventScroll: true });
   revealOnScroll();
 }
@@ -866,6 +915,16 @@ document.addEventListener("click", (ev) => {
   switch (cmd) {
     case "close":
       modal.close();
+      break;
+    case "appearance":
+      AtlasUI.appearance();
+      break;
+    case "up":
+      main.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: reduced() ? "instant" : "smooth" });
+      break;
+    case "network":
+      go("help");
       break;
     case "credits":
       credits();
@@ -943,6 +1002,8 @@ document.addEventListener("click", (ev) => {
       Study.markQuestion(n, +w);
       break;
     case "review":
+      stopPython();
+      Cloud.stop();
       modal.close();
       Theatre.stop();
       railResize?.disconnect();
@@ -1174,6 +1235,7 @@ function labView(i) {
         "Six interactive experiments with synthetic data. All calculations run in your browser.",
       ),
     ) +
+    `<a href="#python" class="link gap">${I("code", 18)} ${tr("Ouvrir les ateliers Python", "Open Python labs")} ${I("arrow", 16)}</a>` +
     buttons(labs, labs[i], "lab") +
     `<div class="gap panel case"><h2>${scenarios[i][0]}</h2><p>${scenarios[i][1]}</p></div><div class="labgrid"><section class="panel" id="settings"><div class="row"><h3>${tr("Paramètres", "Parameters")}</h3>${iconBtn("repeat", tr("Réinitialiser le laboratoire", "Reset lab"), "resetLab")}</div>${settings[i]()}</section><section class="panel calc" id="results" aria-live="polite"></section></div><div class="act">${join(course.map((m, j) => (m.lab === i ? `<a class="btn soft" href="#module/${j}">${I("book", 17)}${m.title}</a>` : "")))}</div>`;
   calc();
@@ -1390,6 +1452,7 @@ function calc() {
         );
     });
 }
+AtlasUI.footer();
 render();
 
 function thresholdChart(counts, t) {
