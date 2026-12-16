@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Interactive AI engineering course, simulations and interview practice",
-  "homepage": "https://vedric.github.io/atlas-ai-engineering/",
+  "homepage": "https://ai.atlaspath.dev/",
   "repository": "github:Vedric/atlas-ai-engineering",
   "engines": {
     "node": ">=22.18"
