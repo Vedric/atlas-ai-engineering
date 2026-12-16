@@ -71,6 +71,7 @@ const qs = course.flatMap((m, i) =>
       q,
       a,
       i,
+      position: j,
       id: j < 6 ? i * 6 + j : 54 + 2 * i + j - 6,
     })),
   ),
@@ -152,19 +153,8 @@ function gallery() {
 let state = { done: [], marks: [], votes: {}, last: null, list: false },
   persistent = true,
   level = tr("Tous les niveaux", "All levels"),
-  topic = -1,
-  filter = tr("Toutes", "All"),
-  query = "",
-  lexQ = "",
-  lexTopic = -1,
   active = 0,
-  deck = [],
-  cursor = 0,
-  timer,
-  showAnswer = false,
-  mode = "browse",
-  qid = -1,
-  tid = -1;
+  timer;
 try {
   const stored = JSON.parse(localStorage.getItem("atlas-ia-v1") || "{}");
   const valid = (i) => Number.isInteger(i) && i >= 0 && i < course.length;
@@ -193,7 +183,7 @@ function save() {
         votes: Object.fromEntries(
           Object.entries(state.votes).map(([id, v]) => [
             id,
-            v === filters[3] ? "Acquises" : "À revoir",
+            v === Study.labels[3] ? "Acquises" : "À revoir",
           ]),
         ),
       }),
@@ -694,118 +684,6 @@ function topicSelect(id, n) {
   ];
   return selector(id, a, a[n + 1], tr("Thème", "Topic"), true);
 }
-function lex() {
-  main.innerHTML =
-    intro(
-      tr("Lexique", "Glossary"),
-      tr(
-        "63 notions illustrées par des cas d’usage. Ouvre une définition pour la replacer dans son module.",
-        "Explore 63 concepts through practical examples. Open a definition to find the related module.",
-      ),
-    ) +
-    `<div class="bar">${field("lex", tr("Rechercher une notion", "Find a concept"), lexQ)}${topicSelect("lexTopic", lexTopic)}</div><div id="lexItems"></div>`;
-  lexItems();
-}
-function lexItems() {
-  let a = terms.filter(
-    (t) =>
-      (lexTopic < 0 || t.i == lexTopic) &&
-      fold([t.t, t.d, t.x, t.note].join(" ")).includes(fold(lexQ)),
-  );
-  $("#lexItems").innerHTML = a.length
-    ? `<div class="acc">${join(a.map((t) => definition([t.t, t.d, t.x + `<div class="act"><a class="link" href="#module/${t.i}">${I("book", 18)} ${course[t.i].title}</a></div>`, t.note], t.id === tid)))}</div>`
-    : empty(
-        tr("Aucune définition trouvée", "No matching definitions"),
-        tr(
-          "Essaie un mot plus court ou un autre module.",
-          "Try a shorter search term or a different module.",
-        ),
-      );
-}
-
-let filters = [
-  tr("Toutes", "All"),
-  tr("À travailler", "Unrated"),
-  tr("À revoir", "Review"),
-  tr("Acquises", "Confident"),
-];
-function matching() {
-  return qs.filter(
-    (o) =>
-      (topic < 0 || o.i === topic) &&
-      (filter == filters[0] ||
-        (filter == filters[1] && !state.votes[o.id]) ||
-        filter == state.votes[o.id]) &&
-      fold(o.q + " " + o.a + " " + course[o.i].title).includes(fold(query)),
-  );
-}
-function voteBtns(o) {
-  return `<div class="act">${[2, 3].map((n) => `<button data-do="vote:${o.id}:${n}" class="btn ${state.votes[o.id] === filters[n] ? "" : "soft"}">${I(n == 2 ? "repeat" : "check", 17)}${n === 2 ? tr("À revoir", "Review") : tr("Acquise", "Confident")}</button>`).join("")}</div>`;
-}
-function interviews() {
-  mode = "browse";
-  main.innerHTML = `<div class="sub">${intro(tr("Entretiens techniques", "Technical interviews"), tr("72 questions avec des réponses formulées pour l’oral. Filtre les sujets ou entraîne-toi en conditions d’entretien.", "72 questions with sample spoken answers. Choose a topic or start a mock interview."))}<button class="btn" data-do="start" id="start">${I("play", 16)}${tr("Mode entretien", "Mock interview")}</button></div><div class="bar">${field("q", tr("Chercher une question", "Find a question"), query)}${topicSelect("topic", topic)}</div><div id="qItems"></div>`;
-  qItems();
-}
-function qItems() {
-  let a = matching();
-  $("#start").disabled = !a.length;
-  $("#qItems").innerHTML =
-    `<div class="row gap">${buttons(filters, filter, "filter")}<span class="muted small" role="status">${a.length} question${a.length == 1 ? "" : "s"}</span></div>` +
-    (a.length
-      ? `<div class="acc">${join(a.map((o) => `<details id="q${o.id}" ${qid === o.id ? "open" : ""}><summary><span><span class="cat">${course[o.i].title} ${state.votes[o.id] ? " (" + (state.votes[o.id] == tr("Acquises", "Confident") ? tr("Acquise", "Confident") : tr("À revoir", "Review")) + ")" : ""}</span>${o.q}</span>${I("plus")}</summary><div class="ans"><p>${o.a}</p>${voteBtns(o)}</div></details>`))}</div>`
-      : empty(
-          tr(
-            "Aucune question pour ces filtres",
-            "No questions match these filters",
-          ),
-          tr(
-            "Les questions que tu évalues restent accessibles dans la banque.",
-            "Your rated questions are still in the question bank.",
-          ),
-          `<button class="btn" data-do="resetQ">${tr("Voir les 72 questions", "View all 72 questions")}</button>`,
-        ));
-}
-function start(arr) {
-  deck = [...arr];
-  for (let i = deck.length - 1; i > 0; i--) {
-    let j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  cursor = 0;
-  mode = "train";
-  train();
-}
-function train() {
-  scrollTo(0, 0);
-  let o = deck[cursor],
-    rev = deck.filter((t) => state.votes[t.id] == tr("À revoir", "Review"));
-  showAnswer = false;
-  main.innerHTML = `<button class="link" data-do="end">${I("back")}${tr("Banque de questions", "Question bank")}</button><div class="trainer panel">${!o ? `<div class="over">${tr("Session terminée", "Session complete")}</div><h2>${deck.length - rev.length} ${tr("sur", "of")} ${deck.length} ${tr("acquise", "mastered")}${!EN && deck.length - rev.length > 1 ? "s" : ""}</h2><p>${rev.length ? tr("Reprends les réponses à consolider pendant cette session.", "Go over the questions you flagged during this session.") : tr("Tu as marqué toutes les questions de cette série comme acquises.", "You marked every question in this set as mastered.")}</p><div class="act">${rev.length ? `<button class="btn" data-do="retry">${tr("Revoir les", "Review")} ${rev.length} question${rev.length > 1 ? "s" : ""}</button>` : ""}<button class="btn soft" data-do="end">${tr("Terminer", "Finish")}</button></div>` : `<div class="row"><span class="badge">${course[o.i].title}</span>${cursor + 1} / ${deck.length}</div><div class="progress gap"><i style="width:${(100 * cursor) / deck.length}%"></i></div><h2>${o.q}</h2><textarea id="draft" placeholder="${tr("Ta réponse (facultative, non enregistrée)", "Your answer (optional, never saved)")}" aria-label="${tr("Ta réponse", "Your answer")}"></textarea><div id="corr"><button class="btn" data-do="reveal">${tr("Voir le corrigé", "Show sample answer")}</button></div>`}</div>`;
-}
-function reveal() {
-  let o = deck[cursor];
-  showAnswer = true;
-  $("#corr").innerHTML =
-    `<div class="example"><strong>${tr("Proposition de réponse", "Sample answer")}</strong>${o.a}</div><p class="notice">${tr("Compare les points clés puis évalue ta réponse pour continuer.", "Compare the key points, then rate your answer to continue.")}</p>${voteBtns(o)}`;
-  moveTo($("#corr"), "nearest");
-}
-function vote(id, n) {
-  state.votes[id] = filters[n];
-  save();
-  if (mode == "train") {
-    cursor++;
-    train();
-  } else {
-    qid = id;
-    qItems();
-    say(
-      n == 2
-        ? tr("Question à revoir", "Flagged for review")
-        : tr("Question acquise", "Marked as mastered"),
-    );
-  }
-}
 function popup(title, body) {
   modal.innerHTML = `<div class="row modalhead"><h2 id="modalName">${title}</h2>${iconBtn("close", tr("Fermer", "Close"), "close")}</div><div class="inside">${body}</div>`;
   modal.showModal();
@@ -832,7 +710,7 @@ function favorites() {
 }
 function profile() {
   let n = state.done.length,
-    good = Object.values(state.votes).filter((v) => v == filters[3]).length,
+    good = Object.values(state.votes).filter((v) => v == Study.labels[3]).length,
     rev = Object.values(state.votes).length - good;
   popup(
     tr("Ma progression", "My progress"),
@@ -911,7 +789,7 @@ function hits(q) {
 function credits() {
   popup(
     tr("Sources et crédits", "Sources and credits"),
-    `<p>${tr("Les cas et données chiffrées sont des exemples pédagogiques. Les niveaux indiquent la difficulté des modules. Ils ne constituent pas une évaluation de tes compétences.", "The scenarios and figures are teaching examples. Levels describe module difficulty. They do not assess your skills.")}</p><div class="gap acc">${join(course.map((m) => `<details><summary>${m.title}${I("plus")}</summary><div class="ans">${refs(m)}</div></details>`))}</div><h3>${tr("Logos des technologies", "Technology logos")}</h3><div class="toolbox">${join(Object.keys(logos).map((k) => `<a class="tool" href="${logos[k][2]}" target="_blank" rel="noreferrer">${logo(k)} ${logos[k][0]}</a>`))}</div><p class="notice">${tr("Les marques appartiennent à leurs titulaires. Les liens donnent accès aux fichiers d’origine, issus des sites et dépôts des projets, et de leurs profils officiels. Les illustrations ont été créées pour Atlas avec un outil de génération d’images. Les scénarios sont fictifs, les retours publiés sont identifiés et sourcés.", "Trademarks belong to their owners. Each link points to a source file from an official project website, repository or profile. Atlas illustrations were created with an image generation tool. Simulations are fictional. Published reports are labeled and linked to their sources.")}</p><details class="gap"><summary>${tr("Licences OFL de DM Sans et Fraunces", "DM Sans and Fraunces OFL licenses")}</summary><div class="footText">${e(licenses)}</div></details>`,
+    `<p>${tr("Les cas et données chiffrées sont des exemples pédagogiques. Les niveaux indiquent la difficulté des modules. Ils ne constituent pas une évaluation de tes compétences.", "The scenarios and figures are teaching examples. Levels describe module difficulty. They do not assess your skills.")}</p><div class="gap acc">${join(course.map((m) => `<details><summary>${m.title}${I("plus")}</summary><div class="ans">${refs(m)}</div></details>`))}</div><h3>${tr("Logos des technologies", "Technology logos")}</h3><div class="toolbox">${join(Object.keys(logos).map((k) => `<a class="tool" href="${logos[k][2]}" target="_blank" rel="noreferrer">${logo(k)} ${logos[k][0]}</a>`))}</div><p class="notice">${tr("Les marques appartiennent à leurs titulaires. Les liens donnent accès aux fichiers d’origine, issus des sites et dépôts des projets, et de leurs profils officiels. Les illustrations du parcours ont été créées avec un outil de génération d’images. Les paysages de l’agora et de la bibliothèque sont dessinés en SVG. Les scénarios sont fictifs, les retours publiés sont identifiés et sourcés.", "Trademarks belong to their owners. Each link points to a source file from an official project website, repository or profile. Course illustrations were created with an image generation tool. The agora and library landscapes are drawn in SVG. Simulations are fictional. Published reports are labeled and linked to their sources.")}</p><details class="gap"><summary>${tr("Licences OFL de DM Sans et Fraunces", "DM Sans and Fraunces OFL licenses")}</summary><div class="footText">${e(licenses)}</div></details>`,
   );
 }
 const key = (k) => `<i class="key" style="--k:${k}"></i>`;
@@ -925,7 +803,7 @@ function render() {
   railResize?.disconnect();
   Theatre.stop();
   if (modal.open) modal.close();
-  mode = "browse";
+  Study.stop();
   let [p, n] = (location.hash.slice(1) || "parcours").split("/"),
     t = pages.indexOf(p === "animations" ? "schemas" : p);
   header(Math.max(0, t));
@@ -937,21 +815,8 @@ function render() {
   else if (p === "terrain") fieldView(fieldCases[+n] ? +n : 0);
   else if (p === "journal") journal();
   else if (t === 1) labView(labs[+n] ? +n : 0);
-  else if (t === 2) {
-    qid =
-      n?.startsWith("q") && qs.find((o) => o.id === +n.slice(1))
-        ? +n.slice(1)
-        : -1;
-    topic = course[+n] ? +n : qid >= 0 ? qs.find((o) => o.id === qid).i : -1;
-    query = qid >= 0 ? qs.find((o) => o.id === qid).q : "";
-    filter = filters[0];
-    interviews();
-  } else if (t === 3) {
-    tid = terms.find((v) => v.id === +n)?.id ?? -1;
-    lexQ = terms.find((v) => v.id === tid)?.t || "";
-    lexTopic = -1;
-    lex();
-  } else home();
+  else if (t === 2 || t === 3) Study.open(t === 3, n);
+  else home();
   document.title =
     (p === "module" && course[+n]
       ? course[+n].title
@@ -1071,43 +936,24 @@ document.addEventListener("click", (ev) => {
     case "toquiz":
       moveTo($("#quiz"), "center");
       break;
-    case "filter":
-      filter = filters[n];
-      qid = -1;
-      qItems();
-      break;
-    case "resetQ":
-      go("entretiens");
-      break;
-    case "start":
-      start(matching());
-      break;
     case "reveal":
-      reveal();
+      Study.reveal();
       break;
     case "vote":
-      vote(n, +w);
-      break;
-    case "end":
-      qid = -1;
-      interviews();
-      scrollTo(0, 0);
+      Study.markQuestion(n, +w);
       break;
     case "review":
       modal.close();
-      filter = filters[2];
-      topic = -1;
-      query = "";
-      qid = -1;
-      header(2);
+      Theatre.stop();
+      railResize?.disconnect();
       try {
         history.replaceState(null, "", "#entretiens");
       } catch {}
-      interviews();
+      header(2);
+      document.title = names[2] + " | Atlas AI Engineering";
+      Study.open(false, undefined, true);
       scrollTo(0, 0);
-      break;
-    case "retry":
-      start(deck.filter((t) => state.votes[t.id] === filters[2]));
+      main.focus({ preventScroll: true });
       break;
     case "lab":
       go("labos/" + n);
@@ -1120,16 +966,6 @@ document.addEventListener("click", (ev) => {
 document.addEventListener("input", (ev) => {
   let b = ev.target;
   if (b.id == "search") hits(b.value);
-  if (b.id == "q") {
-    query = b.value;
-    qid = -1;
-    qItems();
-  }
-  if (b.id == "lex") {
-    lexQ = b.value;
-    tid = -1;
-    lexItems();
-  }
   if (b.matches("#settings input")) calc();
 });
 document.addEventListener("change", (ev) => {
@@ -1137,16 +973,6 @@ document.addEventListener("change", (ev) => {
   if (b.id == "level") {
     level = b.value;
     tiles();
-  }
-  if (b.id == "topic") {
-    topic = b.selectedIndex - 1;
-    qid = -1;
-    qItems();
-  }
-  if (b.id == "lexTopic") {
-    lexTopic = b.selectedIndex - 1;
-    tid = -1;
-    lexItems();
   }
   if (b.matches("#settings select")) calc();
 });
