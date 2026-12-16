@@ -1,10 +1,12 @@
 # Atlas AI Engineering
 
-[Ouvrir en français](https://vedric.github.io/atlas-ai-engineering/?lang=fr) · [Open in English](https://vedric.github.io/atlas-ai-engineering/?lang=en) · [Interactive attention demo](https://vedric.github.io/atlas-ai-engineering/?lang=en#animations/4) · [Payment incident exercise](https://vedric.github.io/atlas-ai-engineering/?lang=en#terrain/2)
+[Ouvrir en français](https://ai.atlaspath.dev/?lang=fr) · [Open in English](https://ai.atlaspath.dev/?lang=en) · [Interactive attention demo](https://ai.atlaspath.dev/?lang=en#schemas/4) · [Payment incident exercise](https://ai.atlaspath.dev/?lang=en#terrain/2)
 
 ![Atlas carrying a celestial sphere beside Mount Olympus](docs/assets/illustrations/olympus.webp)
 
 A French and English field guide to applied AI engineering, designed for engineers who need to explain decisions in production. Each of the nine modules pairs a figure from Greek mythology with a technical concept, a worked example and a decision under business constraints.
+
+Open the [interactive diagrams](https://ai.atlaspath.dev/#schemas) or [business cases](https://ai.atlaspath.dev/#terrain). The home carousel supports touch, trackpad, arrow controls and keyboard navigation. Existing links to the original nine diagrams remain valid. System motion preferences apply to transitions, diagrams and scrolling.
 
 ## What to try
 
@@ -67,7 +69,7 @@ python3 maintenance/test_releases.py
 
 Run `python3 maintenance/releases.py` to check GitHub release metadata before rebuilding the cache. Only stable numeric tags, repository names and publication dates from a fixed list can enter the journal. Missing, invalid or regressing data stops the refresh. Release notes are never inserted as application code. The weekly workflow verifies tests and refreshes the release snapshot when needed. Pull requests run with read-only permissions. The hosted edition has a separate editorial review for material curriculum changes. Keep both languages aligned by module ID, preserve existing deep links and compare the underlying numbers and sources. Check the original documentation before changing any claim.
 
-Use `worker.template` for cache policy changes. The worker takes over after the previous tabs are closed. To deploy another static copy, publish only the `docs/` directory, for example using [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Publishing a separate copy does not change the hosted edition.
+Use `worker.template` for cache policy changes. A complete installation waits for old tabs to close or for an explicit reload via the footer update button. Reloading discards unfinished exercises and drafts. The release checker compares the HTML entry point and every public file against the deployed revision. To deploy another static copy, publish only the `docs/` directory, for example using [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Publishing a separate copy does not change the hosted edition.
 
 ## Data and scope
 
