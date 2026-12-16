@@ -39,7 +39,7 @@ const { examples, pythonTokens, Cloud } = vm.runInNewContext(
   },
 );
 const engine = loadPython();
-test("The browser runs all nine samples with no host imports", async () => {
+test("The browser runs all fifteen samples with no host imports", async () => {
   const mod = await engine;
   assert.deepEqual(WebAssembly.Module.imports(mod), []);
   for (const x of examples) {
@@ -88,7 +88,7 @@ test("Tenant grants, reciprocal ranks and upper bounds on calls", () => {
       100 * (i + 1),
     );
 });
-test("Only the Python worker can compile Wasm in the standalone server", async (t) => {
+test("Only the interpreter worker can compile Wasm in the standalone server", async (t) => {
   const { makeServer } = await import("../server.mjs");
   const app = makeServer();
   await new Promise((resolve) => app.listen(0, "127.0.0.1", resolve));
@@ -105,4 +105,81 @@ test("Only the Python worker can compile Wasm in the standalone server", async (
   assert.match(worker, /script-src 'wasm-unsafe-eval'/);
   assert.match(worker, /connect-src 'self'/);
   assert.doesNotMatch(worker, /'unsafe-eval'/);
+});
+
+const studio = vm.runInNewContext(read("scripts/studio.js") + "; Studio", {
+  tr: (a) => a,
+  e: (s) => s.replaceAll("<", "&lt;"),
+});
+const loadEngine = vm.runInNewContext(
+  read("scripts/python-worker.js") + "; loadEngine",
+  {
+    self: {},
+    TextDecoder,
+    TextEncoder,
+    WebAssembly,
+    Blob,
+    Response,
+    crypto,
+    atob,
+    DecompressionStream,
+    fetch: async (path, opts) => {
+      assert.equal(opts.credentials, "omit");
+      assert.equal(opts.redirect, "error");
+      assert.match(
+        path,
+        /^\.\.\/assets\/(micropython|engine-js|engine-sql)\.txt$/,
+      );
+      return new Response(read(path.slice(3)));
+    },
+  },
+);
+for (const lang of Object.keys(studio.languages)) {
+  test(
+    lang + " solutions match all four datasets in fresh isolated instances",
+    async () => {
+      const mod = await loadEngine(lang);
+      assert.equal(WebAssembly.Module.imports(mod).length, 0);
+      assert.equal(studio.tasks.length, 6);
+      for (const task of studio.tasks) {
+        assert.equal(task.expected.length, 4);
+        studio.fixtures.forEach((rows, j) => {
+          const code = studio.pack(
+            lang,
+            studio.program(lang, task[lang]),
+            rows,
+          );
+          const r = execute(mod, code);
+          assert.equal(r.status, "done", r.text);
+          assert.equal(r.text.trim(), task.expected[j], task.name);
+        });
+      }
+    },
+  );
+}
+test("Free editors isolate runs, reject host access and escape highlighted source", async () => {
+  const js = await loadEngine("js"),
+    sql = await loadEngine("sql");
+  assert.equal(
+    execute(
+      js,
+      "console.log(typeof document, typeof fetch, typeof process)",
+    ).text.trim(),
+    "undefined undefined undefined",
+  );
+  assert.equal(execute(js, "console.log(6 * 7)").text.trim(), "42");
+  assert.equal(execute(js, "const x = ;").status, "error");
+  assert.equal(
+    execute(
+      sql,
+      "CREATE TABLE sample(id INTEGER); INSERT INTO sample VALUES (42); SELECT * FROM sample",
+    ).text.trim(),
+    "42",
+  );
+  assert.equal(execute(sql, "SELECT * FROM sample").status, "error");
+  assert.equal(execute(sql, "ATTACH ':memory:' AS other").status, "error");
+  assert.equal(execute(sql, "PRAGMA database_list").status, "error");
+  for (const lang of ["sql", "js"])
+    assert.doesNotMatch(studio.tokens(lang, "'<svg>'"), /<svg>/);
+  await assert.rejects(loadEngine("bad"));
 });
