@@ -4,17 +4,10 @@
 .head nav {
   gap: clamp(18px, 2.1vw, 36px);
 }
-.quickPaths,
 .jump {
   display: flex;
   align-items: stretch;
 }
-.quickPaths {
-  gap: clamp(18px, 3vw, 44px);
-  margin-top: 20px;
-  flex-wrap: wrap;
-}
-.quickPaths a,
 .jump a,
 .sceneNav,
 .picker,
@@ -26,24 +19,12 @@
   display: flex;
   align-items: center;
 }
-.quickPaths a {
-  font-weight: 700;
-  font-size: 0.98rem;
-  gap: 8px;
-  color: #374958;
-  padding: 6px 0;
-}
-.quickPaths svg,
 .jump svg {
   color: #bb461f;
 }
-.quickPaths a:hover,
 .versions a:hover,
 footer a:hover {
   color: #a53810;
-}
-.quickPaths + .sections {
-  margin-top: 23px;
 }
 .jump {
   gap: 14px;
@@ -230,7 +211,7 @@ footer a:hover {
     animation: riseAtlas 0.65s ease-out both;
   }
   #screen .draw line:not([stroke-dasharray]) {
-    animation: traceAtlas 1.65s both;
+    animation: traceAtlas 0.8s var(--ease) both;
   }
   #screen .draw rect {
     transform-box: fill-box;
@@ -494,9 +475,6 @@ footer a:hover {
   #screen svg {
     max-width: 495px;
   }
-  .quickPaths {
-    gap: 14px 24px;
-  }
   .script {
     padding: 24px;
   }
@@ -522,17 +500,6 @@ footer a:hover {
   }
   .navlink {
     font-size: 0.86rem;
-  }
-  .quickPaths {
-    justify-content: space-between;
-    gap: 10px 14px;
-  }
-  .quickPaths a {
-    font-size: 0.91rem;
-    gap: 6px;
-  }
-  .quickPaths a:last-child {
-    display: none;
   }
   .jump {
     flex-direction: column;
@@ -589,15 +556,6 @@ footer a:hover {
     width: 18px;
     height: 18px;
   }
-  .navlink:nth-child(3) {
-    font-size: 0;
-    gap: 0;
-  }
-  .navlink:nth-child(3):before {
-    content: "Labos";
-    font-size: clamp(0.75rem, 3.15vw, 0.88rem);
-    order: 3;
-  }
   .swatches {
     margin-top: 10px;
   }
@@ -621,35 +579,14 @@ footer a:hover {
   .head nav {
     grid-template-columns: 1fr 1.28fr 0.79fr 1.1fr 1fr;
   }
-  .quickPaths {
-    gap: 4px 10px;
-  }
-  .quickPaths a {
-    font-size: 0.85rem;
-  }
   .playrow {
     flex-wrap: wrap;
   }
 }
-@media (max-width: 489px) {
-  .navlink:nth-child(3) {
-    line-height: 0;
-    gap: 4px;
-  }
-  .navlink:nth-child(3):before {
-    line-height: 1.53;
-  }
-  .navlink:nth-child(3) svg {
-    order: 1;
-  }
-}
+
 @media (max-width: 350px) {
-  .navlink,
-  .navlink:nth-child(3):before {
+  .navlink {
     font-size: 0.72rem;
-  }
-  .navlink:nth-child(3) {
-    font-size: 0;
   }
   .playrow {
     display: grid;
@@ -827,11 +764,7 @@ footer a:hover {
     font-size: 0.85rem;
   }
 }
-@media (max-width: 489px) {
-  html[lang="en"] .navlink:nth-child(3):before {
-    content: "Labs";
-  }
-}
+
 @media (max-width: 365px) {
   .right {
     gap: 0;
@@ -845,5 +778,883 @@ footer a:hover {
   }
   .brand {
     font-size: 1.5rem;
+  }
+}
+
+/* The first fold: a light ink drawing over the existing night sky. */
+:root {
+  --ease: cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+.constellation {
+  position: absolute;
+  pointer-events: none;
+  right: 5.5%;
+  top: 1%;
+  width: 17%;
+  color: #ffe7b0;
+  opacity: 0.85;
+}
+.underline {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--hot);
+  border-radius: 3px;
+  transform-origin: left;
+}
+.navlink:has(.underline)::after,
+.briefNav {
+  display: none;
+}
+.navlink {
+  white-space: nowrap;
+  min-width: 0;
+}
+main,
+.guideBody,
+.stageIntro > div,
+.modHero > div,
+.labgrid > *,
+.reels a > span {
+  min-width: 0;
+}
+h1,
+h2,
+.guide h3 {
+  text-wrap: balance;
+}
+.hero h1 {
+  white-space: nowrap;
+}
+.hero p,
+.stageIntro p,
+.modHero p {
+  text-wrap: pretty;
+}
+button,
+a,
+summary,
+input,
+select {
+  scroll-margin-block: 14px;
+}
+#results .chartBar {
+  overflow: hidden;
+}
+.chartBar i {
+  transform-origin: left center;
+}
+body:has(dialog[open]) {
+  scrollbar-gutter: stable;
+}
+@media (min-height: 670px) and (min-width: 931px) {
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    box-shadow: 0 3px 18px #192c3807;
+  }
+  html {
+    scroll-padding-top: 90px;
+  }
+  .workshop {
+    scroll-margin-top: 12px;
+  }
+  .skip:focus {
+    z-index: 6;
+  }
+}
+@media (min-width: 751px) and (max-width: 950px) {
+  .hero:before {
+    background-size: cover;
+    background-position: 72% top;
+  }
+  .hero:after {
+    background: linear-gradient(
+      90deg,
+      #fbf0e2 2%,
+      #fbf0e2f5 34%,
+      #fbf0e2b8 45%,
+      transparent 65%
+    );
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 5.25vw, 3rem);
+  }
+  .hero p {
+    width: 45%;
+    font-size: 1rem;
+  }
+  .hero .facts {
+    gap: 12px;
+    font-size: 0.84rem;
+  }
+  .constellation {
+    right: 1%;
+    top: 3%;
+    width: 17%;
+  }
+}
+@media (min-width: 931px) and (max-width: 1290px) {
+  .head {
+    gap: 1.55vw;
+  }
+  .head nav {
+    gap: 1.5vw;
+  }
+  .right {
+    gap: 7px;
+  }
+  .navlink {
+    font-size: 0.92rem;
+  }
+}
+@media (max-width: 1090px) {
+  .navlink .briefNav {
+    display: block;
+  }
+  .longNav {
+    display: none;
+  }
+}
+@media (max-width: 750px) {
+  .constellation {
+    top: auto;
+    bottom: 26%;
+    right: 5%;
+    width: 27%;
+  }
+  .hero h1 {
+    font-size: clamp(1.95rem, 9.3vw, 3rem);
+  }
+  .right .square,
+  .right .avatar,
+  .language {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  .language,
+  .right .avatar {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 590px) {
+  .constellation {
+    bottom: 38%;
+    right: 7%;
+    width: 31%;
+  }
+}
+@media (max-width: 489px) {
+  .head nav {
+    display: flex;
+    gap: 3px;
+    justify-content: space-between;
+  }
+  .navlink {
+    flex: 1 0 auto;
+    min-height: 56px;
+    font-size: clamp(0.71rem, 3.15vw, 0.865rem);
+    line-height: 1.3;
+  }
+  .navlink svg {
+    width: 19px;
+    height: 19px;
+  }
+  .head .brand {
+    gap: 6px;
+  }
+  .head .right {
+    gap: 3px;
+  }
+  .right .square,
+  .right .avatar,
+  .language {
+    width: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    height: 38px;
+  }
+  input:not([type="range"]),
+  select {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 360px) {
+  .head .brand {
+    font-size: 1.4rem;
+  }
+  .brand svg {
+    width: 30px;
+  }
+  .head .right {
+    gap: 0;
+  }
+  .navlink {
+    font-size: 0.69rem;
+  }
+  .head nav {
+    gap: 1px;
+  }
+  .hero .btn {
+    font-size: 0.87rem;
+  }
+}
+@media (max-width: 330px) {
+  .navlink {
+    font-size: 0.65rem;
+  }
+  .hero h1 {
+    font-size: 1.85rem;
+  }
+}
+/* An editorial shelf with a native pan gesture and keyboard navigation. */
+.showcase {
+  margin-top: 22px;
+}
+.showHead,
+.showTabs,
+.arrows,
+.showAll,
+.guideAction {
+  display: flex;
+  align-items: center;
+}
+.showHead {
+  gap: 24px;
+  margin-bottom: 12px;
+}
+.showTabs {
+  gap: 24px;
+  margin-right: auto;
+}
+.showTab,
+.showAll {
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--dim);
+  position: relative;
+}
+.showTab {
+  font-size: 1.02rem;
+}
+.showTab::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--hot);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.showTab[aria-pressed="true"] {
+  color: var(--ink);
+}
+.showTab[aria-pressed="true"]::after {
+  transform: scaleX(1);
+}
+.showAll {
+  font-size: 0.91rem;
+  gap: 8px;
+  color: #a33c18;
+}
+.arrows {
+  gap: 8px;
+}
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #c7cdcc;
+  background: white;
+  border-radius: 50%;
+}
+.arrows button:disabled {
+  opacity: 0.42;
+}
+.guides,
+.guideGrid {
+  --g: 16px;
+  display: grid;
+  gap: var(--g);
+}
+.guides {
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * var(--g)) / 3);
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  position: relative;
+  padding: 4px 0;
+  border-radius: 17px;
+}
+.guides::-webkit-scrollbar {
+  display: none;
+}
+.guides:focus-visible {
+  outline: 2px solid #337dc5;
+  outline-offset: 4px;
+}
+.guideGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 26px;
+}
+.guide {
+  scroll-snap-align: start;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  isolation: isolate;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  overflow: hidden;
+  padding: clamp(17px, 1.7vw, 25px);
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 86% 22%, #ffffff10, transparent 58%),
+    linear-gradient(122deg, #08142140, transparent 90%), var(--sea);
+}
+.guide:focus-visible {
+  outline: 3px solid #ffd993;
+  outline-offset: -5px;
+}
+.guideBody {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+}
+.guide small {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+  font-weight: 700;
+  color: #ffdaa4;
+}
+.guide h3 {
+  font:
+    400 clamp(1.39rem, 1.83vw, 1.8rem) / 1.07 FR,
+    Georgia,
+    serif;
+  letter-spacing: -0.036em;
+  color: white;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.guide p {
+  color: #f4f3ef;
+  font-size: 0.95rem;
+  line-height: 1.38;
+  margin: 0;
+}
+.guideAction {
+  margin-top: auto;
+  padding-top: 12px;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.guide .mini,
+.guide img {
+  width: 100%;
+  max-width: 132px;
+  height: auto;
+  justify-self: end;
+}
+.guide img {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #fff8ee;
+  border: 3px solid #ffdb9c;
+}
+.guide .mini {
+  color: #ffefcd;
+}
+.ruler {
+  margin-top: 10px;
+  background: #dfe0da;
+  height: 2px;
+  overflow: hidden;
+}
+.ruler i {
+  display: block;
+  background: var(--hot);
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+}
+.showcase + .bridge {
+  margin-top: 18px;
+  border-top: 0;
+}
+@media (max-width: 1040px) {
+  .guides {
+    grid-auto-columns: calc((100% - var(--g)) / 2);
+  }
+  .guideGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guide h3 {
+    font-size: 1.53rem;
+  }
+}
+@media (max-width: 700px) {
+  .showcase {
+    margin-top: 15px;
+  }
+  .showHead {
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .showTabs {
+    gap: 18px;
+  }
+  .guides,
+  .guideGrid {
+    --g: 12px;
+  }
+  .guides {
+    grid-auto-columns: min(89%, 385px);
+  }
+  .guideGrid {
+    grid-template-columns: 1fr;
+  }
+  .guide {
+    padding: 21px 19px;
+    min-height: 158px;
+  }
+  .guide h3 {
+    font-size: 1.48rem;
+  }
+  .guide small {
+    font-size: 0.68rem;
+  }
+  .arrows {
+    gap: 6px;
+  }
+  .arrows button {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 525px) {
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 18px;
+  }
+  .showHead {
+    display: contents;
+  }
+  .showTabs {
+    grid-row: 1;
+    grid-column: 1/-1;
+    margin-bottom: 6px;
+  }
+  .showTab {
+    font-size: 0.96rem;
+  }
+  .showAll {
+    grid-row: 3;
+    grid-column: 2;
+    min-height: 44px;
+    margin-top: 6px;
+  }
+  .arrows {
+    grid-row: 3;
+    grid-column: 1;
+    margin-top: 6px;
+  }
+  .guides {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .ruler {
+    grid-row: 4;
+    grid-column: 1/-1;
+    margin-top: 6px;
+  }
+  .showcase + .bridge {
+    margin-top: 7px;
+  }
+}
+@media (max-width: 360px) {
+  .guide {
+    padding: 16px;
+    grid-template-columns: minmax(0, 1fr) 26%;
+  }
+  .guide h3 {
+    font-size: 1.34rem;
+  }
+  .guide small {
+    font-size: 0.65rem;
+  }
+  .guideAction {
+    font-size: 0.8rem;
+  }
+}
+/* Keep the playhead legible without taking space from the chart. */
+.segments button {
+  position: relative;
+}
+.segments button.timed::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 2.5px) 0 auto;
+  height: 5px;
+  border-radius: 4px;
+  background: #ffc378;
+  transform-origin: left;
+}
+.stageIntro h1 {
+  overflow-wrap: anywhere;
+}
+.playrow {
+  flex-wrap: wrap;
+}
+.playrow .btn {
+  white-space: nowrap;
+}
+.playrow button:not(.btn) {
+  width: 44px;
+}
+.playrow select {
+  min-height: 44px;
+}
+.sceneNav .picker {
+  min-width: 0;
+}
+.stageIntro img,
+.modHero img,
+.tileArt {
+  mix-blend-mode: multiply;
+}
+@media (max-width: 650px) {
+  .stageIntro .over {
+    font-size: 0.73rem;
+  }
+  .stageIntro h1 {
+    font-size: clamp(1.45rem, 6.1vw, 1.9rem);
+  }
+  .stageIntro p {
+    line-height: 1.48;
+  }
+  .stageIntro img {
+    margin-top: 6px;
+  }
+  .sceneNav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sceneNav select {
+    max-width: 100%;
+  }
+}
+@media (max-width: 395px) {
+  .playrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px 44px;
+    gap: 7px;
+  }
+  .playrow select {
+    grid-column: 1/-1;
+    width: 100%;
+    font-size: 1rem;
+  }
+}
+
+/* One-shot cues. No global scroll handler and no hidden content on failure. */
+@keyframes liftIn {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes guideIn {
+  from {
+    opacity: 0.1;
+    translate: 12px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes lineIn {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes gleam {
+  0%,
+  100% {
+    opacity: 0.35;
+    scale: 0.65;
+  }
+  40% {
+    opacity: 1;
+    scale: 1.25;
+  }
+}
+@keyframes skies {
+  from {
+    scale: 1.04;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes pulseMark {
+  0% {
+    scale: 1;
+  }
+  40% {
+    scale: 1.25;
+    rotate: -6deg;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes elapsed {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero:before {
+    animation: skies 1.65s var(--ease);
+    transform-origin: 75% 42%;
+  }
+  .hero > :not(.constellation) {
+    animation: liftIn 0.56s var(--ease) backwards;
+  }
+  .hero h1 {
+    animation-delay: 55ms;
+  }
+  .hero p {
+    animation-delay: 110ms;
+  }
+  .hero .facts {
+    animation-delay: 165ms;
+  }
+  .hero .btn {
+    animation-delay: 220ms;
+  }
+  .constellation > path,
+  .arrived .mini .ink {
+    stroke-dasharray: 1;
+    animation: lineIn 1.25s 0.18s var(--ease) backwards;
+  }
+  .constellation g path {
+    animation: gleam 1.8s calc(0.24s * var(--i)) ease-in-out 2;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .arrived,
+  .modHero,
+  .intro,
+  .stageIntro,
+  .trainer,
+  .sceneNav {
+    animation: liftIn 0.44s var(--ease) var(--delay, 0ms) backwards;
+  }
+  .guides .guide.arrived {
+    animation-name: guideIn;
+  }
+  .guide.arrived .foil {
+    animation: fadeIn 0.6s 0.35s ease backwards;
+  }
+  .showTab:after,
+  .guideAction svg,
+  .guide .mini,
+  .guide img,
+  .tileArt,
+  .emblemLink svg,
+  .jump svg,
+  .btn svg,
+  .reels img,
+  .brand svg,
+  .navlink svg,
+  summary svg {
+    transition: transform 0.32s var(--ease);
+  }
+  .showTab:after {
+    transition-duration: 0.24s;
+  }
+  .saved svg,
+  .step.on svg,
+  .opt.on svg {
+    animation: pulseMark 0.35s var(--ease);
+  }
+  button:enabled:active,
+  .language:active,
+  .btn:active,
+  .guide:active,
+  .jump a:active,
+  .mythCard:active,
+  .tile:has(h3 a:active) {
+    transform: scale(0.977);
+    transition-duration: 80ms;
+  }
+  .response,
+  #verdict > h2,
+  #verdict > p,
+  .trainer #corr:not(:empty),
+  #sampleOut:not([hidden]),
+  #caption h2,
+  #caption p,
+  #predictionResult p,
+  #stepDetail strong,
+  .ans,
+  dialog[open] .inside {
+    animation: liftIn 0.28s var(--ease);
+  }
+  .segments button:after {
+    transition: background 0.22s;
+  }
+  .segments button.timed::before {
+    animation: elapsed var(--pace) linear;
+  }
+  dialog[open] {
+    animation: liftIn 0.24s var(--ease);
+  }
+  dialog[open]::backdrop {
+    animation: fadeIn 0.25s ease;
+  }
+  .modalhead {
+    animation: fadeIn 0.2s ease;
+  }
+  @supports (interpolate-size: allow-keywords) and
+    selector(details::details-content) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 0.27s var(--ease),
+        content-visibility 0.27s allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    body:before {
+      content: "";
+      position: fixed;
+      z-index: 6;
+      inset: 0 0 auto;
+      pointer-events: none;
+      height: 3px;
+      background: var(--hot);
+      transform-origin: left;
+      transform: scaleX(0);
+      animation: elapsed linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .arrows button:enabled:hover {
+    color: white;
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .showTab:hover,
+  .showAll:hover {
+    color: var(--hot);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .guide:hover .mini,
+  .guide:hover img {
+    transform: scale(1.06) rotate(-3deg);
+  }
+  .guide:hover .guideAction svg,
+  .jump a:hover svg,
+  .hero .btn:hover svg {
+    transform: translateX(4px);
+  }
+  .tile:hover .tileArt,
+  .reels a:hover img {
+    transform: translateY(-2px) rotate(-3deg) scale(1.05);
+  }
+  .brand:hover svg,
+  .navlink:hover svg {
+    transform: translateY(-2px);
+  }
+  .emblemLink:hover svg {
+    transform: rotate(90deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .tile:hover,
+  .btn:hover {
+    transform: none;
+  }
+  .segments button.timed::before {
+    content: none;
+  }
+}
+#refreshAtlas[hidden] {
+  display: none;
+}
+#refreshAtlas {
+  color: #b03b13;
+  font-weight: 700;
+}
+#screen:focus-visible {
+  outline: 2px solid #ffc378;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .progressPanel .progress i,
+  .trainer .progress i {
+    transform-origin: left;
+    animation: elapsed 0.55s var(--ease);
+  }
+  #verdict .example,
+  .step.on + .step:before {
+    animation: fadeIn 0.34s ease;
+  }
+  .guide:hover .guideAction svg,
+  .showAll:hover svg {
+    transition: transform 0.28s var(--ease);
   }
 }

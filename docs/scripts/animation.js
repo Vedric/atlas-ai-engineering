@@ -507,6 +507,7 @@ const Theatre = (() => {
     value = choices ? max : v;
     return `<div class="tune"><label for="tune">${title}<output id="amount"></output></label>${choices ? `<select id="tune">${options.map((t, i) => `<option value="${i}" ${i === value ? "selected" : ""}>${t}</option>`).join("")}</select>` : `<input type="range" id="tune" value="${v}" min="${options}" max="${max}" step="${step}">`}</div>`;
   }
+  let lastFrame = -1;
   function draw(direct = false) {
     const scene = scenes[film],
       [svg, items, headline, sub] = drawers[film](value);
@@ -516,26 +517,38 @@ const Theatre = (() => {
     $("#screen").innerHTML =
       `<svg role="img" aria-label="${e(headline)}. ${e(sub)}" viewBox="0 0 420 224">${svg}</svg><div class="swatches">${items.map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join("")}</div>`;
     $("#finding").innerHTML = `<strong>${headline}</strong><p>${sub}</p>`;
-    $("#caption").innerHTML =
-      `<div class="over">${tr("Étape", "Step")} ${frame + 1} ${tr("sur 4", "of 4")}</div><h2>${name}</h2><p>${copy}</p>`;
+    // A slider updates the graphic, without rebuilding the narration at every tick.
+    const changed = lastFrame !== frame;
+    if (changed) {
+      lastFrame = frame;
+      $("#caption").innerHTML =
+        `<div class="over">${tr("Étape", "Step")} ${frame + 1} ${tr("sur 4", "of 4")}</div><h2>${name}</h2><p>${copy}</p>`;
+    }
     if (!Array.isArray(scene.control[1])) {
       $("#amount").textContent = fmt(value) + scene.control[5];
       $("#tune").setAttribute("aria-valuetext", $("#amount").textContent);
     }
+    if (direct && !changed) return;
     all("[data-frame]", (btn, j) => {
       btn.setAttribute("aria-pressed", j === frame);
       btn.classList.toggle("filled", j <= frame);
+      btn.classList.toggle("timed", Boolean(clock) && frame === j);
+      btn.style.setProperty("--pace", speed + "ms");
     });
     $("#prev").disabled = frame === 0;
     $("#next").disabled = frame === 3;
     playLabel();
   }
   function playLabel() {
-    if ($("#playFilm"))
-      $("#playFilm").innerHTML = clock
+    const playButton = $("#playFilm");
+    const status = clock ? "pause" : frame === 3 ? "replay" : "play";
+    if (playButton && playButton.dataset.mode !== status) {
+      playButton.dataset.mode = status;
+      playButton.innerHTML = clock
         ? "Pause"
         : I(frame === 3 ? "repeat" : "play", 16) +
           (frame === 3 ? tr("Rejouer", "Replay") : tr("Lecture", "Play"));
+    }
   }
   let tween = 0;
   function predict(choice) {
@@ -599,12 +612,13 @@ const Theatre = (() => {
       $("#caption")?.setAttribute("aria-live", "polite");
     }
     const result = $("#predictionResult");
-    if (result) {
+    if (result?.textContent) {
       result.textContent = "";
       all("[data-prediction]", (button) =>
         button.setAttribute("aria-pressed", "false"),
       );
     }
+    $(".segments .timed")?.classList.remove("timed");
     clearInterval(clock);
     clock = null;
     playLabel();
@@ -628,21 +642,22 @@ const Theatre = (() => {
     draw();
   }
   function view(i) {
+    lastFrame = -1;
     film = i;
     frame = 0;
     const scene = scenes[i];
-    main.innerHTML = `<div class="sceneNav"><a href="#module/${i}" class="link">${I("book", 18)}${course[i].title}</a><label class="picker">${tr("Animation", "Animation")}<select aria-label="${tr("Choisir une animation", "Select an animation")}" id="scenePicker">${scenes.map((s, j) => `<option value="${j}" ${i === j ? "selected" : ""}>${course[j].title}</option>`).join("")}</select></label></div>
- <div class="stageIntro"><img src="${art[i]}" alt=""><div><span class="over">${myth[i][0]}</span><h1>${scene.title}</h1><p>${scene.lead}</p></div></div>
+    main.innerHTML = `<div class="sceneNav"><a href="#schemas" class="link">${I("back", 18)}${tr("Tous les schémas", "All diagrams")}</a><label class="picker">${tr("Schéma", "Diagram")}<select aria-label="${tr("Choisir un schéma interactif", "Choose an interactive diagram")}" id="scenePicker">${scenes.map((s, j) => `<option value="${j}" ${i === j ? "selected" : ""}>${course[j].title}</option>`).join("")}</select></label></div>
+ <div class="stageIntro"><img src="${art[i]}" alt=""><div><span class="over">${myth[i][0]} · ${diagrams[i][+EN]}</span><h1>${scene.title.replace(/ \?$/, "\u00a0?")}</h1><p>${scene.lead}</p></div></div>
  <div class="player"><div class="slate"><div id="screen"></div>
  <div class="controlbar"><div class="segments">${scene.steps.map(([name], j) => `<button data-frame="${j}" aria-label="${tr("Étape", "Step")} ${j + 1}, ${name}"></button>`).join("")}</div>
  <div class="playrow"><button id="playFilm" class="btn"></button><button id="prev" aria-label="${tr("Étape précédente", "Previous step")}">${I("back")}</button><button id="next" aria-label="${tr("Étape suivante", "Next step")}">${I("chev")}</button><select id="pace" aria-label="${tr("Vitesse de lecture", "Playback speed")}"><option value="10000">${tr("Lente", "Slow")}</option><option value="6500" selected>${tr("Normale", "Normal")}</option><option value="3800">${tr("Rapide", "Fast")}</option></select></div></div></div>
  <div class="script"><div id="caption" aria-live="polite"></div>${controlHtml(scene.control)}<div id="finding" aria-live="polite"></div></div></div>
  ${predictPanel(i)}<div class="stageFoot"><p><em>* <strong>${tr("Limites de la simulation.", "Simulation limits.")} </strong>${scene.limit}</em></p>${refs({ refs: [scene.ref] })}</div>
- <div class="act"><a href="#terrain/${i}" class="btn">${I("flow", 18)}${tr("Prendre une décision", "Make a decision")}</a><a href="#labos/${course[i].lab}" class="btn soft">${I("lab", 18)}${tr("Laboratoire", "Lab")}</a></div>
- <h2 class="gap">${tr("Toutes les animations", "All animations")}</h2><div class="reels">${scenes.map((s, j) => `<a href="#animations/${j}" ${i === j ? 'aria-current="page"' : ""}><img src="${art[j]}" alt=""><span><small>${course[j].title}</small>${s.title}</span></a>`).join("")}</div>`;
+ <div class="act"><a href="#module/${i}" class="btn soft">${I("book", 18)}${course[i].title}</a><a href="#terrain/${i}" class="btn">${I("flow", 18)}${tr("Prendre une décision", "Make a decision")}</a><a href="#labos/${course[i].lab}" class="btn soft">${I("lab", 18)}${tr("Laboratoire", "Lab")}</a></div>
+ <h2 class="gap">${tr("Tous les schémas interactifs", "All interactive diagrams")}</h2><div class="reels">${scenes.map((s, j) => `<a href="#schemas/${j}" ${i === j ? 'aria-current="page"' : ""}><img src="${art[j]}" alt=""><span><small>${course[j].title}</small>${s.title}</span></a>`).join("")}</div>`;
     speed = 6500;
     all("[data-prediction]", (b, j) => (b.onclick = () => predict(j)));
-    $("#scenePicker").onchange = (ev) => go("animations/" + ev.target.value);
+    $("#scenePicker").onchange = (ev) => go("schemas/" + ev.target.value);
     $("#playFilm").onclick = play;
     $("#pace").onchange = (ev) => {
       speed = +ev.target.value;
@@ -658,13 +673,30 @@ const Theatre = (() => {
     $("#prev").onclick = () => seek(Math.max(0, frame - 1));
     $("#next").onclick = () => seek(Math.min(3, frame + 1));
     all("[data-frame]", (btn, j) => (btn.onclick = () => seek(j)));
-    $("#tune").oninput = (ev) => {
+    $("#screen").setAttribute("tabindex", "0");
+    $("#screen").setAttribute("role", "group");
+    $("#screen").setAttribute(
+      "aria-label",
+      tr(
+        "Schéma. Utilise les flèches gauche et droite pour changer d’étape.",
+        "Diagram. Use the left and right arrow keys to change steps.",
+      ),
+    );
+    $("#screen").onkeydown = (ev) => {
+      if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") {
+        ev.preventDefault();
+        seek(
+          Math.max(0, Math.min(3, frame + (ev.key === "ArrowLeft" ? -1 : 1))),
+        );
+      }
+    };
+    const tune = $("#tune");
+    tune.addEventListener("input", (ev) => {
       stop();
       value = +ev.target.value;
       frame = 3;
       draw(true);
-    };
-    $("#tune").onchange = $("#tune").oninput;
+    });
     draw();
   }
   document.addEventListener("visibilitychange", () => {

@@ -22,6 +22,9 @@ const types = {
 };
 const headers = {
   "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Resource-Policy": "same-origin",
   "Referrer-Policy": "no-referrer",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   "Content-Security-Policy":
@@ -64,6 +67,8 @@ function loadFiles(folder, prefix = "", files = new Map()) {
 
 export function makeServer() {
   const files = loadFiles(root);
+  // A partial release must not pass the container health check.
+
   for (const name of [
     "/index.html",
     "/sw.js",
@@ -72,6 +77,14 @@ export function makeServer() {
     "/scripts/locale.js",
     "/scripts/english.js",
     "/scripts/practice.js",
+    "/scripts/animation.js",
+    "/scripts/metrics.js",
+    "/scripts/scenes.js",
+    "/scripts/field.js",
+    "/scripts/offline.js",
+    "/scripts/releases.js",
+    "/manifest.webmanifest",
+    "/theatre.css",
     "/style.css",
   ]) {
     if (!files.has(name)) throw new Error("Missing required asset " + name);

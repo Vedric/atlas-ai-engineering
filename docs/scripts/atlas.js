@@ -16,6 +16,8 @@ const $ = (q) => document.querySelector(q),
       .trim(),
   all = (q, fn) => document.querySelectorAll(q).forEach(fn);
 const glyph = {
+  arrow: "M3 12h17m-6-6 6 6-6 6",
+  diagram: "M3 20h18M5 17V9m7 8v-5m7 5V6M4 5l8 3 8-6",
   book: "M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15",
   lab: "M9 3h6M10 3v7L3.8 19Q3 21 5 21h14q2 0 1.2-2L14 10V3M7 15h10",
   msg: "M9 17H5l-3 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v2M12 10h8a2 2 0 0 1 2 2v10l-3-3h-7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2Z",
@@ -49,10 +51,10 @@ const names = [
     tr("Laboratoires", "Labs"),
     tr("Entretiens", "Interviews"),
     tr("Lexique", "Glossary"),
-    "Animations",
+    tr("Schémas interactifs", "Interactive diagrams"),
   ],
-  pages = ["parcours", "labos", "entretiens", "lexique", "animations"],
-  navI = ["book", "lab", "msg", "library", "play"],
+  pages = ["parcours", "labos", "entretiens", "lexique", "schemas"],
+  navI = ["book", "lab", "msg", "library", "diagram"],
   colors = [
     "#2a50be",
     "#dc4826",
@@ -232,12 +234,36 @@ function logo(k) {
   return `<img class="${["ml", "learn"].includes(k) ? "wide" : ""}" src="${src}" alt="${label}" title="${label}">`;
 }
 function header(p) {
+  const prior = $("#nav [aria-current]")?.getBoundingClientRect();
+  const brief = [
+    names[0],
+    tr("Labos", "Labs"),
+    names[2],
+    names[3],
+    tr("Schémas", "Diagrams"),
+  ];
   $("#nav").innerHTML = join(
     [0, 4, 1, 2, 3].map(
       (i) =>
-        `<a class="navlink" aria-label="${names[i]}" ${i == p ? 'aria-current="page"' : ""} href="#${pages[i]}">${I(navI[i], 18)}${names[i]}</a>`,
+        `<a class="navlink" aria-label="${names[i]}" ${i == p ? 'aria-current="page"' : ""} href="#${pages[i]}">${I(navI[i], 18)}${names[i] === brief[i] ? names[i] : `<span class="longNav">${names[i]}</span><span class="briefNav">${brief[i]}</span>`}</a>`,
     ),
   );
+  const current = $("#nav [aria-current]");
+  if (prior && current?.animate && !reduced()) {
+    const rect = current.getBoundingClientRect();
+    const marker = document.createElement("i");
+    marker.className = "underline";
+    current.append(marker);
+    marker.animate(
+      [
+        {
+          transform: `translateX(${prior.left - rect.left}px) scaleX(${prior.width / (rect.width || 1)})`,
+        },
+        { transform: "none" },
+      ],
+      { duration: 330, easing: "cubic-bezier(.2,.8,.2,1)" },
+    ).onfinish = () => marker.remove();
+  }
   $("#right").innerHTML =
     `<a class="language" href="?lang=${tr("en", "fr")}${e(location.hash)}" hreflang="${tr("en", "fr")}" lang="${tr("en", "fr")}" aria-label="${tr("View in English", "Voir en français")}" title="${tr("View in English", "Voir en français")}">${tr("EN", "FR")}</a>` +
     iconBtn(
@@ -262,17 +288,293 @@ const levels = [
   tr("Terminés", "Completed"),
   tr("Favoris", "Bookmarked"),
 ];
+// Content starts visible. Only animate on entry, then stop observing it.
+const reduced = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+let railResize;
+const entrances =
+  "IntersectionObserver" in window
+    ? new IntersectionObserver((entries, watcher) => {
+        let order = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          watcher.unobserve(entry.target);
+          if (reduced() || entry.boundingClientRect.bottom < 0) continue;
+          entry.target.style.setProperty(
+            "--delay",
+            Math.min(3, order++) * 48 + "ms",
+          );
+          entry.target.classList.add("arrived");
+        }
+      })
+    : null;
+function revealOnScroll(root = main) {
+  if (!entrances || reduced()) return;
+  root
+    .querySelectorAll(
+      ".guide,.tile,.stack>.panel,.stack>.acc,.report,.player,.predict,.fieldgrid>.panel,.reels a,.labgrid>.panel,.versions a",
+    )
+    .forEach((el) => entrances.observe(el));
+}
+function moveTo(el, block = "start") {
+  el.scrollIntoView({ block, behavior: reduced() ? "instant" : "smooth" });
+}
+function sky() {
+  return `<svg class="constellation" aria-hidden="true" viewBox="0 0 160 110" fill="none">
+    <path stroke="currentColor" opacity=".48" stroke-width=".7" pathLength="1" d="M22 73L50 35L89 49L113 15L138 39L111 88L89 49"/>
+    ${[
+      [22, 73],
+      [50, 35],
+      [89, 49],
+      [113, 15],
+      [138, 39],
+      [111, 88],
+    ]
+      .map(
+        ([x, y], i) =>
+          `<g transform="translate(${x} ${y})"><path fill="currentColor" style="--i:${i}" d="M0 -7L1 -1L6 0L1 1L0 7L-1 1L-6 0L-1 -1Z"/></g>`,
+      )
+      .join("")}
+  </svg>`;
+}
+
+// Each miniature describes a different mechanism, with no background timer.
+const diagrams = [
+  [
+    "Similarité cosinus",
+    "Cosine similarity",
+    "#173e58",
+    "M9 85H103M17 85A39 39 0 0 1 95 85M56 34V94",
+    "M56 85H95M56 85L79 53.5",
+    "M79 54V85",
+    79,
+    54,
+  ],
+  [
+    "Fidélité aux sources",
+    "Grounding in evidence",
+    "#15534e",
+    "M15 20H68V94H15ZM25 34H58M25 47H52M25 60H45M25 73H40",
+    "M71 50A20 20 0 1 1 70.9 50M85 84L101 100",
+    "M62 70L68 76L79 64",
+    74,
+    71,
+  ],
+  [
+    "Idempotence",
+    "Idempotency",
+    "#703829",
+    "M10 28H28Q39 28 39 40V72Q39 84 28 84H10M68 56H98",
+    "M10 28H26Q36 28 39 40L42 46Q47 56 60 56H95M10 84H26Q36 84 39 72L42 66Q47 56 60 56",
+    "M86 46L96 56L86 66",
+    10,
+    28,
+  ],
+  [
+    "Seuil de classification",
+    "Classification threshold",
+    "#2f4569",
+    "M14 19V94H103M15 44H102M15 69H102",
+    "M23 32L39 49L51 39L65 73L80 57L95 85",
+    "M15 58H101",
+    65,
+    73,
+  ],
+  [
+    "Attention",
+    "Attention",
+    "#544066",
+    "M17 56L80 21M17 56H80M17 56L80 91M83 11V101",
+    "M17 56L80 21M17 56H80M17 56L80 91",
+    "M82 21H90M82 56H102M82 91H87",
+    17,
+    56,
+  ],
+  [
+    "Rang LoRA",
+    "LoRA rank",
+    "#24514b",
+    "M12 27H49V84H12ZM23 27V84M36 27V84M12 46H49M12 65H49",
+    "M62 28H71V84H62ZM78 28H103V37H78Z",
+    "M85 55H97M91 49V61",
+    54,
+    56,
+  ],
+  [
+    "Mémoire GPU",
+    "GPU memory",
+    "#6a3d25",
+    "M12 25H100V87H12ZM23 17V25M42 17V25M61 17V25M80 17V25M23 87V95M42 87V95M61 87V95M80 87V95",
+    "M24 39H86M24 56H72M24 73H52",
+    "M82 32V80",
+    88,
+    73,
+  ],
+  [
+    "Contrôle d’accès",
+    "Access control",
+    "#253d5e",
+    "M55 11L98 28V56Q98 82 55 103Q13 82 13 56V28Z",
+    "M55 21L88 34V56Q88 76 55 92Q23 76 23 56V34Z",
+    "M40 55L51 66L72 43",
+    55,
+    21,
+  ],
+  [
+    "Chemin critique",
+    "Critical path",
+    "#154d50",
+    "M13 21V96M35 21V96M56 21V96M78 21V96M100 21V96",
+    "M13 30H90M22 48H49M22 65H64M64 82H90",
+    "M64 50V90",
+    64,
+    65,
+  ],
+];
+
+function preview(i) {
+  const [, , , grid, line, accent, x, y] = diagrams[i];
+  return `<svg class="mini" aria-hidden="true" viewBox="0 0 112 112" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="56" cy="56" r="52" stroke-dasharray="1 6" opacity=".36"/>
+    <path d="${grid}" opacity=".45" stroke-width="1.5"/>
+    <path class="ink" d="${line}" pathLength="1" stroke-width="${[4, 6, 8].includes(i) ? 4 : 2.6}"/>
+    <path class="foil" d="${accent}" stroke="#ffce88" stroke-width="2.8" ${[0, 3, 6, 8].includes(i) ? 'stroke-dasharray="3 5"' : ""}/>
+    <circle cx="${x}" cy="${y}" r="4" fill="#ffce88" stroke="none"/>
+  </svg>`;
+}
+function guideCards(cases, full) {
+  return diagrams
+    .map(([fr, en, color], i) => {
+      const story = fieldCases[i];
+      const label = cases ? story.sector.split(" · ")[0] : course[i].title;
+      const title = cases ? story.title : tr(fr, en);
+      return `<a class="guide" href="#${cases ? "terrain" : "schemas"}/${i}" style="--sea:${color}">
+      <div class="guideBody"><small>0${i + 1} · ${label}</small><h3>${title}</h3>
+      ${full ? `<p>${cases ? course[i].title : scenes[i].title}</p>` : ""}
+      <span class="guideAction">${cases ? tr("Décider", "Make a decision") : tr("Explorer", "Explore")} ${I("arrow", 17)}</span></div>
+      ${cases ? `<img src="${art[i]}" alt="">` : preview(i)}</a>`;
+    })
+    .join("");
+}
+function galleryPage(cases) {
+  main.innerHTML =
+    intro(
+      cases ? tr("Cas d’entreprise", "Business cases") : names[4],
+      cases
+        ? tr(
+            "Choisis un scénario, prends une décision et compare ses conséquences à celles des autres options.",
+            "Pick a scenario, make a decision and compare the consequences of each option.",
+          )
+        : tr(
+            "Explore chaque mécanisme en quatre étapes. Modifie un paramètre et vérifie ta prédiction sur le schéma.",
+            "Explore each mechanism in four steps. Change one input and test your prediction in the diagram.",
+          ),
+    ) + `<div class="guideGrid">${guideCards(cases, true)}</div>`;
+}
+let showCases = false;
+function showcase() {
+  const tabs = [
+    tr("Schémas", "Diagrams"),
+    tr("Cas d’entreprise", "Business cases"),
+  ];
+  const title = tr("À explorer", "Explore");
+  return `<section class="showcase" aria-label="${title}" aria-roledescription="${tr("carrousel", "carousel")}">
+    <div class="showHead"><div class="showTabs" role="group" aria-label="${tr("Contenu", "Content")}">
+    ${tabs.map((name, i) => `<button class="showTab" aria-controls="guides" aria-pressed="${+showCases === i}">${name}</button>`).join("")}</div>
+    <a class="showAll" href="#${showCases ? "terrain" : "schemas"}">${tr("Tout voir", "View all")} ${I("arrow", 16)}</a>
+    <div class="arrows"><button aria-controls="guides" aria-label="${tr("Précédent", "Previous")}" disabled>${I("back")}</button><button aria-controls="guides" aria-label="${tr("Suivant", "Next")}">${I("chev")}</button></div></div>
+    <div class="guides" id="guides" aria-label="${tabs[+showCases]}" role="group" tabindex="0">${guideCards(showCases, false)}</div>
+    <div class="ruler" aria-hidden="true"><i></i></div></section>`;
+}
+function wireShowcase() {
+  const rail = $("#guides"),
+    bar = $(".ruler i"),
+    [back, next] = document.querySelectorAll(".arrows button");
+  const unit = () => rail.children[1].offsetLeft - rail.children[0].offsetLeft;
+  function sync() {
+    const total = rail.scrollWidth,
+      width = rail.clientWidth,
+      left = Math.max(0, Math.min(total - width, rail.scrollLeft));
+    back.disabled = left <= 1;
+    next.disabled = left >= total - width - 1;
+    bar.style.transform = `translateX(${(100 * left) / (total || 1)}%) scaleX(${width / (total || 1)})`;
+  }
+  let destination = null;
+  function move(direction) {
+    const step = unit();
+    if (!step) return;
+    const max = rail.scrollWidth - rail.clientWidth;
+    destination = Math.max(
+      0,
+      Math.min(
+        max,
+        (Math.round((destination ?? rail.scrollLeft) / step) + direction) *
+          step,
+      ),
+    );
+    rail.scrollTo({
+      left: destination,
+      behavior: reduced() ? "instant" : "smooth",
+    });
+  }
+  back.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  rail.onkeydown = (ev) => {
+    if (ev.target !== rail) return;
+    const dir = { ArrowLeft: -1, ArrowRight: 1, Home: -9, End: 9 }[ev.key];
+    if (dir) {
+      ev.preventDefault();
+      move(dir);
+    }
+  };
+  rail.onscroll = () => {
+    if (Math.abs(rail.scrollLeft - destination) < 1) destination = null;
+    sync();
+  };
+  rail.onpointerdown =
+    rail.onwheel =
+    rail.onscrollend =
+      () => {
+        destination = null;
+      };
+  all(
+    ".showTab",
+    (tab, i) =>
+      (tab.onclick = () => {
+        if (+showCases === i) return;
+        showCases = Boolean(i);
+        all(".showTab", (b, j) => b.setAttribute("aria-pressed", j === i));
+        $(".showAll").href = showCases ? "#terrain" : "#schemas";
+        rail.setAttribute("aria-label", tab.textContent);
+        if (entrances)
+          for (const card of rail.children) entrances.unobserve(card);
+        rail.innerHTML = guideCards(showCases, false);
+        destination = null;
+        rail.scrollLeft = 0;
+        sync();
+        revealOnScroll(rail);
+      }),
+  );
+  railResize?.disconnect();
+  if ("ResizeObserver" in window) {
+    railResize = new ResizeObserver(sync);
+    railResize.observe(rail);
+  }
+  sync();
+}
+
 function home() {
   let next =
     state.last != null && !state.done.includes(state.last)
       ? state.last
       : course.findIndex((m, i) => !state.done.includes(i));
-  main.innerHTML = `<section class="hero"><div class="eyebrow"><svg width="26" height="24" viewBox="0 0 32 30" fill="currentColor" aria-hidden="true"><g id="bough"><path d="M15.7 26.4C7 24.9 2.4 15 7.8 6.6M15.7 26.4l3.6 1.9" stroke="currentColor" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="M7.1 8.7Q7.9 3.2 13.5 2q-1.6 5-6.4 6.7M5.2 13.7Q1.5 10 4 5q2.9 3 1.2 8.7M5.8 14.5q.7-5.3 6-6.2-2 4.8-6 6.2M6.5 19.7Q1 19 1 13q4.7 2.1 5.5 6.7M7.4 19.7q-1.2-4.8 3.5-7.3.2 4.1-3.5 7.3M11.5 25q-5.7.6-8.3-4.3 5.6-.1 8.3 4.3M12.1 24.5Q8 21 12 16.9q2.2 4.4.1 7.6"/></g><use href="#bough" transform="translate(32 0) scale(-1 1)"/></svg>${tr("Carnet de formation", "Field guide")}</div><h1>AI Engineering</h1><p>${tr("Explore le fonctionnement de l’IA et résous des problèmes rencontrés en entreprise.", "Explore how AI systems work and tackle decisions teams face in production.")}</p>
+  main.innerHTML = `<section class="hero">${sky()}<div class="eyebrow"><svg width="26" height="24" viewBox="0 0 32 30" fill="currentColor" aria-hidden="true"><g id="bough"><path d="M15.7 26.4C7 24.9 2.4 15 7.8 6.6M15.7 26.4l3.6 1.9" stroke="currentColor" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="M7.1 8.7Q7.9 3.2 13.5 2q-1.6 5-6.4 6.7M5.2 13.7Q1.5 10 4 5q2.9 3 1.2 8.7M5.8 14.5q.7-5.3 6-6.2-2 4.8-6 6.2M6.5 19.7Q1 19 1 13q4.7 2.1 5.5 6.7M7.4 19.7q-1.2-4.8 3.5-7.3.2 4.1-3.5 7.3M11.5 25q-5.7.6-8.3-4.3 5.6-.1 8.3 4.3M12.1 24.5Q8 21 12 16.9q2.2 4.4.1 7.6"/></g><use href="#bough" transform="translate(32 0) scale(-1 1)"/></svg>${tr("Carnet de formation", "Field guide")}</div><h1>AI Engineering</h1><p>${tr("Du RAG aux agents IA, expérimente et résous des incidents de production.", "From RAG to AI agents, test your decisions against real-world production scenarios.")}</p>
 <div class="facts"><span>${I("layers", 17)}9 modules</span><span>${I("book", 17)}${tr("63 notions", "63 concepts")}</span><span>${I("msg", 17)}72 questions</span></div>
 <a class="btn" href="${next < 0 ? "#entretiens" : "#module/" + next}">${I("play", 16)}${next < 0 ? tr("Préparer un entretien", "Practice for an interview") : state.last === null ? tr("Commencer le parcours", "Start learning") : tr("Reprendre le parcours", "Continue learning")}</a></section>
-<div class="quickPaths"><a href="#animations/0">${I("play", 17)}<span>9 animations</span></a><a href="#terrain/0">${I("flow", 19)}<span>${tr("9 cas d’entreprise", "9 business cases")}</span></a><a href="#journal">${I("layers", 18)}<span>${tr("Journal de bord", "Changelog")}</span></a></div>
+${showcase()}
 ${careerGuide()}<div class="row sections"><div class="pair"><h2>${tr("Modules de formation", "Course modules")}</h2>${state.done.length ? `<span class="badge">${state.done.length} / 9</span>` : ""}</div>
 <div class="rail">${selector("level", levels, level, tr("Filtrer les modules", "Filter modules"), true)}<div class="switch">${["grid", "list"].map((x, i) => `<button aria-label="${i ? tr("Vue liste", "List view") : tr("Vue grille", "Grid view")}" title="${i ? tr("Vue liste", "List view") : tr("Vue grille", "Grid view")}" aria-pressed="${state.list == Boolean(i)}" data-do="layout:${i}">${I(x, 18)}</button>`).join("")}</div></div></div><div id="grid"></div>`;
+  wireShowcase();
   tiles();
 }
 function empty(t, d = "", action = "") {
@@ -294,6 +596,7 @@ function tiles() {
         ][levels.indexOf(level)],
     );
   let grid = $("#grid");
+  if (entrances) for (const card of grid.children) entrances.unobserve(card);
   grid.className = list.length ? "grid" + (state.list ? " list" : "") : "";
   grid.innerHTML = list.length
     ? join(
@@ -315,6 +618,7 @@ function tiles() {
           : tr("Essaie un autre filtre.", "Try another filter."),
         `<button class="btn" data-do="resetHome">${tr("Tous les modules", "All modules")}</button>`,
       );
+  revealOnScroll(grid);
 }
 const labs = [
   tr("Recherche RAG", "RAG retrieval"),
@@ -342,7 +646,7 @@ function moduleView(i) {
   let m = course[i],
     done = state.done.includes(i);
   main.innerHTML = `<div class="row"><a class="link" href="#parcours">${I("back")}${tr("Tous les modules", "All modules")}</a>${mark(i)}</div><div class="modHero"><img alt="" src="${art[i]}"><div><div class="pair mythMeta"><div class="over">${m.level}</div><button data-do="emblem:${i}" class="emblemLink">${myth[i][0]} ${I("plus", 14)}</button></div><h1>${m.title}</h1><p class="leader">${m.desc}</p></div></div>
-<div class="reading"><div class="stack"><div class="jump"><a href="#animations/${i}">${I("play", 18)}<span><small>${tr("Animation", "Animation")}</small>${scenes[i].title}</span></a><a href="#terrain/${i}">${I("flow", 21)}<span><small>${tr("Décision en entreprise", "Business decision")}</small>${fieldCases[i].title}</span></a></div>
+<div class="reading"><div class="stack"><div class="jump"><a href="#schemas/${i}">${I("play", 18)}<span><small>${tr("Schéma interactif", "Interactive diagram")}</small>${scenes[i].title}</span></a><a href="#terrain/${i}">${I("flow", 21)}<span><small>${tr("Décision en entreprise", "Business decision")}</small>${fieldCases[i].title}</span></a></div>
 <section class="panel case"><div class="over">${tr("Cas pratique", "Case study")}</div><h2>${m.story[0]}</h2><p>${m.story[1]}</p><p><strong>${tr("Piste de résolution.", "One approach.")} </strong>${m.story[2]}</p></section>
 <section class="panel"><h2>${tr("Schéma interactif", "Interactive diagram")}</h2><p>${tr("Sélectionne une étape pour examiner son rôle.", "Select a step to see how it works.")}</p><div class="steps">${join(m.steps.map(([t], j) => `<button class="step" data-do="step:${j}">${I(["result", "layers", "flow", "check"][j], 23)}${t}</button>`))}</div><div class="legend"><span>${key("#df5624")} ${tr("Étape sélectionnée", "Selected step")}</span><span>${key("#b3bfc9")} ${tr("Ordre du flux", "Flow direction")}</span></div><div id="stepDetail" class="example" aria-live="polite"></div></section>
 <h2 class="smH">${tr("Les sept notions à retenir", "Seven key concepts")}</h2><div class="acc">${join(m.defs.map((d, j) => definition(d, j === 0)))}</div>
@@ -484,7 +788,7 @@ function reveal() {
   showAnswer = true;
   $("#corr").innerHTML =
     `<div class="example"><strong>${tr("Proposition de réponse", "Sample answer")}</strong>${o.a}</div><p class="notice">${tr("Compare les points clés puis évalue ta réponse pour continuer.", "Compare the key points, then rate your answer to continue.")}</p>${voteBtns(o)}`;
-  $("#corr").scrollIntoView({ block: "nearest" });
+  moveTo($("#corr"), "nearest");
 }
 function vote(id, n) {
   state.votes[id] = filters[n];
@@ -569,9 +873,9 @@ function hits(q) {
     ]),
     ...scenes.map((s, i) => [
       s.title,
-      tr("Animation", "Animation"),
-      "animations/" + i,
-      course[i].title + " " + s.lead,
+      tr("Schéma interactif", "Interactive diagram"),
+      "schemas/" + i,
+      names[4] + " " + course[i].title + " " + s.lead + " " + diagrams[i][+EN],
     ]),
     ...fieldCases.map((s, i) => [
       s.title,
@@ -617,15 +921,19 @@ function go(loc) {
   else location.hash = loc;
 }
 function render() {
+  entrances?.disconnect();
+  railResize?.disconnect();
   Theatre.stop();
   if (modal.open) modal.close();
   mode = "browse";
   let [p, n] = (location.hash.slice(1) || "parcours").split("/"),
-    t = pages.indexOf(p);
+    t = pages.indexOf(p === "animations" ? "schemas" : p);
   header(Math.max(0, t));
   window.scrollTo(0, 0);
   if (p === "module" && course[+n]) moduleView(+n);
+  else if (t === 4 && p === "schemas" && !scenes[+n]) galleryPage(false);
   else if (t === 4) Theatre.view(scenes[+n] ? +n : 0);
+  else if (p === "terrain" && !fieldCases[+n]) galleryPage(true);
   else if (p === "terrain") fieldView(fieldCases[+n] ? +n : 0);
   else if (p === "journal") journal();
   else if (t === 1) labView(labs[+n] ? +n : 0);
@@ -647,13 +955,16 @@ function render() {
   document.title =
     (p === "module" && course[+n]
       ? course[+n].title
-      : names[t] ||
-        (p === "terrain"
-          ? tr("Décisions en entreprise", "Business decisions")
-          : p === "journal"
-            ? tr("Journal de bord", "Changelog")
-            : tr("Parcours", "Path"))) + " | Atlas AI Engineering";
+      : t === 4 && scenes[+n]
+        ? diagrams[+n][+EN]
+        : names[t] ||
+          (p === "terrain"
+            ? tr("Décisions en entreprise", "Business decisions")
+            : p === "journal"
+              ? tr("Journal de bord", "Changelog")
+              : tr("Parcours", "Path"))) + " | Atlas AI Engineering";
   main.focus({ preventScroll: true });
+  revealOnScroll();
 }
 modal.onclick = (ev) => {
   if (ev.target === modal) {
@@ -722,8 +1033,18 @@ document.addEventListener("click", (ev) => {
             ? tr("Module retiré des favoris", "Bookmark removed")
             : tr("Module ajouté aux favoris", "Module bookmarked"),
         );
-      if ($("#grid")) tiles();
-      else all("main .mark", (b) => (b.outerHTML = mark(n)));
+      if ($("#grid") && level === levels[6]) tiles();
+      else
+        all(`main .mark[data-do="mark:${n}"]`, (b) => {
+          const title =
+            (had
+              ? tr("Ajouter aux favoris le module ", "Bookmark module ")
+              : tr("Retirer des favoris le module ", "Remove bookmark for ")) +
+            course[n].title;
+          b.classList.toggle("saved", !had);
+          b.title = title;
+          b.setAttribute("aria-label", title);
+        });
       $("#right [data-do=favorites]").classList.toggle(
         "saved",
         !!state.marks.length,
@@ -738,7 +1059,8 @@ document.addEventListener("click", (ev) => {
       break;
     case "resetHome":
       level = levels[0];
-      home();
+      $("#level").selectedIndex = 0;
+      tiles();
       break;
     case "step":
       step(n);
@@ -747,7 +1069,7 @@ document.addEventListener("click", (ev) => {
       quiz(n);
       break;
     case "toquiz":
-      $("#quiz").scrollIntoView({ block: "center" });
+      moveTo($("#quiz"), "center");
       break;
     case "filter":
       filter = filters[n];
@@ -808,7 +1130,7 @@ document.addEventListener("input", (ev) => {
     tid = -1;
     lexItems();
   }
-  if (b.closest("#settings")) calc();
+  if (b.matches("#settings input")) calc();
 });
 document.addEventListener("change", (ev) => {
   let b = ev.target;
@@ -826,7 +1148,7 @@ document.addEventListener("change", (ev) => {
     tid = -1;
     lexItems();
   }
-  if (b.closest("#settings")) calc();
+  if (b.matches("#settings select")) calc();
 });
 window.addEventListener("hashchange", render);
 
@@ -1224,7 +1546,23 @@ function calc() {
       ],
     )}<div class="chart">${bar(tr("Poids de base", "Base weights"), fmt(base), 1, blue)}${bar(tr("Poids ajoutés", "Added weights"), fmt(add), add / base, orange)}</div>${explain(tr("Deux matrices par projection", "Two matrices per projection"), `${tr("Pour chaque projection, on apprend A de taille", "For each projection, learn a matrix A of size")} ${r} × ${d} ${tr("et B de taille", "and a matrix B of size")} ${d} × ${r}${tr(". Soit", ". This gives")} ${fmt(2 * d * r)} ${tr("poids ×", "weights ×")} ${num} projections = ${fmt(add)} ${tr("paramètres ajoutés. Doubler le rang double ce nombre.", "added parameters. Doubling the rank doubles this count.")}`)}<p class="notice">${tr("Échelle linéaire commune. M signifie million. Le rapport compare les matrices ciblées uniquement, hors biais et autres couches. Il ne représente ni la mémoire totale ni le gain de qualité.", "Shared linear scale. M means million. The ratio compares targeted matrices only, excluding biases and other layers. It tells you neither total memory consumption nor quality improvement.")}</p>`;
   }
+  const previous = Array.from(
+    document.querySelectorAll("#results .chartBar i"),
+    (bar) => parseFloat(bar.style.width),
+  );
   $("#results").innerHTML = html;
+  if (!reduced() && previous.length)
+    all("#results .chartBar i", (bar, i) => {
+      const width = parseFloat(bar.style.width);
+      if (width > 0 && previous[i] !== width)
+        bar.animate?.(
+          [
+            { transform: `scaleX(${(previous[i] || 0) / width})` },
+            { transform: "none" },
+          ],
+          { duration: 250, easing: "ease-out" },
+        );
+    });
 }
 render();
 

@@ -25,7 +25,13 @@ test("Health reports the active worker fingerprint", async () => {
 });
 test("The running server returns every expected critical asset byte for byte", async () => {
   const { verifyDeployment } = await import("../check-deployment.mjs");
-  assert.equal(await verifyDeployment(base), 19);
+  const { readdirSync } = require("node:fs");
+  const docs = require("node:path").resolve(__dirname, "../docs");
+  const published = readdirSync(docs, {
+    recursive: true,
+    withFileTypes: true,
+  }).filter((entry) => entry.isFile() && !entry.name.startsWith("."));
+  assert.equal(await verifyDeployment(base), published.length + 1);
 });
 test("HEAD and conditional requests preserve cache validators", async () => {
   const r = await fetch(base + "sw.js?update=1", { method: "HEAD" });
@@ -63,4 +69,19 @@ test("Only public files and read-only methods are served", async () => {
   const r = await fetch(base, { method: "POST" });
   assert.equal(r.status, 405);
   assert.equal(r.headers.get("allow"), "GET, HEAD");
+});
+
+test("Public content and error responses share the server isolation policy", async () => {
+  for (const path of ["", "scripts/atlas.js", "healthz", "missing"]) {
+    const { headers } = await fetch(base + path, { method: "HEAD" });
+    assert.equal(headers.get("x-content-type-options"), "nosniff");
+    assert.equal(headers.get("referrer-policy"), "no-referrer");
+    assert.equal(headers.get("cross-origin-opener-policy"), "same-origin");
+    assert.equal(headers.get("cross-origin-resource-policy"), "same-origin");
+    assert.match(
+      headers.get("content-security-policy"),
+      /frame-ancestors 'none'/,
+    );
+    assert.equal(headers.get("x-frame-options"), "DENY");
+  }
 });
