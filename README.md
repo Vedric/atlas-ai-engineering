@@ -1,10 +1,10 @@
 # Atlas AI Engineering
 
-[Explore Atlas](https://atlas-ai-engineering.vedric377189.chatgpt.site) · [Interactive attention demo](https://atlas-ai-engineering.vedric377189.chatgpt.site/#animations/4) · [Payment incident exercise](https://atlas-ai-engineering.vedric377189.chatgpt.site/#terrain/2)
+[Ouvrir en français](https://vedric.github.io/atlas-ai-engineering/?lang=fr) · [Open in English](https://vedric.github.io/atlas-ai-engineering/?lang=en) · [Interactive attention demo](https://vedric.github.io/atlas-ai-engineering/?lang=en#animations/4) · [Payment incident exercise](https://vedric.github.io/atlas-ai-engineering/?lang=en#terrain/2)
 
 ![Atlas carrying a celestial sphere beside Mount Olympus](docs/assets/illustrations/olympus.webp)
 
-A French field guide to applied AI engineering, designed for engineers who need to explain decisions in production. Each of the nine modules pairs a figure from Greek mythology with a technical concept, a worked example and a decision under business constraints.
+A French and English field guide to applied AI engineering, designed for engineers who need to explain decisions in production. Each of the nine modules pairs a figure from Greek mythology with a technical concept, a worked example and a decision under business constraints.
 
 ## What to try
 
@@ -13,9 +13,21 @@ A French field guide to applied AI engineering, designed for engineers who need 
 * **Inference**. Move from 12 to 13 concurrent sequences in a 24 GiB budget. Separate weights, runtime reserve and KV cache memory.
 * **Reliability**. Decide how to handle 14 ambiguous refund requests during a provider outage. Inspect the new evidence before resuming writes.
 
-The 9 animated diagrams, 9 decision exercises, 6 labs, 63 glossary entries and 72 interview questions run locally in the browser. Controls support step-by-step playback and reduced motion. All numerical examples use deterministic synthetic inputs. Published case studies have separate source links. No model provider, API key or database is required.
+The 9 animated diagrams with prediction exercises, 9 decision exercises, 6 labs, 63 glossary entries and 72 interview questions run locally in the browser. Controls support step-by-step playback and reduced motion. All numerical examples use deterministic synthetic inputs. Published case studies have separate source links. No model provider, API key or database is required.
 
-## Run locally
+Every module includes a runnable Python workshop with a modification task and checked output. Copy the exercise to your editor or use the optional coaching prompt with Claude or Codex. The site never executes submitted code or contacts an AI vendor. See [the security model](SECURITY.md) for the boundaries of a future hosted service.
+
+## Quick start
+
+```sh
+git clone https://github.com/Vedric/atlas-ai-engineering.git
+cd atlas-ai-engineering
+docker compose up --build --wait
+```
+
+Open [local Atlas](http://127.0.0.1:8080/). Use `docker compose down` to stop. If you already have Node 24, `npm start` serves the same files without Docker. See [deployment and rollback](DEPLOYMENT.md) and [continuous integration](https://github.com/Vedric/atlas-ai-engineering/actions/workflows/verify.yml).
+
+## Static preview
 
 Open `docs/index.html` directly for a quick look. For offline installation, serve the contents of `docs/` from HTTPS or run this command at the repository root.
 
@@ -35,6 +47,11 @@ Open [localhost](http://127.0.0.1:8080/index.html) and wait for the offline stat
 | `docs/scripts/animation.js` | Interactive SVG illustrations and playback |
 | `docs/scripts/field.js` | Decision exercises, published reports and release journal |
 | `docs/scripts/atlas.js` | Routing, labs, quizzes and progress |
+| `docs/scripts/english.js` | English lessons linked to shared answer keys, sources and control settings |
+| `docs/scripts/locale.js` | Language preference and French teaching notes |
+| `docs/scripts/practice.js` | Python exercises, answer reveals, predictions and role comparison |
+| `server.mjs`, `compose.yaml` | Standalone server and container |
+| `check-deployment.mjs` | Post-deployment content verification |
 | `maintenance/` | Validated release metadata from six upstream projects |
 | `tests/` | Numerical tests, course integrity and offline cache checks |
 
@@ -48,7 +65,7 @@ node --test tests/*.test.js
 python3 maintenance/test_releases.py
 ```
 
-Run `python3 maintenance/releases.py` to check GitHub release metadata before rebuilding the cache. Only stable numeric tags, repository names and publication dates from a fixed list can enter the journal. Missing, invalid or regressing data stops the refresh. Release notes are never inserted as application code. The weekly workflow verifies tests and refreshes the release snapshot when needed. Pull requests run with read-only permissions. The hosted edition has a separate editorial review for material curriculum changes.
+Run `python3 maintenance/releases.py` to check GitHub release metadata before rebuilding the cache. Only stable numeric tags, repository names and publication dates from a fixed list can enter the journal. Missing, invalid or regressing data stops the refresh. Release notes are never inserted as application code. The weekly workflow verifies tests and refreshes the release snapshot when needed. Pull requests run with read-only permissions. The hosted edition has a separate editorial review for material curriculum changes. Keep both languages aligned by module ID, preserve existing deep links and compare the underlying numbers and sources. Check the original documentation before changing any claim.
 
 Use `worker.template` for cache policy changes. The worker takes over after the previous tabs are closed. To deploy another static copy, publish only the `docs/` directory, for example using [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Publishing a separate copy does not change the hosted edition.
 
