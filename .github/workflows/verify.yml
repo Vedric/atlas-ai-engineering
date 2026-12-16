@@ -1,0 +1,46 @@
+name: Atlas checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node --test tests/*.test.js
+      - run: python3 maintenance/test_releases.py
+      - run: node cache-manifest.mjs && git diff --exit-code -- docs/sw.js
+      - name: Check official release feeds
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          python3 maintenance/releases.py
+          node cache-manifest.mjs
+          node --test tests/*.test.js
+          git diff -- docs/scripts/releases.js >> "$GITHUB_STEP_SUMMARY"
+  refresh:
+    if: github.event_name == 'schedule'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Refresh validated version metadata only
+        run: |
+          python3 maintenance/releases.py
+          node cache-manifest.mjs
+          node --test tests/*.test.js
+          git add -- docs/scripts/releases.js docs/sw.js
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh official release references'
+          git push origin HEAD:main
