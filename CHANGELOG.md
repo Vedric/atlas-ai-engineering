@@ -4,6 +4,12 @@
 
 ## 2026-12-16
 
+### First principles
+
+* Added bilingual introductions to all 26 modules, three cloud cases and three guided projects. Each includes two definitions, a three-step example and a separate problem with an explained solution.
+* Indexed the new terms in search. Added a temporary scratchpad that does not change course credits.
+* Added checks for content coverage, distinct exercises and agreement with the numerical simulators. Corrected the English page description to reflect all 26 modules.
+
 ### Learning paths
 
 * Added an optional three-question orientation and two paths. The nine beginner lessons require no coding background. Eight expert lessons cover operational decisions with explicit assumptions, formulas and limits.
