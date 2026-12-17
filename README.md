@@ -19,9 +19,13 @@ Open the [interactive diagrams](https://ai.atlaspath.dev/#schemas) or [business 
 
 ## From principles to practice
 
-All 26 modules, three cloud cases and three guided projects open with a plain-language question. Explore three concepts one at a time and try an optional true-or-false check with feedback. Open the worked example when ready, then choose Practice to reach the original activities. Switching stages preserves the scratchpad until you leave the lesson. Try [a misleading accuracy score](https://ai.atlaspath.dev/?lang=en#debutant/3), [a gradient update](https://ai.atlaspath.dev/?lang=en#module/4) or [a growing KV cache](https://ai.atlaspath.dev/?lang=en#expert/1).
+[Start with a support ticket](https://ai.atlaspath.dev/?lang=en#debutant/0). Is “not urgent” a good reason to put a customer first? Follow the same decision from a written rule to a learned prediction. Under **Model**, open **How does it learn from mistakes?** to see a perceptron update its weights, freeze them for testing and miss a change of context.
 
-Search includes the new terms in the selected language. Write out your reasoning before opening the solution. The optional scratchpad stays in the page and clears when you navigate away. Viewing a solution leaves progress unchanged.
+Each of the 26 modules, three cloud cases and three projects has seven stages. Start with one question, explore three concepts, try an ungraded check, follow a worked example and practise. **Contents** lets you jump between stages. Each concept links to its part of the architecture diagram. An optional local refresher explains prerequisites. Opening a diagram, a solution or a worked example earns no credit.
+
+[Which model fits the job?](https://ai.atlaspath.dev/?lang=en#modeles) compares six tasks on a single billing enquiry. Change the queue from five tickets to six to compare a linear model, a decision tree and a small network with fixed illustrative weights. Use the three short questions to check the task you would choose.
+
+Follow a lesson from the [concept map](https://ai.atlaspath.dev/?lang=en#carte) to choose a destination. The next suggested lesson follows its prerequisites. Choosing a different learning path clears the map goal. The 21 tool courses start with a mission and three explanations before the diagram, workshop and diagnostic.
 
 ## Learning paths, films and tools
 
@@ -98,6 +102,7 @@ Open [localhost](http://127.0.0.1:8080/index.html) and wait for the offline stat
 | `docs/scripts/workbenches.js` | Technical examples, exchanges and diagnostics for the 21 tools |
 | `docs/scripts/topics.js` and `docs/scripts/gateway.js` | LiteLLM reference chapters and local routing simulator |
 | `docs/scripts/primers.js` | Bilingual concept cards, prerequisite links and ungraded checks for 32 lessons |
+| `docs/scripts/pathway.js` | Bilingual lesson scenarios, model comparison and ticket perceptron |
 | `docs/scripts/foundations.js` | Lesson stages, worked examples, practice and scratchpads |
 | `docs/scripts/academy.js` | Beginner and production lessons, entry quiz and experiments |
 | `docs/scripts/guidance.js` | Lab presets, provider CLI steps, local Terraform snippets and diagram comparison |
@@ -133,6 +138,6 @@ Use `worker.template` for cache policy changes. A complete installation waits fo
 
 ## Data and scope
 
-Progress, bookmarks and self assessments stay in browser storage when available. They do not sync across browsers or devices. Draft interview answers are temporary. External documentation links require a connection. Local storage policies differ for file URLs and the browser can evict cached resources.
+Reading positions, the map goal, progress, bookmarks and self assessments stay in browser storage when available. Unfinished lessons offer to resume at the saved stage, including across language changes. The optional scratchpad survives stage changes within a lesson and clears on navigation. They do not sync across browsers or devices. Draft interview answers are temporary. External documentation links require a connection. Local storage policies differ for file URLs and the browser can evict cached resources.
 
 See [credits](CREDITS.md) for illustration provenance, marks and font notices. This project grants no new license over third party materials.

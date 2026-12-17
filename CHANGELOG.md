@@ -4,6 +4,13 @@
 
 ## 2026-12-17
 
+### Guided lessons and model comparison
+
+* Gave each of 32 bilingual lessons a single question, three connected concepts, a self-check, a worked example in three parts and direct links to the required activities.
+* Linked concepts to their diagram nodes and back. Added a saved reading position for unfinished lessons, separate from earned credit. Following a concept map now carries its goal through the next lesson.
+* Added a perceptron demonstration and a guide to six tasks with a three-model queue comparison and short practice questions.
+* Added a guided opening to 21 tool courses, clarified LiteLLM terminology and updated the offline cache.
+
 ### Connected learning and tool courses
 
 * Added a prerequisite map, optional recall and 96 deeper explanations across 32 lessons in French and English. Existing course credits stay valid.
