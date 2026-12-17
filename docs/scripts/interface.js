@@ -188,7 +188,7 @@ const AtlasUI = (() => {
   }
   function info(id) {
     const [title, blocks] = pages()[id];
-    main.innerHTML = `<article class="infoPage"><a class="link" href="#parcours">${I("back")}Atlas</a><h1>${title}</h1>${blocks.map(([h, p, links = []], i) => `<section><span>0${i + 1}</span><div><h2>${h}</h2><p>${e(p)}</p>${links.length ? `<div class="act">${links.map((link) => external(...link)).join("")}</div>` : ""}${i === 2 && id === "help" ? '<small id="liveCache"></small>' : ""}</div></section>`).join("")}</article>`;
+    main.innerHTML = `<article class="infoPage"><a class="link" href="#accueil">${I("back")}Atlas</a><h1>${title}</h1>${blocks.map(([h, p, links = []], i) => `<section><span>0${i + 1}</span><div><h2>${h}</h2><p>${e(p)}</p>${links.length ? `<div class="act">${links.map((link) => external(...link)).join("")}</div>` : ""}${i === 2 && id === "help" ? '<small id="liveCache"></small>' : ""}</div></section>`).join("")}</article>`;
   }
   function footer() {
     const foot = document.querySelector("footer"),
@@ -199,8 +199,8 @@ const AtlasUI = (() => {
     const group = (title, items) =>
       `<section><h2>${title}</h2>${items.join("")}</section>`;
     foot.innerHTML = `<div class="wrap"><div class="colophon">
-    <div class="signature"><a href="#parcours" class="brand">${$("header .brand").innerHTML}</a><p>${tr("Un carnet de terrain pour comprendre, construire et exploiter des systèmes d’IA.", "A field guide to understanding, building and running AI systems.")}</p><button id="connected" data-do="network"></button></div>
-    ${group(tr("Apprendre", "Learn"), [link("parcours", tr("Parcours", "Learning path")), link("cloud", "Cloud"), link("schemas", tr("Schémas interactifs", "Interactive diagrams")), link("lexique", tr("Lexique", "Glossary"))])}
+    <div class="signature"><a href="#accueil" class="brand">${$("header .brand").innerHTML}</a><p>${tr("Un carnet de terrain pour comprendre, construire et exploiter des systèmes d’IA.", "A field guide to understanding, building and running AI systems.")}</p><button id="connected" data-do="network"></button></div>
+    ${group(tr("Apprendre", "Learn"), [link("modules", tr("Parcours", "Learning path")), link("cloud", "Cloud"), link("schemas", tr("Schémas interactifs", "Interactive diagrams")), link("lexique", tr("Lexique", "Glossary"))])}
     ${group(tr("Pratiquer", "Practice"), [link("python", tr("Ateliers Python", "Python labs")), link("labos", tr("Laboratoires", "Labs")), link("terrain", tr("Cas d’entreprise", "Business cases")), link("entretiens", tr("Entretiens", "Interview practice"))])}
     ${group(tr("Mon espace", "My learning"), [action("profile", tr("Progression", "Progress")), action("favorites", tr("Favoris", "Bookmarks")), action("gallery", tr("Emblèmes de l’Olympe", "Emblems of Olympus")), action("appearance", tr("Apparence", "Appearance"))])}
     ${group(tr("Ressources", "Resources"), [link("journal", tr("Journal de bord", "Changelog")), action("credits", tr("Sources et crédits", "Sources and credits")), link("help", tr("Aide et accessibilité", "Help and accessibility")), external(repo, "GitHub")])}

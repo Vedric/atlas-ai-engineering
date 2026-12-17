@@ -895,7 +895,7 @@ const Foundations = (() => {
         prompt:
           "Les 12 séquences commencent à 4 096 tokens. Peut-on promettre 256 tokens de réponse supplémentaires à chacune ?",
         answer:
-          "Ces 3 072 tokens ajoutent 384 Mio, soit 0,375 Gio. Il reste environ 0,10 Gio. Il faut réduire la concurrence ou le budget de contexte, puis mesurer le pic réel avant de garantir la génération.",
+          "Non. Avant de générer la réponse, il reste environ 0,10 Gio. Les 3 072 tokens ajoutent 384 Mio, soit 0,375 Gio. Le total atteindrait environ 24,28 Gio pour 24 Gio disponibles. Il faut réduire la concurrence ou le budget de contexte, puis mesurer le pic réel avant de garantir la génération.",
       },
       {
         title: "Why can a single extra sequence exhaust GPU memory?",
@@ -917,7 +917,7 @@ const Foundations = (() => {
         prompt:
           "All 12 sequences start at 4,096 tokens. Can you promise each another 256 output tokens?",
         answer:
-          "Those 3,072 tokens add 384 MiB, or 0.375 GiB. Only about 0.10 GiB remains. Reduce concurrency or the context budget, then measure peak usage before guaranteeing generation.",
+          "No. Before generation, only about 0.10 GiB is free. Those 3,072 tokens add 384 MiB, or 0.375 GiB. The total would reach about 24.28 GiB on a 24 GiB GPU. Reduce concurrency or the context budget, then measure peak usage before guaranteeing generation.",
       },
     ),
     "expert/2": tr(
@@ -1516,7 +1516,8 @@ const Foundations = (() => {
     const { title, terms, steps, prompt, answer } = cases[route];
     const { question, points, statement } = Primers[route],
       thread = Threads[route],
-      visual = ConceptFlow.get(route);
+      visual = ConceptFlow.get(route),
+      depth = LessonDepth[route];
     const source = reading[route],
       names = frameLabels(route),
       T = tr;
@@ -1532,6 +1533,7 @@ const Foundations = (() => {
     <span class="over" id="trailCounter"></span></div></div>
     <section id="lesson-part-0" class="firstRead" aria-labelledby="ideaTitle">
     <h2 tabindex="-1" id="ideaTitle">${e(question)}</h2>
+    <p class="fromLife">${e(Primers[route].lead)}</p>
     ${ConceptFlow.render(route, points)}
     ${points
       .map(
@@ -1539,7 +1541,9 @@ const Foundations = (() => {
           [name, meaning],
           i,
         ) => `<section class="trailCard" id="concept-${i + 1}" data-panel="${i + 1}" ${i ? "hidden" : ""}>
-    <h3 tabindex="-1">${e(name)}</h3><p>${e(meaning)}</p></section>`,
+    <h3 tabindex="-1">${e(name)}</h3><p>${e(meaning)}</p>
+    <div class="explainWhy"><strong>${T("Comprendre", "How it works")}</strong><p>${e(depth.reason[i])}</p></div>
+    </section>`,
       )
       .join("")}
     <details class="mechanism finePoint"><summary>${I("plus", 16)} ${T("La subtilité", "A closer look")}</summary><p>${e(visual.detail)}</p>${ConceptFlow.evidence(route)}
@@ -1569,9 +1573,10 @@ const Foundations = (() => {
       <details class="mechanism exampleContext"><summary>${I("plus", 16)} ${e(thread.question)}</summary><p>${e(thread.purpose)}</p>${thread.links.map((text, i) => `<p><b>${e(names[i])}.</b> ${e(text)}</p>`).join("")}</details>
       <div class="basicsBody">
       <dl>${terms.map(([name, text]) => `<div><dt>${e(name)}</dt><dd>${e(text)}</dd></div>`).join("")}</dl>
-      <div><ol role="list">${steps.map((text, i) => `<li hidden><span aria-hidden="true">0${i + 1}</span><div>${e(text)}</div></li>`).join("")}</ol>
+      <div><ol role="list">${steps.map((text, i) => `<li hidden><span aria-hidden="true">0${i + 1}</span><div><strong class="traceValue">${e(depth.landmarks[i])}</strong>${e(text)}</div></li>`).join("")}</ol>
        ${source ? `<a class="source" href="${e(source[1])}" target="_blank" rel="noopener noreferrer">${e(source[0])} ${I("external", 15)}</a>` : ""}</div></div>
-      <div class="trailActions">${jump(0, back)}${jump(6, T("Continuer", "Continue"), true)}</div>
+      <details class="changeCondition" hidden><summary>${I("plus", 18)} ${e(depth.change)}</summary><p>${e(depth.outcome)}</p></details>
+    <div class="trailActions">${jump(0, back)}${jump(6, T("Continuer", "Continue"), true)}</div>
       <details class="otherCase" hidden><summary>${I("plus", 18)} ${T("Essayer un autre cas avec corrigé", "Try another case with a solution")}</summary>
       <div class="basicsTry"><label for="basics-draft">${e(prompt)}</label>
       <textarea id="basics-draft" rows="2" autocomplete="off" spellcheck="false" aria-describedby="basics-hint" placeholder="${T("Écris ton raisonnement ici…", "Write your reasoning here…")}"></textarea>
@@ -1753,7 +1758,7 @@ const Foundations = (() => {
       one = (s) => guide.querySelector(s),
       many = (s) => guide.querySelectorAll(s);
     one(".activityLead").textContent = lead.textContent;
-    lead.textContent = primer.lead;
+    lead.textContent = LessonDepth[route].opening;
     const foot = one(".wordFoot"),
       glossary = main.querySelector(".reading .acc");
     if (glossary) {
@@ -1901,6 +1906,9 @@ const Foundations = (() => {
         });
         const [prev, next] = many("#lesson-part-1 .trailActions button");
         prev.dataset.frame = n === 5 ? 0 : n - 1;
+        prev.innerHTML =
+          I("back", 16) +
+          e(n === 5 ? back : T("Étape précédente", "Previous step"));
         next.dataset.frame = n + 1;
         next.innerHTML =
           e(
@@ -1912,6 +1920,8 @@ const Foundations = (() => {
                   "/3",
           ) + I("arrow", 17);
         one(".otherCase").hidden = n !== 7;
+        one(".changeCondition").hidden = n !== 7;
+        if (n !== 7) one(".changeCondition").open = false;
       }
       if (initial || keepFocus) return;
       if (n === 6 || n === 7) {
@@ -2016,6 +2026,10 @@ const Foundations = (() => {
       thread.question,
       thread.purpose,
       ...thread.links,
+      LessonDepth[route].opening,
+      ...LessonDepth[route].reason,
+      LessonDepth[route].change,
+      ...LessonDepth[route].landmarks,
       ConceptFlow.get(route).essential,
       ConceptFlow.get(route).detail,
       ...ConceptFlow.get(route).captions,

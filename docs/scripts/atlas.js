@@ -59,7 +59,7 @@ const names = [
     tr("Schémas interactifs", "Interactive diagrams"),
     "Cloud",
   ],
-  pages = ["parcours", "labos", "entretiens", "lexique", "schemas", "cloud"],
+  pages = ["modules", "labos", "entretiens", "lexique", "schemas", "cloud"],
   navI = ["book", "lab", "msg", "library", "diagram", "cloud"],
   colors = [
     "#2a50be",
@@ -587,12 +587,16 @@ function wireShowcase() {
   sync();
 }
 
-function home() {
+function nextDestination() {
   const goal = state.mapGoal ? Architecture.ordered(state.mapGoal) : [];
   const pending = goal.filter((r) => !Learn.covered(Learn.keyOf(r)));
   const next = pending.includes(state.current)
     ? state.current
     : (pending[0] ?? Learn.next());
+  return { next, pending };
+}
+function home() {
+  const { next, pending } = nextDestination();
   main.innerHTML = `<section class="hero">${sky()}<div class="eyebrow"><svg width="26" height="24" viewBox="0 0 32 30" fill="currentColor" aria-hidden="true"><g id="bough"><path d="M15.7 26.4C7 24.9 2.4 15 7.8 6.6M15.7 26.4l3.6 1.9" stroke="currentColor" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="M7.1 8.7Q7.9 3.2 13.5 2q-1.6 5-6.4 6.7M5.2 13.7Q1.5 10 4 5q2.9 3 1.2 8.7M5.8 14.5q.7-5.3 6-6.2-2 4.8-6 6.2M6.5 19.7Q1 19 1 13q4.7 2.1 5.5 6.7M7.4 19.7q-1.2-4.8 3.5-7.3.2 4.1-3.5 7.3M11.5 25q-5.7.6-8.3-4.3 5.6-.1 8.3 4.3M12.1 24.5Q8 21 12 16.9q2.2 4.4.1 7.6"/></g><use href="#bough" transform="translate(32 0) scale(-1 1)"/></svg>${tr("Carnet de formation", "Field guide")}</div><h1>AI Engineering</h1><p>${tr("Découvre comment une IA apprend, écris ton premier programme ou résous un incident sur GPU.", "Discover how AI learns, write your first program or troubleshoot a GPU incident.")}</p>
 <div class="facts"><span>${I("layers", 17)}${course.length + Academy.lessons.size} modules</span><span>${I("book", 17)}${tr("63 notions", "63 concepts")}</span><span>${I("msg", 17)}72 questions</span></div>
 <a class="btn" href="#${next}">${I("play", 16)}${next === "entretiens" ? tr("Préparer un entretien", "Interview practice") : pending.length ? tr("Continuer vers mon objectif", "Continue towards my goal") : state.current === null ? tr("Commencer le parcours", "Start learning") : tr("Reprendre le parcours", "Continue learning")}</a><a class="acOrient" href="#orientation">${tr("Par où commencer ?", "Where should I start?")} ${I("arrow", 15)}</a></section>
@@ -680,7 +684,7 @@ function moduleView(i) {
   save();
   let m = course[i],
     done = state.done.includes(i);
-  main.innerHTML = `<div class="row"><a class="link" href="#parcours">${I("back")}${tr("Tous les modules", "All modules")}</a>${mark(i)}</div><div class="modHero"><img alt="" src="${art[i]}"><div><div class="pair mythMeta"><div class="over">${m.level}</div><span id="currentStatus">${AtlasUI.status(i)}</span><button data-do="emblem:${i}" class="emblemLink">${myth[i][0]} ${I("plus", 14)}</button></div><h1>${m.title}</h1><p class="leader">${m.desc}</p></div></div>
+  main.innerHTML = `<div class="row"><a class="link" href="#modules">${I("back")}${tr("Tous les modules", "All modules")}</a>${mark(i)}</div><div class="modHero"><img alt="" src="${art[i]}"><div><div class="pair mythMeta"><div class="over">${m.level}</div><span id="currentStatus">${AtlasUI.status(i)}</span><button data-do="emblem:${i}" class="emblemLink">${myth[i][0]} ${I("plus", 14)}</button></div><h1>${m.title}</h1><p class="leader">${m.desc}</p></div></div>
 <div class="reading"><div class="stack"><div class="jump"><a href="#schemas/${i}">${I("play", 18)}<span><small>${tr("Schéma interactif", "Interactive diagram")}</small>${scenes[i].title}</span></a><a href="#terrain/${i}">${I("flow", 21)}<span><small>${tr("Décision en entreprise", "Business decision")}</small>${fieldCases[i].title}</span></a></div>
 <section class="panel case"><div class="over">${tr("Cas pratique", "Case study")}</div><h2>${m.story[0]}</h2><p>${m.story[1]}</p><p><strong>${tr("Piste de résolution.", "One approach.")} </strong>${m.story[2]}</p></section>
 <section class="panel"><h2>${tr("Schéma interactif", "Interactive diagram")}</h2><p>${tr("Sélectionne une étape pour examiner son rôle.", "Select a step to see how it works.")}</p><div class="steps">${join(m.steps.map(([t], j) => `<button class="step" data-do="step:${j}">${I(["result", "layers", "flow", "check"][j], 23)}${t}</button>`))}</div><div class="legend"><span>${key("#df5624")} ${tr("Étape sélectionnée", "Selected step")}</span><span>${key("#b3bfc9")} ${tr("Ordre du flux", "Flow direction")}</span></div><div id="stepDetail" class="example" aria-live="polite"></div></section>
@@ -902,12 +906,14 @@ function render() {
   Theatre.stop();
   if (modal.open) modal.close();
   Study.stop();
-  let [p, n] = (location.hash.slice(1) || "parcours").split("/"),
+  let [p, n] = (location.hash.slice(1) || "accueil").split("/"),
     t = pages.indexOf(p === "animations" ? "schemas" : p);
+  const introPage = ["accueil", "parcours", "main"].includes(p);
+  document.body.classList.toggle("coverPage", introPage);
   const info = Object.hasOwn(AtlasUI.pages(), p);
   header(p === "python" ? 1 : info || p === "journal" ? -1 : Math.max(0, t));
   window.scrollTo(0, 0);
-  const custom = Learn.view(p, n);
+  const custom = introPage ? Welcome.view() : Learn.view(p, n);
   if (!custom) {
     if (p === "module" && course[+n]) moduleView(+n);
     else if (t === 4 && p === "schemas" && !scenes[+n]) galleryPage(false);
@@ -966,6 +972,12 @@ document.addEventListener("keydown", (ev) => {
 });
 document.addEventListener("click", (ev) => {
   let link = ev.target.closest('a[href^="#"]');
+  if (link?.hash === "#main") {
+    ev.preventDefault();
+    main.focus();
+    window.scrollTo(0, 0);
+    return;
+  }
   if (link && link.hash !== "#main" && !ev.ctrlKey && !ev.metaKey) {
     if (modal.open) modal.close();
     if (link.hash === location.hash) {
