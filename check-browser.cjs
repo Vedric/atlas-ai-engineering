@@ -45,21 +45,33 @@ async function checkPath(page, base, lang) {
   );
   await go("debutant/0", "[data-concept]");
   await page.evaluate(() => document.fonts.ready);
+  // Exercise a controlled reload after installation. Interrupted installation
+  // and replacement of a live worker are covered separately in check-updates.
+  await page.waitForFunction(
+    () => navigator.serviceWorker.controller?.state === "activated",
+  );
   await button("[data-concept]").press("ArrowRight");
-  await page.reload();
-  await button("#concept-2").waitFor();
+  // Use the same in-page reload as the updater. This also keeps the
+  // same-origin opener policy in place across Firefox process changes.
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.evaluate(() => {
+      location.reload();
+    }),
+  ]);
+  await button('[data-concept="2"][aria-pressed=true]').waitFor();
   await button('[data-concept="2"]').press("End");
-  await button("#concept-3").waitFor();
+  await button('[data-concept="3"][aria-pressed=true]').waitFor();
   await button(".finePoint summary").click();
   await button('[data-view="flow"]').click();
   await button('.archNodes [data-point="2"][aria-pressed=true]').waitFor();
   await button(".flowSlot [data-view=course]").click();
-  await button("#concept-3").waitFor();
+  await button('[data-concept="3"][aria-pressed=true]').waitFor();
   await button(".optionalMenu summary").click();
   await button('.exerciseLinks [data-frame="4"]').click();
   await button('[data-guess="true"]').click();
   await button(".trailLine [data-frame]").click();
-  await button("#concept-3").waitFor();
+  await button('[data-concept="3"][aria-pressed=true]').waitFor();
   assert.deepEqual((await saved()).readLessons, []);
   await go("carte", "#destination");
   const routes = await page
@@ -91,6 +103,33 @@ async function checkPath(page, base, lang) {
         )
       )
         throw Error(route + " shows practice on entry");
+      for (const i of [1, 2, 3]) {
+        visible("#concept-" + i + " .chapterText");
+        visible("#concept-" + i + " .appliedStep");
+      }
+      const math = document.querySelector(".mathRecall");
+      if (math) {
+        if (math.open) throw Error(route + " math should be optional");
+        visible("[data-equation]").click();
+        visible(".mathRecall[open] math");
+        checkLayout();
+        visible(".mathRecall summary").click();
+      }
+      const answers = new Set();
+      for (const i of [0, 1]) {
+        visible('[data-decision="' + i + '"]').click();
+        answers.add(visible("#decisionResult").dataset.correct);
+      }
+      if (!answers.has("true") || !answers.has("false"))
+        throw Error(route + " incorrect feedback");
+      visible("[data-experiment]").click();
+      visible(".lessonCode[open] pre code");
+      visible(".lessonCode .pyHelp summary").click();
+      checkLayout();
+      visible(".lessonCode>summary").click();
+      visible('[data-stream="2"]').click();
+      visible('.archNodes [data-point="1"][aria-pressed=true]');
+      visible('.flowSlot [data-view="course"]').click();
       for (let i = 1; i <= 3; i++) {
         visible('[data-concept="' + i + '"]').click();
         visible('[data-panel="' + i + '"] .explainWhy');
@@ -142,6 +181,22 @@ async function checkPath(page, base, lang) {
   await go("expert/1", ".finePoint");
   await button(".finePoint summary").click();
   await button(".evidence").waitFor();
+  await button("[data-experiment]").click();
+  await button(".lessonCode .btn").click();
+  await button("#pyInput").waitFor();
+  for (const [tokens, expected] of [
+    [4096, "512"],
+    [4352, "544"],
+  ]) {
+    const src = await button("#pyInput").inputValue();
+    assert.ok(src.includes("tokens = "));
+    await button("#pyInput").fill(src.replace("4096", String(tokens)));
+    await button("#runPy").click();
+    await button("#consolePy[data-state=done]").waitFor({ timeout: 18000 });
+    assert.equal((await button("#pyResult").textContent()).trim(), expected);
+  }
+  await button('.codeEditor a[href="#expert/1"]').click();
+  await button(".conceptNodes").waitFor();
 }
 
 async function checkRecovery(browser, base, errors) {
@@ -149,10 +204,13 @@ async function checkRecovery(browser, base, errors) {
   try {
     const pages = await Promise.all([context.newPage(), context.newPage()]);
     const lessons = ["debutant/0", "expert/1"];
-    for (const [i, page] of pages.entries()) {
-      page.on("pageerror", (err) => errors.push([page.url(), err.message]));
-      await page.goto(base + "?lang=fr#" + lessons[i]);
-    }
+    await Promise.all(
+      pages.map(async (page, i) => {
+        page.on("pageerror", (err) => errors.push([page.url(), err.message]));
+        await page.goto(base + "?lang=fr#" + lessons[i]);
+        await page.locator(".conceptNodes").waitFor();
+      }),
+    );
     for (const page of pages) {
       await page.locator('[data-concept="3"]').click();
       await page.locator(".conceptActions .btn").click();

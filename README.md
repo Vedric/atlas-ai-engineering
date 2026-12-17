@@ -23,7 +23,15 @@ Open the [interactive diagrams](https://ai.atlaspath.dev/#schemas) or [business 
 
 [Start with rules and models](https://ai.atlaspath.dev/?lang=en#debutant/0). Select each symbol to read its definition. Follow **Model** to see how a perceptron updates its weights, freezes them for testing and misses a change of context.
 
-The 26 modules, three cloud lessons and three projects start with a familiar situation. A diagram connects three ideas. Each one has a definition and an explanation of how it works. Optional worked examples give three checkpoints, followed by a change in assumptions and its effect on the result. Each of the 21 tool guides connects an everyday problem to the input, processing steps, output and a check. The connections distinguish steps, alternatives and comparisons. Open **A closer look** for the constraint that changes the answer. Nine lessons include a quantitative chart, such as [memory per sequence](https://ai.atlaspath.dev/?lang=en#expert/1). Choose **Technical flow** to follow the selected concept through an architecture. Return to the same concept at any time.
+All 32 lessons now read as three continuous chapters in English and French. The diagram jumps to a chapter. Each chapter pairs an explanation with a worked step, a tool and its role in the technical flow. The optional decision at the end gives immediate feedback. Choose **Finish lesson** to record progress. Opening a formula or running an experiment leaves progress unchanged.
+
+### Test a prediction
+
+Try the [KV cache lesson](https://ai.atlaspath.dev/?lang=en#expert/1). Open **Math refresher** to inspect the variables and units. Then open **Python** and select **Edit and run**. The [local experiment](https://ai.atlaspath.dev/?lang=en#studio/python-expert-1) starts with 4,096 positions. With 32 layers, 8 KV heads, 128 components and 2 bytes per component, it prints 512 MiB. Change the length to 4,352 for 544 MiB. This calculation covers the raw keys and values for one sequence.
+
+Each lesson has its own editable Python experiment with a second input and a checkable result. Examples use synthetic values and run in the existing isolated MicroPython worker. They never call a cloud provider. Each editor keeps a separate in-memory draft until the page reloads. Download your file to keep it. The 23 optional math panels use native MathML with written explanations. They require no external renderer.
+
+The 21 tool guides connect a problem to its inputs, processing steps, output and a check. Open **A closer look** in the lesson for constraints and, in nine lessons, a quantitative chart. Choose **Technical flow** to follow the selected concept through an architecture.
 
 [Which model fits the job?](https://ai.atlaspath.dev/?lang=en#modeles) compares the same customer request across six tasks. Change the queue from five tickets to six to compare a linear model, a decision tree and a small network with fixed illustrative weights.
 
@@ -108,6 +116,9 @@ Open [localhost](http://127.0.0.1:8080/index.html) and wait for the offline stat
 | `docs/scripts/pathway.js` | Bilingual lesson scenarios, model comparison and ticket perceptron |
 | `docs/scripts/welcome.js`, `docs/welcome.css` | Cover, museum tour and lesson entry styles |
 | `docs/scripts/depth.js` | Bilingual openings, reasoning, worked checkpoints, variations and tool explanations |
+| `docs/scripts/chapters.js` | Bilingual chapters, decisions and reproducible Python experiments |
+| `docs/scripts/recall.js` | Optional MathML formulas, symbols, units and worked calculations |
+| `docs/reader.css` | Continuous lessons, responsive margin notes, code and equations |
 | `docs/scripts/foundations.js` | Lesson stages, worked examples, practice and scratchpads |
 | `docs/scripts/academy.js` | Beginner and production lessons, entry quiz and experiments |
 | `docs/scripts/guidance.js` | Lab presets, provider CLI steps, local Terraform snippets and diagram comparison |
@@ -139,7 +150,7 @@ node --test tests/*.test.js
 python3 maintenance/test_releases.py
 ```
 
-For the optional browser checks, install Playwright locally in a clean checkout. The script starts its own server on loopback. It checks the three museum questions, both languages, the worked examples across all 32 lessons, seven paths, keyboard navigation, two open tabs and storage failures. Chromium also reloads the lesson with the network disabled. Set `BROWSER_PATH` only if you need to supply an executable.
+For the optional browser checks, install Playwright locally in a clean checkout. The script starts its own server on loopback. It checks the three museum questions, both languages, the chapter links, formulas, decision feedback and worked examples across all 32 lessons, a complete Python round trip, seven paths, keyboard navigation, two open tabs and storage failures. Chromium also reloads the lesson with the network disabled. Set `BROWSER_PATH` only if you need to supply an executable.
 
 ```sh
 npm install --no-save --package-lock=false playwright@1.62.1
