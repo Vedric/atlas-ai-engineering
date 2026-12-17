@@ -4,8 +4,8 @@ const Primers = {
     truth: false,
     ...tr(
       {
-        lead: "Une règle est une consigne écrite par une personne. Un modèle de machine learning apprend à produire un résultat à partir de données. Tous deux peuvent classer un message, mais qui décide des indices à utiliser ?",
-        question: "Qui choisit la façon de classer ?",
+        lead: "Une règle est une consigne écrite par une personne. Un modèle de machine learning apprend à produire un résultat à partir de données.",
+        question: "Qui décide comment classer un message ?",
         points: [
           [
             "Règle",
@@ -25,7 +25,7 @@ const Primers = {
         why: "Il cherche des indices dans un nouveau texte. Sa capacité à réussir sur des messages inédits s’appelle la généralisation.",
       },
       {
-        lead: "A rule is an instruction written by a person. A machine learning model learns from data to produce an output. Both can sort messages. Who decides which clues to use?",
+        lead: "A rule is an instruction written by a person. A machine learning model learns from data to produce an output.",
         question: "Who decides how to classify a message?",
         points: [
           [

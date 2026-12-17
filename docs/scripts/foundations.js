@@ -1501,50 +1501,59 @@ const Foundations = (() => {
       "https://cloud.google.com/vertex-ai/generative-ai/docs/provisioned-throughput/error-code-429",
     ],
   };
-  // Frames 5, 6 and 7 walk one worked example. Reading never awards credit.
+  // Frames 1 to 3 are concepts. 4 to 8 keep the existing optional activities.
   const frameLabels = (route) => [
-    tr("Point de départ", "Starting point"),
     ...Primers[route].points.map(([word]) => word),
-    tr("Vérifier mes acquis", "Check my understanding"),
+    tr("Vrai ou faux ?", "True or false?"),
     tr("Exemple guidé", "Worked example"),
     tr("Pratique", "Practice"),
   ];
-  const phase = (n) => (n < 6 ? n : n === 8 ? 6 : 5);
   const frameName = (r, n) =>
-    frameLabels(r)[phase(n)] + (phase(n) === 5 ? " · " + (n - 4) + "/3" : "");
+    frameLabels(r)[n < 5 ? n - 1 : n === 8 ? 5 : 4] +
+    (n >= 5 && n < 8 ? " · " + (n - 4) + "/3" : "");
   function render(route) {
     if (!Object.hasOwn(cases, route)) return "";
     const { title, terms, steps, prompt, answer } = cases[route];
-    const { points, statement } = Primers[route],
-      thread = Threads[route];
+    const { question, points, statement } = Primers[route],
+      thread = Threads[route],
+      visual = ConceptFlow.get(route);
     const source = reading[route],
-      names = frameLabels(route);
-    const T = tr;
+      names = frameLabels(route),
+      T = tr;
     const jump = (n, text, primary = false) =>
       `<button type="button" class="${primary ? "btn" : "link"}" data-frame="${n}">${primary ? "" : I("back", 16)}${e(text)} ${primary ? I("arrow", 17) : ""}</button>`;
-    const previous = (n) => jump(n, T("Retour", "Back"));
-    const next = (i) => T("Comprendre", "Explore") + " · " + names[i];
+
+    const back = T("Retour au cours", "Back to lesson");
+    const optional = T("Facultatif", "Optional");
     return `<section class="basics trail" aria-label="${T("Étapes de la leçon", "Lesson steps")}">
-    <div class="trailHead"><div class="trailLine"><span class="over" id="trailCounter"></span>
-    <button class="link" aria-controls="trailIndex" aria-expanded="false" type="button" data-outline>${I("list", 18)} ${T("Sommaire", "Contents")}</button></div>
-    <progress id="trailMeter" value="1" max="7" aria-labelledby="trailCounter"></progress>
-    <nav id="trailIndex" aria-label="${T("Dans cette leçon", "In this lesson")}" hidden>${names.map((label, i) => `<button type="button" data-frame="${i === 6 ? 8 : i}"><span>0${i + 1}</span>${e(label)}</button>`).join("")}</nav></div>
-    <section id="lesson-part-0" class="firstRead" aria-labelledby="trailCounter">
-    <div class="threadStart" data-panel="0"><h2 tabindex="-1" id="ideaTitle">${e(thread.question)}</h2>
-    <p>${e(thread.purpose)}</p>
-    <div class="trailActions">${jump(1, T("Commencer par", "Start with") + " · " + names[1], true)}</div></div>
+    <div class="trailHead"><div class="trailLine"><div class="viewChoice" role="group" aria-label="${T("Vue du cours", "Lesson view")}">
+    <button type="button" aria-pressed="true" data-view="course">${I("book", 16)} ${T("Notions", "Concepts")}</button>
+    <button type="button" aria-pressed="false" data-view="flow">${I("flow", 16)} ${T("Flux technique", "Technical flow")}</button></div>
+    <span class="over" id="trailCounter"></span></div></div>
+    <section id="lesson-part-0" class="firstRead" aria-labelledby="ideaTitle">
+    <h2 tabindex="-1" id="ideaTitle">${e(question)}</h2>
+    ${ConceptFlow.render(route, points)}
     ${points
       .map(
         (
           [name, meaning],
           i,
-        ) => `<section class="trailCard" data-panel="${i + 1}" hidden>
-    <h2 tabindex="-1">${e(name)}</h2><p>${e(meaning)}</p>
-    <div class="threadNote"><b>${e(thread.question)}</b><p>${e(thread.links[i])}</p></div>
-    <div class="trailActions">${previous(i)}${jump(i + 2, i === 2 ? names[4] : next(i + 2), true)}</div>
-    </section>`,
+        ) => `<section class="trailCard" id="concept-${i + 1}" data-panel="${i + 1}" ${i ? "hidden" : ""}>
+    <h3 tabindex="-1">${e(name)}</h3><p>${e(meaning)}</p></section>`,
       )
       .join("")}
+    <details class="mechanism finePoint"><summary>${I("plus", 16)} ${T("La subtilité", "A closer look")}</summary><p>${e(visual.detail)}</p>${ConceptFlow.evidence(route)}
+    ${source ? `<a class="source" href="${e(source[1])}" target="_blank" rel="noopener noreferrer">${e(source[0])} ${I("external", 15)}</a>` : ""}</details>
+    <div class="trailActions conceptActions"></div>
+    </section>
+    <section class="flowSlot" hidden></section>
+    <section class="courseSummary" hidden><div class="over">${T("Leçon terminée", "Lesson complete")}</div>
+    <h2 tabindex="-1">${T("À retenir", "Key takeaway")}</h2><p>${e(visual.essential)}</p>
+    <div class="trailActions">${jump(1, T("Revoir le schéma", "Review the diagram"))}<div class="continueLesson"></div></div></section>
+    <section class="optionalZone" aria-label="${T("Entraînement facultatif", "Optional practice")}">
+    <details class="optionalMenu"><summary>${I("lab", 17)} ${T("S’entraîner", "Practice")} <small>${optional}</small> ${I("down", 16)}</summary>
+    <div class="exerciseLinks">${[4, 5, 8].map((n) => `<button type="button" data-frame="${n}">${e(names[n === 8 ? 5 : n - 1])} ${I("arrow", 16)}</button>`).join("")}</div></details>
+    </section>
     <section data-panel="4" hidden><div class="over">${T("Sans note · Vrai ou faux ?", "Ungraded · True or false?")}</div><h2 tabindex="-1">${e(statement)}</h2>
     <div class="wordChoices">${T(["Vrai", "Faux"], ["True", "False"])
       .map(
@@ -1553,16 +1562,16 @@ const Foundations = (() => {
       )
       .join("")}</div>
     <div role="status" id="wordWhy"></div>
-    <div class="trailActions">${previous(3)}${jump(5, T("Voir l’exemple guidé", "See the worked example"), true)}</div></section>
-    </section>
+    <div class="trailActions">${jump(0, back)}${jump(5, T("Voir l’exemple guidé", "See the worked example"), true)}</div></section>
     <section id="lesson-part-1" aria-labelledby="basics-title" hidden>
       <div class="over" id="caseNumber"></div>
       <h2 tabindex="-1" id="basics-title">${e(title)}</h2>
+      <details class="mechanism exampleContext"><summary>${I("plus", 16)} ${e(thread.question)}</summary><p>${e(thread.purpose)}</p>${thread.links.map((text, i) => `<p><b>${e(names[i])}.</b> ${e(text)}</p>`).join("")}</details>
       <div class="basicsBody">
       <dl>${terms.map(([name, text]) => `<div><dt>${e(name)}</dt><dd>${e(text)}</dd></div>`).join("")}</dl>
       <div><ol role="list">${steps.map((text, i) => `<li hidden><span aria-hidden="true">0${i + 1}</span><div>${e(text)}</div></li>`).join("")}</ol>
        ${source ? `<a class="source" href="${e(source[1])}" target="_blank" rel="noopener noreferrer">${e(source[0])} ${I("external", 15)}</a>` : ""}</div></div>
-      <div class="trailActions">${previous(4)}${jump(6, T("Continuer", "Continue"), true)}</div>
+      <div class="trailActions">${jump(0, back)}${jump(6, T("Continuer", "Continue"), true)}</div>
       <details class="otherCase" hidden><summary>${I("plus", 18)} ${T("Essayer un autre cas avec corrigé", "Try another case with a solution")}</summary>
       <div class="basicsTry"><label for="basics-draft">${e(prompt)}</label>
       <textarea id="basics-draft" rows="2" autocomplete="off" spellcheck="false" aria-describedby="basics-hint" placeholder="${T("Écris ton raisonnement ici…", "Write your reasoning here…")}"></textarea>
@@ -1572,12 +1581,12 @@ const Foundations = (() => {
     <section id="lesson-part-2" aria-labelledby="activityTitle" hidden>
       <h2 id="activityTitle" tabindex="-1">${T("À toi de jouer", "Your turn")}</h2>
       <p class="activityLead"></p><div class="practiceSteps"></div>
-      <div class="trailActions">${previous(7)}<button class="btn" type="button" data-practice="0">${T("Commencer l’activité", "Start the activity")} ${I("arrow", 17)}</button></div>
+      <div class="trailActions">${jump(0, back)}<button class="btn" type="button" data-practice="0">${T("Commencer l’activité", "Start the activity")} ${I("arrow", 17)}</button></div>
     </section>
     <div class="trailHelp"><details class="baseHelp"><summary>${I("book", 17)} ${T("Besoin de reprendre les bases ?", "Need a refresher?")} ${I("down", 15)}</summary>
     <div class="trailRecap"><p>${e(Primers[route].question)}</p>${points.map(([name, meaning], i) => `<div><b>${e(name)}</b><p>${e(meaning)}</p>${jump(i + 1, T("Revoir", "Review") + " · " + name)}</div>`).join("")}</div></details>
     ${ModelGuide.help()}
-    <details class="trailExtra"><summary>${I("layers", 17)} ${T("Schéma, outils et cours liés", "Diagram, tools and related lessons")} ${I("down", 15)}</summary><div class="wordFoot"></div></details>
+    <details class="trailExtra"><summary>${I("layers", 17)} ${T("Outils et cours liés", "Tools and related lessons")} ${I("down", 15)}</summary><div class="wordFoot"></div></details>
     </div></section>`;
   }
   function focusAt(el, container = el) {
@@ -1763,78 +1772,126 @@ const Foundations = (() => {
         "beforebegin",
         `<div class="shortRecap"><b>${T("Ce qui te sert ici", "What you need here")}</b>${previous.map((r) => `<article><strong>${e(Learn.title(Learn.keyOf(r)))}</strong><p>${e(Primers[r].lead)}</p><a class="link" href="#${r}">${T("Revoir", "Review")} · ${e(Learn.title(Learn.keyOf(r)))} ${I("arrow", 16)}</a></article>`).join("")}</div>`,
       );
-    Architecture.lesson(route);
+    const diagram = Architecture.lesson(route);
     if (route === "debutant/0") TicketDemo.mount(guide);
     ModelGuide.bind(guide);
     practice(route, guide);
-    const outline = one("#trailIndex"),
-      trigger = one("[data-outline]");
-    function toggle(open) {
-      outline.hidden = !open;
-      trigger.setAttribute("aria-expanded", open);
-    }
-    trigger.onclick = () => toggle(outline.hidden);
-    guide.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape" && !outline.hidden) {
-        toggle(false);
-        trigger.focus();
-      }
-    });
     if (state.mapGoal && Architecture.ordered(state.mapGoal).includes(route)) {
       one(".trailHead").insertAdjacentHTML(
         "afterbegin",
         `<a class="trailGoal" href="#carte/${state.mapGoal}">${I("flow", 16)} ${T("Mon objectif", "My goal")} · ${e(Learn.title(Learn.keyOf(state.mapGoal)))}</a>`,
       );
     }
-    const saved = state.reading?.[route];
-    const resume =
-      Number.isInteger(saved) &&
-      saved > 0 &&
-      saved <= 8 &&
-      !Learn.done(Learn.keyOf(route));
-    if (resume) {
-      const start = one(".threadStart .trailActions button");
-      start.className = "link";
-      start.textContent = T("Recommencer", "Start over");
-      start.insertAdjacentHTML(
-        "beforebegin",
-        `<button class="btn" type="button" data-frame="${saved}">${T("Reprendre", "Resume")} · ${e(frameName(route, saved))} ${I("arrow", 17)}</button>`,
+    const key = Learn.keyOf(route),
+      saved = state.reading?.[route];
+    // Older versions also saved the optional example and quiz as reading positions.
+    let position =
+      Number.isInteger(saved) && saved > 0 && !Learn.covered(key)
+        ? Math.min(saved, 3)
+        : 1;
+    let lastView = position;
+    const back = T("Retour au cours", "Back to lesson");
+    const flow = one(".flowSlot");
+    if (route.startsWith("module/")) {
+      const m = route.split("/")[1];
+      flow.insertAdjacentHTML(
+        "beforeend",
+        `<a class="link linkedScene" href="#schemas/${m}">${I("play", 16)} ${T("Schéma animé", "Animated diagram")} · ${e(scenes[+m].title)} ${I("arrow", 16)}</a>`,
       );
     }
-    function show(n, initial = false) {
-      const step = phase(n);
-      toggle(false);
-      if (!initial) {
-        const actions = one(".threadStart .trailActions"),
-          restart = actions.querySelector(".link");
-        if (restart) {
-          actions.querySelector(".btn").remove();
-          restart.className = "btn";
-          restart.innerHTML =
-            T("Commencer par", "Start with") +
-            " · " +
-            e(primer.points[0][0]) +
-            I("arrow", 17);
+    flow.insertAdjacentHTML(
+      "beforeend",
+      `<div class="trailActions"><button type="button" class="link" data-view="course">${I("back", 15)} ${back}</button><button type="button" class="btn" data-frame="9">${T("Terminer la leçon", "Finish lesson")} ${I("check", 16)}</button></div>`,
+    );
+    function show(n, initial = false, keepFocus = false) {
+      if (n === 0) n = lastView;
+      const reading = n >= 1 && n <= 3,
+        optional = n >= 4 && n <= 8,
+        example = n >= 5 && n <= 7;
+      const summary = n === 9,
+        technical = n === 10;
+      diagram.pause();
+      if (reading || summary || technical) lastView = n;
+      if (reading) {
+        position = n;
+        if (!initial) {
+          state.reading ??= {};
+          state.reading[route] = n;
+          save();
         }
-        state.reading ??= {};
-        if (n) state.reading[route] = n;
-        else delete state.reading[route];
-        save();
-        many(".trailHelp details").forEach((d) => (d.open = false));
       }
-      one("#trailCounter").textContent =
-        T("Étape ", "Step ") + (step + 1) + " / 7";
-      one("#trailMeter").value = step + 1;
-      many("#trailIndex button").forEach((b, j) => {
-        if (j === step) b.setAttribute("aria-current", "step");
-        else b.removeAttribute("aria-current");
-      });
+      if (summary) {
+        if (!Learn.covered(key)) {
+          state.readLessons ??= [];
+          state.readLessons.push(route);
+          delete state.reading?.[route];
+          save();
+          Learn.refresh();
+
+          const ac = main.querySelector("#acMeter"),
+            status = main.querySelector("#currentStatus");
+          if (ac)
+            ac.innerHTML = Academy.head(route.startsWith("expert/") ? 1 : 0);
+          if (status) status.innerHTML = AtlasUI.status(key);
+        }
+        one(".continueLesson").innerHTML = Learn.afterReading(route);
+      }
+      if (!initial) {
+        many(".trailHelp details,.optionalMenu,.finePoint,.ticketDemo").forEach(
+          (d) => (d.open = false),
+        );
+      }
+      one(".firstRead").hidden = !reading;
+      one(".courseSummary").hidden = !summary;
+      one(".optionalZone").hidden = optional;
+      one(".trailLine .viewChoice").hidden = optional;
+      flow.hidden = !technical;
+      if (technical) diagram.jump(position - 1);
+      many(".viewChoice button").forEach((b) =>
+        b.setAttribute(
+          "aria-pressed",
+          technical
+            ? b.dataset.view === "flow"
+            : reading && b.dataset.view === "course",
+        ),
+      );
+      const counter = one("#trailCounter");
+      counter.textContent = optional
+        ? T("Facultatif", "Optional")
+        : technical
+          ? T("Architecture", "Architecture")
+          : summary
+            ? T("Synthèse", "Summary")
+            : T("Notion ", "Concept ") + n + " / 3";
+      if (optional)
+        counter.insertAdjacentHTML(
+          "beforebegin",
+          one(".trailLine [data-frame]")
+            ? ""
+            : `<button type="button" data-frame="0" class="link">${I("back", 16)} ${back}</button>`,
+        );
+      else one(".trailLine [data-frame]")?.remove();
       many("[data-panel]").forEach((p) => (p.hidden = +p.dataset.panel !== n));
-      one(".firstRead").hidden = n > 4;
-      one("#lesson-part-1").hidden = step !== 5;
+      many("[data-concept]").forEach((b) =>
+        b.setAttribute("aria-pressed", +b.dataset.concept === position),
+      );
+      if (reading) {
+        const prev =
+          n === 1
+            ? ""
+            : `<button class="link" type="button" data-frame="${n - 1}">${I("back", 15)} ${T("Retour", "Back")}</button>`;
+        const label =
+          n === 3
+            ? T("Terminer la leçon", "Finish lesson")
+            : T("Suite", "Next") + " · " + primer.points[n][0];
+        one(".conceptActions").innerHTML =
+          prev +
+          `<button class="btn" type="button" data-frame="${n === 3 ? 9 : n + 1}">${e(label)} ${I(n === 3 ? "check" : "arrow", 17)}</button>`;
+      }
+      one("#lesson-part-1").hidden = !example;
       one("#lesson-part-2").hidden = n !== 8;
       activity.forEach((el) => (el.hidden = n !== 8));
-      if (step === 5) {
+      if (example) {
         one("#caseNumber").textContent =
           T("Exemple guidé", "Worked example") + " · " + (n - 4) + " / 3";
         many(".basicsBody li").forEach((li, i) => {
@@ -1842,8 +1899,8 @@ const Foundations = (() => {
           if (i === n - 5) li.setAttribute("aria-current", "step");
           else li.removeAttribute("aria-current");
         });
-        const [back, next] = many("#lesson-part-1 .trailActions button");
-        back.dataset.frame = n - 1;
+        const [prev, next] = many("#lesson-part-1 .trailActions button");
+        prev.dataset.frame = n === 5 ? 0 : n - 1;
         next.dataset.frame = n + 1;
         next.innerHTML =
           e(
@@ -1856,27 +1913,64 @@ const Foundations = (() => {
           ) + I("arrow", 17);
         one(".otherCase").hidden = n !== 7;
       }
-      if (!initial) {
-        if (n === 6 || n === 7) {
-          const current = one(".basicsBody li[aria-current]");
-          current.setAttribute("aria-describedby", "caseNumber");
-          focusAt(current);
-          return;
-        }
-        const head = one(
-          n < 5
-            ? '[data-panel="' + n + '"] h2'
-            : n < 8
-              ? "#basics-title"
-              : "#activityTitle",
-        );
-        head.setAttribute(
-          "aria-describedby",
-          n < 5 ? "trailCounter" : n < 8 ? "caseNumber" : "trailCounter",
-        );
-        focusAt(head, guide);
+      if (initial || keepFocus) return;
+      if (n === 6 || n === 7) {
+        const current = one(".basicsBody li[aria-current]");
+        current.setAttribute("aria-describedby", "caseNumber");
+        focusAt(current);
+        return;
       }
+      const head = one(
+        reading
+          ? '[data-panel="' + n + '"] h3'
+          : technical
+            ? ".flowSlot h2"
+            : summary
+              ? ".courseSummary h2"
+              : example
+                ? "#basics-title"
+                : n === 4
+                  ? '[data-panel="4"] h2'
+                  : "#activityTitle",
+      );
+      head.setAttribute(
+        "aria-describedby",
+        example ? "caseNumber" : "trailCounter",
+      );
+      focusAt(head, guide);
     }
+
+    one(".conceptNodes").addEventListener("keydown", (ev) => {
+      if (
+        !ev.target.matches("[data-concept]") ||
+        ev.metaKey ||
+        ev.altKey ||
+        ev.ctrlKey
+      )
+        return;
+      const key = ev.key;
+      if (
+        ![
+          "ArrowLeft",
+          "ArrowRight",
+          "ArrowUp",
+          "ArrowDown",
+          "Home",
+          "End",
+        ].includes(key)
+      )
+        return;
+      ev.preventDefault();
+      const delta = ["ArrowLeft", "ArrowUp"].includes(key) ? -1 : 1;
+      const dest =
+        key === "Home"
+          ? 1
+          : key === "End"
+            ? 3
+            : ((+ev.target.dataset.concept - 1 + delta + 3) % 3) + 1;
+      show(dest, false, true);
+      one('[data-concept="' + dest + '"]').focus();
+    });
     function guess(button) {
       const correct = (button.dataset.guess === "true") === primer.truth;
       many("[data-guess]").forEach((b) =>
@@ -1900,9 +1994,13 @@ const Foundations = (() => {
       const b = ev.target.closest("button");
       if (!b) return;
       if (b.hasAttribute("data-frame")) show(+b.dataset.frame);
+      else if (b.hasAttribute("data-concept"))
+        show(+b.dataset.concept, false, true);
+      else if (b.hasAttribute("data-view"))
+        show(b.dataset.view === "flow" ? 10 : position);
       else if (b.hasAttribute("data-guess")) guess(b);
     });
-    show(0, true);
+    show(position, true);
   }
   function keywords(route) {
     if (!Object.hasOwn(cases, route)) return "";
@@ -1918,6 +2016,9 @@ const Foundations = (() => {
       thread.question,
       thread.purpose,
       ...thread.links,
+      ConceptFlow.get(route).essential,
+      ConceptFlow.get(route).detail,
+      ...ConceptFlow.get(route).captions,
     ].join(" ");
   }
   return { render, mount, keywords, frameName };

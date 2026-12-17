@@ -10,7 +10,7 @@ const Architecture = (() => {
   const code = (language, s) =>
     `<div class="snippet"><div class="row"><b>${e(language)}</b><button class="link" data-snippet>${T("Copier", "Copy")}</button></div><pre tabindex="0" class="solutionSrc"><code>${language === "Python" ? Studio.tokens("python", s) : language === "JSON" ? Studio.tokens("js", s) : e(s)}</code></pre></div>`;
   const label = (r) => Learn.title(Learn.keyOf(r));
-  const passed = (r) => Learn.done(Learn.keyOf(r));
+  const passed = (r) => Learn.covered(Learn.keyOf(r));
   const next = (r) => routes.filter((q) => Mechanisms[q].requires.includes(r));
   const list = (rs) =>
     rs
@@ -98,7 +98,7 @@ const Architecture = (() => {
         (a, b) => a - b,
       );
       $("#routePlan").innerHTML =
-        `<section class="pathLead"><div><div class="over">${T("Étapes validées", "Steps complete")} · ${completed} / ${order.length}</div><h2>${e(label(choice.value))}</h2></div><a class="btn" href="#${target}">${completed === order.length ? T("Revoir", "Review") : T("Prochaine étape", "Next step")} ${I("arrow", 16)}</a></section>
+        `<section class="pathLead"><div><div class="over">${T("Leçons terminées", "Lessons complete")} · ${completed} / ${order.length}</div><h2>${e(label(choice.value))}</h2></div><a class="btn" href="#${target}">${completed === order.length ? T("Revoir", "Review") : T("Prochaine étape", "Next step")} ${I("arrow", 16)}</a></section>
  <p>${T("Les leçons sur un même palier peuvent être suivies dans l’ordre de ton choix. Les flèches indiquent ce qui s’appuie sur les paliers précédents.", "Take lessons at the same level in any order. Arrows mark the progression from earlier levels.")}</p>
  <div class="tiers">${byLevel
    .map(
@@ -107,7 +107,7 @@ const Architecture = (() => {
          .filter((r) => levels.get(r) === l)
          .map(
            (r) =>
-             `<a href="#${r}" ${target === r ? 'aria-current="step"' : ""}><small>${groups[group(r)]} · ${passed(r) ? T("Validé", "Passed") : T("À étudier", "To study")}</small><b>${e(label(r))}</b><span>${Primers[r].points.map(([w]) => e(w)).join(" · ")}</span></a>`,
+             `<a href="#${r}" ${target === r ? 'aria-current="step"' : ""}><small>${groups[group(r)]} · ${passed(r) ? T("Terminé", "Complete") : T("À étudier", "To study")}</small><b>${e(label(r))}</b><span>${Primers[r].points.map(([w]) => e(w)).join(" · ")}</span></a>`,
          )
          .join("")}</div></section>`,
    )
@@ -219,6 +219,7 @@ const Architecture = (() => {
       document.removeEventListener("visibilitychange", onHide);
     };
     show(0);
+    return { jump, pause };
   }
   // Retrieve prerequisite concepts without sending learners away or granting credit.
   function recall(container, keys) {
@@ -288,59 +289,15 @@ const Architecture = (() => {
     ];
     host.querySelector(".wordFoot").insertAdjacentHTML(
       "beforebegin",
-      `<details class="openArch"><summary>${I("layers", 18)}<span>${T("Suivre le schéma d’architecture", "Explore the architecture")}<small>${steps.map((s) => e(s.label)).join(" · ")}</small></span>${I("down", 16)}</summary>${graph(steps)}</details>
- <div class="lessonConnections"><div class="archTitle"><h3>${T("Le fil d’Ariane", "Ariadne’s thread")}</h3><a class="link" href="#carte/${r}">${title} ${I("arrow", 16)}</a></div>
+      ` <div class="lessonConnections"><div class="archTitle"><h3>${T("Le fil d’Ariane", "Ariadne’s thread")}</h3><a class="link" href="#carte/${r}">${title} ${I("arrow", 16)}</a></div>
  ${requires.length ? `<small>${T("Prérequis conseillés", "Recommended prerequisites")}</small><div class="archLinks">${list(requires)}</div>` : ""}
  <small>${T("Cours sur les outils", "Tool courses")}</small><div class="archLinks">${nearby.map(toolLink).join("")}</div>
  ${more.length ? `<small>${T("Où réutiliser ces notions", "Where to apply these ideas")}</small><div class="archLinks">${list(more)}</div>` : ""}
  </div>`,
     );
-    bind(steps);
-    // Each concept opens the matching component of the existing diagram.
-    const panels = main.querySelectorAll(".trailCard");
-    const diagram = host.querySelector(".openArch"),
-      box = diagram.querySelector(".archGraph");
-    const back = document.createElement("button");
-    back.className = "link";
-    back.type = "button";
-    back.hidden = true;
-    box.after(back);
-    panels.forEach((card, i) => {
-      const step = steps[i];
-      card
-        .querySelector(".threadNote")
-        .insertAdjacentHTML(
-          "afterend",
-          `<details class="mechanism"><summary>${I("plus", 16)} ${T("Comment ça fonctionne ?", "How does it work?")}</summary><p>${e(step.reason)}</p><button class="link" type="button">${I("diagram", 17)} ${T("Voir dans le schéma", "Find in the diagram")} · ${e(step.label)}</button></details>`,
-        );
-      const link = card.querySelector(".mechanism button");
-      link.onclick = () => {
-        host.open = true;
-        diagram.open = true;
-        const node = box.querySelector('[data-point="' + i + '"]');
-        node.click();
-        node.focus({ preventScroll: true });
-        moveTo(node);
-        back.hidden = false;
-        back.innerHTML =
-          I("back", 16) +
-          T("Revenir à la notion", "Back to the concept") +
-          " · " +
-          e(Primers[r].points[i][0]);
-        back.onclick = () => {
-          diagram.open = false;
-          host.open = false;
-          link.focus({ preventScroll: true });
-          moveTo(card);
-        };
-      };
-    });
-    host.addEventListener("toggle", () => {
-      if (!host.open) {
-        back.hidden = true;
-        pauseGraph?.();
-      }
-    });
+    const slot = main.querySelector(".flowSlot");
+    slot.innerHTML = `<h2 tabindex="-1">${T("Du premier échange au résultat", "From first exchange to result")}</h2>${graph(steps)}`;
+    return bind(steps);
   }
   const progress = () =>
     `<div class="archTitle toolsProgress"><b>${T("Diagnostics réussis", "Diagnostics passed")} · ${state.toolPass.length} / ${Toolkit.items.length}</b><progress aria-label="${Toolkit.title}" max="${Toolkit.items.length}" value="${state.toolPass.length}"></progress></div>`;
@@ -366,7 +323,7 @@ const Architecture = (() => {
    .join("")}</nav>
  <div id="unit-0" class="unit"><div class="over">${T("Les fondements", "Core concepts")}</div><h2 tabindex="-1">${T("Quel rôle joue", "What does")} ${e(t.name)}${T(" ?", " do?")}</h2>
  <p>${e(t.benefit)}</p>
- <div class="threadNote"><b>${T("Ta mission", "Your task")}</b><p>${e(t.when)}</p></div>
+
  <div class="toolIntroActions"></div><details class="toolBasics"><summary>${I("book", 16)} ${T("Reprendre les bases", "Review the basics")} ${I("down", 15)}</summary><p>${e(Primers[w.base].lead)}</p>
  <a class="link" href="#${w.base}">${I("book", 16)} ${T("Prérequis", "Prerequisite")} · ${e(label(w.base))}</a>
  </details>${ModelGuide.help()}
@@ -374,9 +331,9 @@ const Architecture = (() => {
  <aside class="edgeNote"><b>${T("Quand ce choix atteint ses limites", "When this choice falls short")}</b><p>${e(t.limit)}</p></aside>
  </div>${lite ? GatewayLab.details() : ""}</div>
  <div id="unit-1" class="unit" hidden><h2 tabindex="-1">${T("Suivre les échanges", "Follow the data")}</h2>${graph(w.steps)}${lite ? GatewayLab.diagram() : ""}<div class="interfaceSlot"></div></div>
- <div id="unit-2" class="unit" hidden><h2 tabindex="-1">${T("Du cas au code", "From case to code")}</h2><div class="caseSlot"></div>
+ <div id="unit-2" class="unit" hidden><h2 tabindex="-1">${T("Du cas au code", "From case to code")}</h2><div class="threadNote"><b>${T("Cas facultatif", "Optional case")}</b><p>${e(t.when)}</p></div><div class="caseSlot"></div>
  <article class="workCode"><h3>${T("Lire et reproduire", "Read and reproduce")}</h3><p>${e(quiz.expected)}</p>${code(w.language, w.code)}<small>${T("Extrait à tester dans ton environnement. Atlas ne lance aucun appel externe.", "Run this excerpt in your own test environment. Atlas makes no external calls.")}</small>${w.reference ? ref(w.reference, T("Référence technique", "Technical reference")) : ""}</article>${lite ? GatewayLab.exercise() : ""}</div>
- <div id="unit-3" class="unit" hidden><div class="over">${T("Incident simulé", "Simulated incident")}</div><h2 tabindex="-1">${e(quiz.question)}</h2>
+ <div id="unit-3" class="unit" hidden><div class="over">${T("Diagnostic facultatif", "Optional diagnosis")}</div><h2 tabindex="-1">${e(quiz.question)}</h2>
  <div class="toolAnswers">${quiz.answers.map((a, i) => `<button type="button" data-answer="${i}" aria-pressed="false">${e(a)}</button>`).join("")}</div>
  <div id="diagnosis" role="status"></div><div id="toolScore">${progress()}</div><p>${T("Seul le diagnostic compte dans ce suivi indépendant. Tu peux le réessayer librement.", "Only the diagnostic counts toward this independent progress track. Retry freely.")}</p></div></section>`,
     );
@@ -391,7 +348,7 @@ const Architecture = (() => {
     recall(start.querySelector(".toolBasics .link"), [w.base]);
     ModelGuide.bind(start);
     const open = () =>
-      `<button class="btn" type="button" data-intro>${T("Suivre le cas pas à pas", "Walk through the case")} ${I("arrow", 17)}</button>`;
+      `<button class="btn" type="button" data-intro>${T("Comprendre le fonctionnement", "How it works")} ${I("arrow", 17)}</button>`;
     introActions.innerHTML = open();
     flow.insertAdjacentHTML(
       "beforeend",
@@ -439,7 +396,7 @@ const Architecture = (() => {
       if (i > 0 && i < 3)
         u.insertAdjacentHTML(
           "beforeend",
-          `<button class="btn" type="button" data-advance="${i + 1}">${tabs[i + 1].textContent} ${I("arrow", 16)}</button>`,
+          `<button class="link" type="button" data-advance="${i + 1}">${tabs[i + 1].textContent} · ${T("Facultatif", "Optional")} ${I("arrow", 16)}</button>`,
         );
     });
     function select(i, focus = true) {
@@ -458,6 +415,10 @@ const Architecture = (() => {
         (b) =>
           (b.onclick = () => select(+(b.dataset.unit ?? b.dataset.advance))),
       );
+    units[1].insertAdjacentHTML(
+      "beforeend",
+      `<div class="act"><a href="#${w.base}" class="btn">${T("Notion associée", "Related concept")} · ${e(label(w.base))} ${I("arrow", 16)}</a></div>`,
+    );
     const answers = host.querySelectorAll("[data-answer]");
     answers.forEach(
       (b, i) =>

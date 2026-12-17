@@ -52,7 +52,7 @@ const AtlasUI = (() => {
     );
   }
   function status(i) {
-    const done = state.done.includes(i),
+    const done = Learn.covered(i),
       active = state.visited.includes(i);
     return `<span class="lessonState ${done ? "complete" : active ? "underway" : ""}">${I(done ? "check" : active ? "play" : "circle", 13)} ${done ? tr("Terminé", "Completed") : active ? tr("En cours", "In progress") : tr("À commencer", "Not started")}</span>`;
   }
@@ -109,8 +109,8 @@ const AtlasUI = (() => {
           [
             tr("Sur ton appareil", "On your device"),
             tr(
-              "Atlas mémorise la langue, le thème, la vue, les favoris, les modules ouverts, les tests réussis et les autoévaluations dans le stockage local du navigateur. Le cache conserve les cours hors connexion. Les voix et visuels documentaires sont mis en cache à la demande. Ces données ne sont pas synchronisées entre appareils.",
-              "Atlas stores language, theme, layout, bookmarks, opened modules, quiz completions and self-assessments in browser storage. The cache keeps lessons offline and stores narration and documentary images on demand. There is no cross-device sync.",
+              "Atlas mémorise la langue, le thème, la vue, les favoris, les leçons lues, les positions de lecture, les tests réussis et les autoévaluations dans le stockage local du navigateur. Le cache conserve les cours hors connexion. Les voix et visuels documentaires sont mis en cache à la demande. Ces données ne sont pas synchronisées entre appareils.",
+              "Atlas stores language, theme, layout, bookmarks, finished lessons, reading positions, quiz completions and self-assessments in browser storage. The cache keeps lessons offline and stores narration and documentary images on demand. There is no cross-device sync.",
             ),
           ],
           [
@@ -152,8 +152,8 @@ const AtlasUI = (() => {
           [
             tr("Reprendre le parcours", "Resume learning"),
             tr(
-              "Choisis ton objectif sur l’accueil. Les leçons débutant et expert demandent de modifier un réglage puis de répondre au quiz. Le tronc commun réunit neuf modules techniques, trois cas Cloud et trois projets. La progression reste sur ton navigateur. Les ateliers Python sont facultatifs.",
-              "Choose your goal on the home page. Beginner and expert lessons require changing a setting and answering a quiz. The core curriculum includes nine technical modules, three cloud cases and three projects. Progress stays in this browser. Python labs are optional.",
+              "Sélectionne les notions dans le schéma. Ouvre « Flux technique » pour suivre les échanges, puis « Terminer la leçon » pour avancer. Les quiz et cas pratiques sont facultatifs. La progression reste dans ce navigateur.",
+              "Select concepts in the diagram. Open “Technical flow” to follow the exchanges, then “Finish lesson” to advance. Quizzes and cases are optional. Progress stays in this browser.",
             ),
           ],
           [

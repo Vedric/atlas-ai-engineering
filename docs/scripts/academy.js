@@ -1229,16 +1229,16 @@ const Academy = (() => {
       [title, desc, groups] = plans[i];
     main.innerHTML = `<div class="row"><a class="link" href="#paths">${I("back")}${T("Parcours", "Learning paths")}</a><a href="#orientation" class="link">${T("Trouver mon niveau", "Find my starting point")} ${I("arrow", 15)}</a></div>
  <section class="acIntro"><div><div class="over">${names[i]} · ${total} modules</div><h1>${title}</h1><p>${desc} ${i ? T("Il est utile de connaître les pourcentages, les unités de mémoire et les bases d’une API.", "Suggested background in percentages, memory units and APIs.") : T("Commence par la boutique et ses dix messages. Tu peux faire les exercices sur téléphone.", "Start with ten messages from a shop. You can do the exercises on a phone.")}</p><div class="act"><a class="btn" href="#${target || (!i ? "module/3" : "systems")}">${target ? (progress(i).passed || state.seen.includes(target) ? T("Reprendre", "Resume") : T("Commencer", "Start")) : T("Passer à la pratique", "Apply your skills")} ${I("arrow", 16)}</a>${state.track !== 5 + i ? `<button class="btn soft" id="adoptPath">${T("Choisir comme objectif", "Set as my goal")}</button>` : ""}</div></div><img src="${art[i ? 6 : 3]}" width="188" height="188" alt=""></section>
- <div class="acSummary">${head(i)}<p>${T("Une manipulation et une réponse juste valident chaque leçon.", "Explore a setting and answer correctly to pass a lesson.")} ${persistent ? T("Progression sauvegardée sur cet appareil.", "Progress saved on this device.") : T("Progression limitée à cette session.", "Progress saved for this session only.")}</p></div>
+ <div class="acSummary">${head(i)}<p>${T("Termine chaque leçon à ton rythme. Les exercices sont facultatifs.", "Finish each lesson at your own pace. Exercises are optional.")} ${persistent ? T("Progression sauvegardée sur cet appareil.", "Progress saved on this device.") : T("Progression limitée à cette session.", "Progress saved for this session only.")}</p></div>
  ${groups
    .map(
      (keys, k) =>
        `<section class="acGroup"><div class="over">${pad(k + 1)} · ${stages[i][k]}</div><div class="acTiles">${keys
          .map((key) => {
            const u = get(key),
-             passed = Learn.done(key),
+             passed = Learn.covered(key),
              n = list.indexOf(u);
-           return `<a href="#${key}" class="acTile"><div><span>${pad(n + 1)}</span>${passed ? I("check", 18) : I("arrow", 17)}</div><h2>${u.title}</h2><p>${u.brief}</p><small>${passed ? T("Validé", "Passed") : state.seen.includes(key) ? T("En cours", "In progress") : key === target ? T("Prochaine étape", "Up next") : T("À découvrir", "Explore")}</small></a>`;
+           return `<a href="#${key}" class="acTile"><div><span>${pad(n + 1)}</span>${passed ? I("check", 18) : I("arrow", 17)}</div><h2>${u.title}</h2><p>${u.brief}</p><small>${passed ? (Learn.done(key) ? T("Test réussi", "Passed") : T("Lu", "Read")) : state.seen.includes(key) ? T("En cours", "In progress") : key === target ? T("Prochaine étape", "Up next") : T("À découvrir", "Explore")}</small></a>`;
          })
          .join("")}</div></section>`,
    )
@@ -1419,5 +1419,5 @@ const Academy = (() => {
       u.brief + " " + u.concept,
     ]),
   ];
-  return { view, stages, plans, levels, get, lessons, bridge, search };
+  return { view, stages, plans, levels, get, lessons, bridge, search, head };
 })();
