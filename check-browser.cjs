@@ -1,0 +1,220 @@
+// Optional browser regression suite. No dependency is served to learners.
+const { strict: assert } = require("node:assert");
+const { once } = require("node:events");
+const { chromium, firefox, webkit } = require("playwright");
+
+async function checkPath(page, base, lang) {
+  const go = async (route, target) => {
+    await page.goto(base + "?lang=" + lang + "#" + route);
+    await page.locator(target).first().waitFor();
+  };
+  const button = (selector) => page.locator(selector).first();
+  const saved = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("atlas-ia-v1")));
+  await go("debutant/0", "[data-concept]");
+  await page.evaluate(() => document.fonts.ready);
+  await button("[data-concept]").press("ArrowRight");
+  await page.reload();
+  await button("#concept-2").waitFor();
+  await button('[data-concept="2"]').press("End");
+  await button("#concept-3").waitFor();
+  await button(".finePoint summary").click();
+  await button('[data-view="flow"]').click();
+  await button('.archNodes [data-point="2"][aria-pressed=true]').waitFor();
+  await button(".flowSlot [data-view=course]").click();
+  await button("#concept-3").waitFor();
+  await button(".optionalMenu summary").click();
+  await button('.exerciseLinks [data-frame="4"]').click();
+  await button('[data-guess="true"]').click();
+  await button(".trailLine [data-frame]").click();
+  await button("#concept-3").waitFor();
+  assert.deepEqual((await saved()).readLessons, []);
+  await go("carte", "#destination");
+  const routes = await page
+    .locator("#destination option")
+    .evaluateAll((items) => items.map((item) => item.value));
+  assert.equal(new Set(routes).size, 32);
+  for (const route of routes) {
+    await go(route, ".conceptNodes");
+    await page.evaluate((route) => {
+      function visible(selector) {
+        const element = document.querySelector(selector);
+        if (!element?.checkVisibility())
+          throw Error(route + " missing " + selector);
+        return element;
+      }
+      function checkLayout() {
+        const root = document.documentElement;
+        if (root.scrollWidth > root.clientWidth + 1)
+          throw Error(route + " overflows the viewport");
+        const ids = [...document.querySelectorAll("[id]")].map(
+          (node) => node.id,
+        );
+        if (ids.length !== new Set(ids).size)
+          throw Error(route + " contains duplicate IDs");
+      }
+      if (
+        document.querySelector(
+          ".optionalMenu[open],.practiceOnly:not([hidden])",
+        )
+      )
+        throw Error(route + " shows practice on entry");
+      for (let i = 1; i <= 3; i++) {
+        visible('[data-concept="' + i + '"]').click();
+        visible('[data-panel="' + i + '"]');
+        visible(".finePoint summary").click();
+        checkLayout();
+        visible('[data-view="flow"]').click();
+        visible(
+          '.archNodes [data-point="' + (i - 1) + '"][aria-pressed="true"]',
+        );
+        checkLayout();
+        visible('.flowSlot [data-view="course"]').click();
+        visible('[data-concept="' + i + '"][aria-pressed=true]');
+      }
+      visible(".conceptActions .btn").click();
+      if (visible(".continueLesson a").hash === location.hash)
+        throw Error(route + " links back to itself");
+      checkLayout();
+    }, route);
+  }
+  const progress = await saved();
+  assert.deepEqual(progress.readLessons.sort(), routes.sort());
+  for (const key of ["done", "projects", "academy", "cloud"])
+    assert.deepEqual(progress[key], []);
+  await go("paths", "#track");
+  const paths = await page.locator("#track option").count();
+  assert.equal(paths, 7);
+  for (let index = 0; index < paths; index++) {
+    await page.selectOption("#track", { index });
+    assert.ok(
+      await button(".boardProgress progress").evaluate(
+        (bar) => bar.value === bar.max && bar.max > 0,
+      ),
+    );
+  }
+  await go("expert/1", ".finePoint");
+  await button(".finePoint summary").click();
+  await button(".evidence").waitFor();
+}
+
+async function checkRecovery(browser, base, errors) {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  try {
+    const pages = await Promise.all([context.newPage(), context.newPage()]);
+    const lessons = ["debutant/0", "expert/1"];
+    for (const [i, page] of pages.entries()) {
+      page.on("pageerror", (err) => errors.push([page.url(), err.message]));
+      await page.goto(base + "?lang=fr#" + lessons[i]);
+    }
+    for (const page of pages) {
+      await page.locator('[data-concept="3"]').click();
+      await page.locator(".conceptActions .btn").click();
+      await page.locator(".courseSummary").waitFor();
+    }
+    await pages[0].goto(base + "?lang=fr#module/0");
+    await pages[0].locator(".conceptNodes").waitFor();
+    assert.deepEqual(
+      await pages[0].evaluate(() =>
+        JSON.parse(localStorage.getItem("atlas-ia-v1")).readLessons.sort(),
+      ),
+      lessons,
+    );
+  } finally {
+    await context.close();
+  }
+  for (const mode of ["corrupt", "denied", "full"]) {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    page.on("pageerror", (err) => errors.push([page.url(), err.message]));
+    await page.addInitScript((mode) => {
+      if (mode === "corrupt") localStorage.setItem("atlas-ia-v1", "{");
+      if (mode === "denied")
+        Object.defineProperty(window, "localStorage", {
+          get() {
+            throw new DOMException("Blocked", "SecurityError");
+          },
+        });
+      if (mode === "full")
+        Storage.prototype.setItem = () => {
+          throw new DOMException("Full", "QuotaExceededError");
+        };
+    }, mode);
+    await page.goto(base + "?lang=en#module/0");
+    await page.locator('[data-concept="3"]').click();
+    await page.locator(".conceptActions .btn").click();
+    await page.locator(".courseSummary").waitFor();
+    await page.locator('[data-do="profile"]').first().click();
+    await page.locator(".progressPanel").waitFor();
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+}
+async function run(name) {
+  const engine = { chromium, firefox, webkit }[name];
+  assert.ok(engine?.launch, "Choose chromium, firefox or webkit");
+  const { makeServer } = await import("./server.mjs");
+  const server = makeServer();
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const base = "http://127.0.0.1:" + server.address().port + "/";
+  const errors = [];
+  let browser;
+  try {
+    browser = await engine.launch({
+      executablePath: process.env.BROWSER_PATH || undefined,
+    });
+    for (const [lang, width, colorScheme] of [
+      ["fr", 320, "dark"],
+      ["en", 1280, "light"],
+    ]) {
+      const page = await browser.newPage({
+        viewport: { width, height: 820 },
+        colorScheme,
+        reducedMotion: "reduce",
+      });
+      page.on("pageerror", (err) => errors.push([page.url(), err.message]));
+      page.on("response", (response) => {
+        if (response.status() >= 400)
+          errors.push([response.url(), response.status()]);
+      });
+      await checkPath(page, base, lang);
+      if (name === "chromium") {
+        await page.waitForFunction(
+          () => navigator.serviceWorker.controller !== null,
+        );
+        await page.context().setOffline(true);
+        await page.reload();
+        await page.locator(".conceptNodes").waitFor();
+        await page.goto(base + "?lang=" + lang + "#module/0");
+        await page.locator(".conceptNodes").waitFor();
+        assert.equal(
+          await page.evaluate(
+            () =>
+              JSON.parse(localStorage.getItem("atlas-ia-v1")).readLessons
+                .length,
+          ),
+          32,
+        );
+      }
+      assert.deepEqual(errors, []);
+      console.log(
+        name,
+        browser.version(),
+        lang,
+        width,
+        "32 lessons, 7 paths OK",
+      );
+      await page.close();
+    }
+    await checkRecovery(browser, base, errors);
+    console.log(name, "Parallel tabs and storage recovery OK");
+  } finally {
+    await browser?.close();
+    server.closeAllConnections();
+    server.close();
+  }
+}
+run(process.argv[2] || "chromium").catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

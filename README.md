@@ -17,19 +17,19 @@ Atlas is a French and English field guide to applied AI engineering. Its 26 modu
 
 Open the [interactive diagrams](https://ai.atlaspath.dev/#schemas) or [business cases](https://ai.atlaspath.dev/#terrain). The home carousel supports touch, trackpad, arrow controls and keyboard navigation. Existing links to the original nine diagrams remain valid. System motion preferences apply to transitions, diagrams and scrolling.
 
-## From principles to practice
+## Learn with diagrams
 
-[Start with a support ticket](https://ai.atlaspath.dev/?lang=en#debutant/0). Is “not urgent” a good reason to put a customer first? Follow the same decision from a written rule to a learned prediction. Under **Model**, open **How does it learn from mistakes?** to see a perceptron update its weights, freeze them for testing and miss a change of context.
+[Start with rules and models](https://ai.atlaspath.dev/?lang=en#debutant/0). Select each symbol to read its definition. Follow **Model** to see how a perceptron updates its weights, freezes them for testing and misses a change of context.
 
-Each of the 26 modules, three cloud cases and three projects has seven stages. Start with one question, explore three concepts, try an ungraded check, follow a worked example and practise. **Contents** lets you jump between stages. Each concept links to its part of the architecture diagram. An optional local refresher explains prerequisites. Opening a diagram, a solution or a worked example earns no credit.
+The 26 modules, three cloud lessons and three projects each start with a question and a diagram of three ideas. The connections distinguish steps, alternatives and comparisons. Open **A closer look** for the constraint that changes the answer. Nine lessons include a quantitative chart, such as [memory per sequence](https://ai.atlaspath.dev/?lang=en#expert/1). Choose **Technical flow** to follow the selected concept through an architecture. Return to the same concept at any time.
 
-[Which model fits the job?](https://ai.atlaspath.dev/?lang=en#modeles) compares six tasks on a single billing enquiry. Change the queue from five tickets to six to compare a linear model, a decision tree and a small network with fixed illustrative weights. Use the three short questions to check the task you would choose.
+[Which model fits the job?](https://ai.atlaspath.dev/?lang=en#modeles) compares the same customer request across six tasks. Change the queue from five tickets to six to compare a linear model, a decision tree and a small network with fixed illustrative weights.
 
-Follow a lesson from the [concept map](https://ai.atlaspath.dev/?lang=en#carte) to choose a destination. The next suggested lesson follows its prerequisites. Choosing a different learning path clears the map goal. The 21 tool courses start with a mission and three explanations before the diagram, workshop and diagnostic.
+Choose **Finish lesson** for the key takeaway and the next step. **Practice** groups the optional check, worked example and activity. The 21 tool courses introduce the underlying ideas before the architecture, workshop and diagnostic.
 
 ## Learning paths, films and tools
 
-Choose one of [seven paths](https://ai.atlaspath.dev/?lang=en#paths) and move through three stages. The core curriculum has 15 steps. New learners start with the beginner path. The orientation quiz is optional. In beginner and expert lessons, change a setting and answer the question correctly to earn a credit. Each module quiz, cloud incident or guided project earns one credit. Projects require three correct decisions. Switching paths preserves shared credits in this browser.
+Choose one of [seven paths](https://ai.atlaspath.dev/?lang=en#paths). The core curriculum has 15 steps. New learners start with the beginner path. Reading a lesson or passing its assessment advances the selected path once. You can finish every path without taking a test. Only assessed work earns quiz results and technical, project or tool passes. Projects require three correct decisions for a pass. Switching paths preserves shared progress in this browser.
 
 The [concept map](https://ai.atlaspath.dev/?lang=en#carte/project/2) builds an ordered path for any of the 32 lessons, places independent prerequisites on the same level and reuses local credits. Open a lesson to recall a prerequisite or see where a concept is used next.
 
@@ -102,6 +102,7 @@ Open [localhost](http://127.0.0.1:8080/index.html) and wait for the offline stat
 | `docs/scripts/workbenches.js` | Technical examples, exchanges and diagnostics for the 21 tools |
 | `docs/scripts/topics.js` and `docs/scripts/gateway.js` | LiteLLM reference chapters and local routing simulator |
 | `docs/scripts/primers.js` | Bilingual concept cards, prerequisite links and ungraded checks for 32 lessons |
+| `docs/scripts/visuals.js` | Bilingual concept diagrams, quantitative charts and key takeaways |
 | `docs/scripts/pathway.js` | Bilingual lesson scenarios, model comparison and ticket perceptron |
 | `docs/scripts/foundations.js` | Lesson stages, worked examples, practice and scratchpads |
 | `docs/scripts/academy.js` | Beginner and production lessons, entry quiz and experiments |
@@ -120,16 +121,27 @@ Open [localhost](http://127.0.0.1:8080/index.html) and wait for the offline stat
 | `server.mjs`, `compose.yaml` | Standalone server and container |
 | `check-deployment.mjs` | Post-deployment content verification |
 | `maintenance/` | Validated release metadata from six upstream projects |
+| `check-browser.cjs` | Optional real browser tests for lessons, controls, storage recovery and offline reading |
 | `tests/` | Numerical tests, course integrity and offline cache checks |
 
 ## Validate and maintain
 
-Use Node.js 24 and Python 3.11 or newer. No npm or pip dependencies are required.
+Use Node.js 24 and Python 3.11 or newer. The standard checks require no npm or pip packages.
 
 ```sh
 node cache-manifest.mjs
 node --test tests/*.test.js
 python3 maintenance/test_releases.py
+```
+
+For the optional browser checks, install Playwright locally in a clean checkout. The script starts its own server on loopback. It checks both languages, all 32 lessons and seven paths, keyboard navigation, two open tabs and storage failures. Chromium also reloads the lesson with the network disabled. Set `BROWSER_PATH` only if you need to supply an executable.
+
+```sh
+npm install --no-save --package-lock=false playwright@1.62.1
+npx playwright install chromium firefox webkit
+node check-browser.cjs chromium
+node check-browser.cjs firefox
+node check-browser.cjs webkit
 ```
 
 Run `python3 maintenance/releases.py` to check GitHub release metadata before rebuilding the cache. Only stable numeric tags, repository names and publication dates from a fixed list can enter the journal. Missing, invalid or regressing data stops the refresh. Release notes are never inserted as application code. The weekly workflow verifies tests and refreshes the release snapshot when needed. Pull requests run with read-only permissions. The hosted edition has a separate editorial review for material curriculum changes. Keep both languages aligned by module ID, preserve existing deep links and compare the underlying numbers and sources. Check the original documentation before changing any claim.
@@ -138,6 +150,6 @@ Use `worker.template` for cache policy changes. A complete installation waits fo
 
 ## Data and scope
 
-Reading positions, the map goal, progress, bookmarks and self assessments stay in browser storage when available. Unfinished lessons offer to resume at the saved stage, including across language changes. The optional scratchpad survives stage changes within a lesson and clears on navigation. They do not sync across browsers or devices. Draft interview answers are temporary. External documentation links require a connection. Local storage policies differ for file URLs and the browser can evict cached resources.
+Reading positions, the map goal, progress, bookmarks and self assessments stay in browser storage when available. Unfinished lessons reopen at the saved concept, including across language changes. Each save merges completed lessons and earned results from local storage to preserve progress when switching tabs. The optional scratchpad survives stage changes within a lesson and clears on navigation. They do not sync across browsers or devices. Draft interview answers are temporary. External documentation links require a connection. Local storage policies differ for file URLs and the browser can evict cached resources.
 
 See [credits](CREDITS.md) for illustration provenance, marks and font notices. This project grants no new license over third party materials.
