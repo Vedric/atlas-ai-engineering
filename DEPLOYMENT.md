@@ -11,7 +11,11 @@ The GitHub Pages site and the container serve the same public files. Pages is th
 
 ### Updating an offline copy
 
-If a new version is ready, use **Update Atlas** or **Mettre à jour Atlas** in the footer. Save any draft answers before confirming. The current tab reloads, while other tabs can finish their exercises. For versions without this control, close all Atlas tabs and reopen the site. Leave site data intact to preserve saved progress. Progress belongs to the current browser and origin. It does not automatically transfer between domains.
+The browser checks for changes on navigation. Atlas also checks when connectivity returns, on foregrounding after five minutes since the last check, and hourly in a visible tab. The new worker activates after all required files pass integrity checks. An incomplete installation leaves the existing worker in control. Correct the deployment and reopen the page online to retry. Serve files without rewriting their contents.
+
+A fresh, untouched visit can reload once. An active tab keeps its open exercise until the next page load. The first transition from the old manual updater may need one more refresh after installation. No button or cache clearing is required. Saved progress belongs to this browser and origin. Manually reloading closes in-memory drafts, so copy them first.
+
+Run `node check-updates.cjs chromium`, `node check-updates.cjs firefox` or `node check-updates.cjs webkit` with the browser dependencies listed in the README. Each test uses a local server with two tabs and an intentionally inconsistent release. The WebKit test disconnects the local server and simulates the return of connectivity.
 
 To deploy a fork, select GitHub Actions under Settings, Pages. The workflow consumes the URL returned by the deployment action. The service worker supports a repository path prefix.
 

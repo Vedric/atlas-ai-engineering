@@ -22,12 +22,27 @@ const code = readFileSync(
   new URL("./worker.template", import.meta.url),
   "utf8",
 );
-const hash = createHash("sha256").update(code);
-for (const f of files) hash.update(f).update(readFileSync(join(root, f)));
-const version = hash.digest("hex").slice(0, 16);
+// A stale CDN response must not complete an installation for a newer release.
+// Keep lazy media independent so routine lesson updates retain downloaded clips.
+const shell = {},
+  media = {};
+for (const file of files) {
+  const bundle = /^assets\/(voice-(fr|en)-\d+|views-\d+)\.txt$/.test(file)
+    ? media
+    : shell;
+  bundle[file] =
+    "sha256-" +
+    createHash("sha256")
+      .update(readFileSync(join(root, file)))
+      .digest("base64");
+}
+const digest = (value) =>
+  createHash("sha256").update(value).digest("hex").slice(0, 16);
+const source = code
+  .replace("MEDIA_VERSION", digest(JSON.stringify(media)))
+  .replace("SHELL_LIST", JSON.stringify(shell, null, 2))
+  .replace("MEDIA_LIST", JSON.stringify(media, null, 2));
 writeFileSync(
   join(root, "sw.js"),
-  code
-    .replace("CACHE_VERSION", version)
-    .replace("ASSET_LIST", JSON.stringify(files, null, 2)),
+  source.replace("CACHE_VERSION", digest(source)),
 );

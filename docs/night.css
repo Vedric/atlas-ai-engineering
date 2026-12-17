@@ -677,13 +677,6 @@
 #connected.offline:before {
   background: #ffb773;
 }
-#colophon #refreshAtlas[hidden] {
-  display: none;
-}
-#colophon #refreshAtlas {
-  color: #ffc77f;
-  font-weight: 700;
-}
 .footline {
   border-top: 1px solid #ffffff29;
   display: flex;

@@ -191,8 +191,7 @@ const AtlasUI = (() => {
     main.innerHTML = `<article class="infoPage"><a class="link" href="#accueil">${I("back")}Atlas</a><h1>${title}</h1>${blocks.map(([h, p, links = []], i) => `<section><span>0${i + 1}</span><div><h2>${h}</h2><p>${e(p)}</p>${links.length ? `<div class="act">${links.map((link) => external(...link)).join("")}</div>` : ""}${i === 2 && id === "help" ? '<small id="liveCache"></small>' : ""}</div></section>`).join("")}</article>`;
   }
   function footer() {
-    const foot = document.querySelector("footer"),
-      refresh = $("#refreshAtlas");
+    const foot = document.querySelector("footer");
     const link = (where, label) => `<a href="#${where}">${label}</a>`;
     const action = (where, label) =>
       `<button data-do="${where}">${label}</button>`;
@@ -205,7 +204,6 @@ const AtlasUI = (() => {
     ${group(tr("Mon espace", "My learning"), [action("profile", tr("Progression", "Progress")), action("favorites", tr("Favoris", "Bookmarks")), action("gallery", tr("Emblèmes de l’Olympe", "Emblems of Olympus")), action("appearance", tr("Apparence", "Appearance"))])}
     ${group(tr("Ressources", "Resources"), [link("journal", tr("Journal de bord", "Changelog")), action("credits", tr("Sources et crédits", "Sources and credits")), link("help", tr("Aide et accessibilité", "Help and accessibility")), external(repo, "GitHub")])}
     </div><div class="footline"><strong>Atlas AI Engineering</strong>${link("about", pages().about[0])}${link("privacy", pages().privacy[0])}<button data-do="up">${tr("Haut de page", "Back to top")} ↑</button></div></div>`;
-    $(".signature").append(refresh);
     foot.hidden = false;
     function connection() {
       const online = navigator.onLine !== false;

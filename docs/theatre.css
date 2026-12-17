@@ -1632,13 +1632,6 @@ body:has(dialog[open]) {
     content: none;
   }
 }
-#refreshAtlas[hidden] {
-  display: none;
-}
-#refreshAtlas {
-  color: #b03b13;
-  font-weight: 700;
-}
 #screen:focus-visible {
   outline: 2px solid #ffc378;
   outline-offset: 3px;

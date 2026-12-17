@@ -126,6 +126,7 @@ Open [localhost](http://127.0.0.1:8080/index.html) and wait for the offline stat
 | `check-deployment.mjs` | Post-deployment content verification |
 | `maintenance/` | Validated release metadata from six upstream projects |
 | `check-browser.cjs` | Optional real browser tests for lessons, controls, storage recovery and offline reading |
+| `check-updates.cjs` | Optional browser tests for releases, multiple tabs and failed installations |
 | `tests/` | Numerical tests, course integrity and offline cache checks |
 
 ## Validate and maintain
@@ -146,11 +147,14 @@ npx playwright install chromium firefox webkit
 node check-browser.cjs chromium
 node check-browser.cjs firefox
 node check-browser.cjs webkit
+node check-updates.cjs chromium
+node check-updates.cjs firefox
+node check-updates.cjs webkit
 ```
 
 Run `python3 maintenance/releases.py` to check GitHub release metadata before rebuilding the cache. Only stable numeric tags, repository names and publication dates from a fixed list can enter the journal. Missing, invalid or regressing data stops the refresh. Release notes are never inserted as application code. The weekly workflow verifies tests and refreshes the release snapshot when needed. Pull requests run with read-only permissions. The hosted edition has a separate editorial review for material curriculum changes. Keep both languages aligned by module ID, preserve existing deep links and compare the underlying numbers and sources. Check the original documentation before changing any claim.
 
-Use `worker.template` for cache policy changes. A complete installation waits for old tabs to close or for an explicit reload via the footer update button. Reloading discards unfinished exercises and drafts. The release checker compares the HTML entry point and every public file against the deployed revision. To deploy another static copy, publish only the `docs/` directory, for example using [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Publishing a separate copy does not change the hosted edition.
+Use `worker.template` for cache policy changes. Atlas activates a release automatically after the browser verifies and caches the full core bundle. A fresh, untouched visit can reload once. Active sessions keep their drafts and use the update on the next page load. Copy drafts before reloading manually. Downloaded media stays cached across updates while the media manifest is unchanged and browser storage permits. The release checker compares the HTML entry point and every public file against the deployed revision. To deploy another static copy, publish only the `docs/` directory, for example using [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Publishing a separate copy does not change the hosted edition.
 
 ## Data and scope
 

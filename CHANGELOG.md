@@ -4,6 +4,11 @@
 
 ## 2026-12-17
 
+### Automatic updates
+
+* Removed the update button and confirmation. A verified release activates in the background. The app can reload once on an untouched visit and leaves active exercises and open dialogs alone.
+* Kept previously downloaded media across lesson updates. Added integrity checks for static files and tests for interrupted releases, offline sessions, reconnects and drafts in a second tab.
+
 ### A guided start and deeper explanations
 
 * Added a bilingual welcome page and a three-step museum demo with two answerable questions and one missing price. The root and `#parcours` open the welcome page. The dashboard is at `#modules`. Direct lesson links still work.
