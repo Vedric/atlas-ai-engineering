@@ -13,6 +13,7 @@ function load(en) {
     "cloud",
     "primers",
     "pathway",
+    "visuals",
     "foundations",
   ]
     .map((s) =>
@@ -24,7 +25,7 @@ function load(en) {
     .join("\n");
   return vm.runInNewContext(
     sources +
-      ";({Primers, Threads, ModelGuide, TicketDemo, Foundations, Academy, Learn, course, Cloud})",
+      ";({Primers, Threads, ConceptFlow, ModelGuide, TicketDemo, Foundations, Academy, Learn, course, Cloud})",
     {
       AtlasMetrics: metrics,
       EN: en,
@@ -60,7 +61,11 @@ test("Each lesson, provider and project has a distinct bilingual introduction an
         assert.ok(Foundations.keywords(route).includes(name), name);
       assert.match(html, /<label for="basics-draft">[^<]+\?<\/label>/, route);
       assert.match(html, /<details><summary>.*<\/summary><p>/, route);
-      answers.add(html.match(/<\/summary><p>([^<]+)<\/p>/)[1]);
+      answers.add(
+        html
+          .split('class="basicsTry"')[1]
+          .match(/<\/summary><p>([^<]+)<\/p>/)[1],
+      );
       assert.doesNotMatch(
         html,
         /undefined|NaN|[\u2013\u2014]|<script|\sonclick=|<details open/,
@@ -141,7 +146,7 @@ test("Every route opens on an explanation with three concepts before cases or pr
       assert.doesNotMatch(JSON.stringify(intro), /[\u2013\u2014<>]/);
       assert.match(
         html,
-        /id="lesson-part-0" class="firstRead" aria-labelledby="trailCounter">/,
+        /id="lesson-part-0" class="firstRead" aria-labelledby="ideaTitle">/,
       );
       assert.match(
         html,
@@ -153,31 +158,45 @@ test("Every route opens on an explanation with three concepts before cases or pr
       );
       const start = html.split('id="lesson-part-1"')[0];
       assert.doesNotMatch(start, /<textarea|<ol |class="basicsBody"/);
-      assert.equal((start.match(/data-panel="\d+"/g) || []).length, 5);
+      assert.equal((start.match(/data-panel="\d+"/g) || []).length, 4);
       assert.equal((start.match(/data-guess="/g) || []).length, 2);
       assert.equal(Foundations.keywords(route).includes(intro.lead), true);
     }
   }
   assert.equal(statements.size, 2 * routes.length);
 });
-test("Every guided route keeps one question across three explanations and a seven-step index", () => {
+test("Every lesson leads with three illustrated concepts, keeping cases and practice optional", () => {
   for (const en of [false, true]) {
-    const { Threads, Foundations, Primers } = load(en);
+    const { Threads, ConceptFlow, Foundations, Primers } = load(en);
     assert.deepEqual(Object.keys(Threads).sort(), Object.keys(Primers).sort());
     for (const [route, thread] of Object.entries(Threads)) {
       const html = Foundations.render(route);
       assert.equal(thread.links.length, 3, route);
       assert.match(thread.question, /\?$/);
       assert.ok(thread.purpose.length > 60, route);
-      assert.equal(html.split(thread.question).length - 1, 4, route);
+      const primary = html.split('class="optionalZone"')[0];
+      assert.ok(primary.includes(Primers[route].question), route);
+      assert.ok(!primary.includes(thread.question), route);
+      assert.ok(html.includes(thread.question), route);
+      assert.equal((primary.match(/data-concept="/g) || []).length, 3);
+      assert.equal((primary.match(/viewBox="0 0 90 44"/g) || []).length, 3);
+      assert.doesNotMatch(primary, /data-guess=|data-practice=|<textarea/);
+      const visual = ConceptFlow.get(route);
+      assert.equal(visual.captions.length, 3);
+      assert.ok(
+        visual.essential.length > 40 && visual.detail.length > 70,
+        route,
+      );
+      assert.ok(Foundations.keywords(route).includes(visual.detail));
+      assert.ok(html.includes('data-view="flow"'));
       for (const link of thread.links) {
         assert.ok(link.length > 40, route);
         assert.ok(Foundations.keywords(route).includes(link));
       }
-      const index = html.split('<nav id="trailIndex"')[1].split("</nav>")[0];
+      const index = html.split('class="exerciseLinks"')[1].split("</div>")[0];
       assert.deepEqual(
         [...index.matchAll(/data-frame="(\d+)"/g)].map((m) => Number(m[1])),
-        [0, 1, 2, 3, 4, 5, 8],
+        [4, 5, 8],
       );
       for (const pos of [5, 6, 7])
         assert.ok(Foundations.frameName(route, pos).endsWith(pos - 4 + "/3"));
@@ -218,5 +237,28 @@ test("The ticket perceptron updates active weights on mistakes, then freezes the
       assert.deepEqual([...r.before], [...r.after]);
     }
     assert.notEqual(rows.at(-1).truth, rows.at(-1).predicted);
+  }
+});
+
+test("Concept figures use a consistent scale and match simulator magnitudes in both languages", () => {
+  for (const en of [false, true]) {
+    const { ConceptFlow, Primers } = load(en);
+    let count = 0;
+    for (const route of Object.keys(Primers)) {
+      const fig = ConceptFlow.evidence(route);
+      if (!fig) continue;
+      count++;
+      for (const [, value] of fig.matchAll(/value="([\d.]+)" max="1"/g)) {
+        assert.ok(+value >= 0 && +value <= 1, route);
+      }
+      assert.match(fig, /<progress aria-label=/);
+    }
+    assert.equal(count, 9);
+    assert.match(
+      ConceptFlow.evidence("expert/1"),
+      /4096 tokens<\/span><b>512 Mi/,
+    );
+    assert.match(ConceptFlow.evidence("module/5"), /0.0625/);
+    assert.match(ConceptFlow.evidence("cloud/azure"), /2 \/ 62/);
   }
 });

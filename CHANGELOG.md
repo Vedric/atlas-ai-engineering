@@ -4,6 +4,13 @@
 
 ## 2026-12-17
 
+### Visual lessons and optional practice
+
+* Added three selectable concepts to each of 32 bilingual lessons. Each diagram links to the corresponding stage of a technical flow. Nine lessons include a quantitative illustration.
+* Added a takeaway and next lesson. All seven paths support reading alone. Practice, diagnostics and earned emblems keep their own results.
+* Kept navigation clear of lesson controls, corrected heading order and reconciled earned progress before saving from another tab.
+* Added browser regression checks for keyboard navigation, responsive layouts, offline reading, parallel tabs and restricted storage.
+
 ### Guided lessons and model comparison
 
 * Gave each of 32 bilingual lessons a single question, three connected concepts, a self-check, a worked example in three parts and direct links to the required activities.

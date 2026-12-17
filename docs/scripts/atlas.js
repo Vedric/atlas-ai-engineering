@@ -178,14 +178,11 @@ try {
   const valid = (i) => Number.isInteger(i) && i >= 0 && i < course.length;
   const ids = (a) =>
     Array.isArray(a) ? Array.from(new Set(a.filter(valid))) : [];
-  state.done = ids(stored.done);
-  state.projects = ids(stored.projects);
-  state.cloud = ids(stored.cloud).filter((i) => i < 3);
+  Learn.restore(stored);
   state.visited = ids([...ids(stored.visited), ...state.done, stored.last]);
   state.marks = ids(stored.marks);
   state.list = stored.list === true;
   if (valid(stored.last)) state.last = stored.last;
-  Learn.restore(stored);
   for (const { id } of qs) {
     const value = stored.votes?.[id];
     if (value === "À revoir" || value === "Review")
@@ -197,6 +194,15 @@ try {
   persistent = false;
 }
 function save() {
+  // Reconcile earned credits just before writing, including a suspended tab
+  // returning to a lesson. A damaged snapshot should not block future saves.
+  try {
+    Learn.mergeProgress(
+      JSON.parse(localStorage.getItem("atlas-ia-v1") || "{}"),
+    );
+  } catch {
+    /* Continue with this tab's validated state. */
+  }
   try {
     localStorage.setItem(
       "atlas-ia-v1",
@@ -210,6 +216,7 @@ function save() {
         ),
       }),
     );
+    persistent = true;
   } catch {
     persistent = false;
   }
@@ -485,7 +492,8 @@ function galleryPage(cases) {
             "Explore chaque mécanisme en quatre étapes. Modifie un paramètre et vérifie ta prédiction sur le schéma.",
             "Explore each mechanism in four steps. Change one input and test your prediction in the diagram.",
           ),
-    ) + `<div class="guideGrid">${guideCards(cases, true)}</div>`;
+    ) +
+    `<h2 class="readerHeading">${tr("À explorer", "Explore")}</h2><div class="guideGrid">${guideCards(cases, true)}</div>`;
 }
 let showCases = false;
 function showcase() {
@@ -495,7 +503,7 @@ function showcase() {
   ];
   const title = tr("À explorer", "Explore");
   return `<section class="showcase" aria-label="${title}" aria-roledescription="${tr("carrousel", "carousel")}">
-    <div class="showHead"><div class="showTabs" role="group" aria-label="${tr("Contenu", "Content")}">
+    <h2 class="readerHeading">${title}</h2><div class="showHead"><div class="showTabs" role="group" aria-label="${tr("Contenu", "Content")}">
     ${tabs.map((name, i) => `<button class="showTab" aria-controls="guides" aria-pressed="${+showCases === i}">${name}</button>`).join("")}</div>
     <a class="showAll" href="#${showCases ? "terrain" : "schemas"}">${tr("Tout voir", "View all")} ${I("arrow", 16)}</a>
     <div class="arrows"><button aria-controls="guides" aria-label="${tr("Précédent", "Previous")}" disabled>${I("back")}</button><button aria-controls="guides" aria-label="${tr("Suivant", "Next")}">${I("chev")}</button></div></div>
@@ -581,7 +589,7 @@ function wireShowcase() {
 
 function home() {
   const goal = state.mapGoal ? Architecture.ordered(state.mapGoal) : [];
-  const pending = goal.filter((r) => !Learn.done(Learn.keyOf(r)));
+  const pending = goal.filter((r) => !Learn.covered(Learn.keyOf(r)));
   const next = pending.includes(state.current)
     ? state.current
     : (pending[0] ?? Learn.next());
@@ -752,13 +760,18 @@ function profile() {
     rev = Object.values(state.votes).length - good;
   popup(
     tr("Ma progression", "My progress"),
-    `<div class="progressPanel">${Learn.mini()}<p>${tr("Réussis le test de chaque module et évalue tes réponses d’entretien pour enregistrer ta progression.", "Pass the module quizzes and rate your interview answers to track your progress.")}</p>${[
+    `<div class="progressPanel">${Learn.mini()}<p>${tr("Une leçon lue ou un test réussi fait avancer ton parcours. Les exercices sont facultatifs.", "Finishing a lesson or passing its check advances your path. Exercises are optional.")}</p>${[
       [
         tr("Débutant", "Beginner"),
         Learn.stats(Academy.plans[0][2].flat()).passed,
         9,
       ],
-      [tr("Modules techniques", "Technical modules"), n, 9],
+      [
+        tr("Modules techniques", "Technical modules"),
+        Learn.stats(course.map((_, i) => i)).passed,
+        9,
+      ],
+      [tr("Tests techniques réussis", "Technical checks passed"), n, 9],
       [
         tr("Expert", "Expert"),
         Learn.stats(Academy.plans[1][2].flat()).passed,

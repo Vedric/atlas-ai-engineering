@@ -307,14 +307,33 @@ const Learn = (() => {
         ? projectScore(+k[1]) === 3
         : state.cloud.includes(clouds.indexOf(k));
   }
+  // A finished reading contributes to the path. Only assessments grant a pass.
+  const covered = (k) => done(k) || !!state.readLessons?.includes(route(k));
+  function afterReading(current) {
+    const fromMap = goalNext(current);
+    if (fromMap) return fromMap;
+    const chosen = plans[state.track][2].flat();
+    const group = current.split("/")[0];
+    const sequence = chosen.includes(keyOf(current))
+      ? chosen
+      : group === "debutant" || group === "expert"
+        ? [...Academy.lessons.keys()].filter((k) => k.startsWith(group + "/"))
+        : plans[0][2].flat();
+    const i = sequence.indexOf(keyOf(current));
+    const remaining = [...sequence.slice(i + 1), ...sequence.slice(0, i)];
+    const candidate = remaining.find((k) => !covered(k));
+    if (candidate === undefined)
+      return `<a class="btn" href="#paths">${T("Voir les parcours", "Explore learning paths")} ${I("arrow", 16)}</a>`;
+    return `<a class="btn" href="#${route(candidate)}">${T("Suite", "Next")} · ${e(title(candidate))} ${I("arrow", 16)}</a>`;
+  }
   const started = (k) =>
     typeof k === "number"
       ? state.visited.includes(k)
       : state.seen.includes(route(k));
   function stats(keys = plans[state.track][2].flat()) {
     const total = keys.length,
-      passed = keys.filter(done).length;
-    const pending = keys.filter((k) => !done(k)),
+      passed = keys.filter(covered).length;
+    const pending = keys.filter((k) => !covered(k)),
       target = pending.find((k) => route(k) === state.current) ?? pending[0];
     return {
       passed,
@@ -323,7 +342,44 @@ const Learn = (() => {
       target,
     };
   }
+  // Only additive achievements are shared. A second tab must not change the
+  // active goal, screen or unsaved answer in the lesson currently being read.
+  function mergeProgress(stored, replace = false) {
+    function include(key, valid) {
+      const prior = replace ? [] : state[key] || [];
+      const incoming = Array.isArray(stored?.[key]) ? stored[key] : [];
+      state[key] = valid.filter(
+        (id) => prior.includes(id) || incoming.includes(id),
+      );
+    }
+    const routes = allKeys.map(route);
+    include("readLessons", routes);
+    include("seen", routes);
+    include("academy", [...Academy.lessons.keys()]);
+    include(
+      "done",
+      course.map((_, i) => i),
+    );
+    include(
+      "projects",
+      projects.flatMap((p, i) => p.decisions.map((_, j) => 3 * i + j)),
+    );
+    include(
+      "cloud",
+      clouds.map((_, i) => i),
+    );
+    include(
+      "toolPass",
+      Toolkit.items.map((t) => t.id),
+    );
+    include("puzzles", Studio.keys);
+    include(
+      "systems",
+      Connections.cases.map((_, i) => i),
+    );
+  }
   function restore(stored) {
+    mergeProgress(stored, true);
     state.reading = {};
     for (const k of allKeys) {
       const r = route(k),
@@ -331,21 +387,8 @@ const Learn = (() => {
       if (Number.isInteger(n) && n >= 1 && n <= 8) state.reading[r] = n;
     }
     state.mapGoal = keyOf(stored.mapGoal) !== undefined ? stored.mapGoal : null;
-    state.toolPass = Toolkit.items
-      .map((t) => t.id)
-      .filter(
-        (id) => Array.isArray(stored.toolPass) && stored.toolPass.includes(id),
-      );
-    state.puzzles = Studio.keys.filter(
-      (k) => Array.isArray(stored.puzzles) && stored.puzzles.includes(k),
-    );
     state.hideCC = stored.hideCC === true;
     state.voiceOff = stored.voiceOff === true;
-    state.systems = Connections.cases
-      .map((_, i) => i)
-      .filter(
-        (i) => Array.isArray(stored.systems) && stored.systems.includes(i),
-      );
     state.track =
       Object.keys(stored).length === 0
         ? 5
@@ -358,14 +401,6 @@ const Learn = (() => {
         : stored.current === null || state.last === null
           ? null
           : "module/" + state.last;
-    state.academy = [...Academy.lessons.keys()].filter(
-      (k) => Array.isArray(stored.academy) && stored.academy.includes(k),
-    );
-    state.seen = allKeys
-      .map(route)
-      .filter(
-        (path) => Array.isArray(stored.seen) && stored.seen.includes(path),
-      );
   }
   const next = () => {
     const { target } = stats();
@@ -386,7 +421,7 @@ const Learn = (() => {
     if (!state.mapGoal || !current) return "";
     const order = Architecture.ordered(state.mapGoal);
     if (!order.includes(current)) return "";
-    const to = order.find((r) => !done(keyOf(r)) && r !== current);
+    const to = order.find((r) => !covered(keyOf(r)) && r !== current);
     if (!to)
       return `<a class="btn" href="#carte/${state.mapGoal}">${T("Bilan de mon objectif", "Review my goal")} ${I("arrow", 16)}</a>`;
     return `<a class="btn" href="#${to}">${T("Suite", "Next")} · ${e(title(keyOf(to)))} ${I("arrow", 16)}</a>`;
@@ -420,29 +455,31 @@ ${full ? "" : more()}</section>`;
   }
   const status = (k) =>
     done(k)
-      ? T("Validé", "Passed")
-      : started(k)
-        ? T("En cours", "In progress")
-        : T("À commencer", "Not started");
+      ? T("Test réussi", "Passed")
+      : covered(k)
+        ? T("Lu", "Read")
+        : started(k)
+          ? T("En cours", "In progress")
+          : T("À commencer", "Not started");
   function paths(n) {
     const { target } = stats();
     main.innerHTML =
       intro(
         pathName,
         T(
-          "Choisis un objectif. Les validations communes sont conservées et toutes les étapes restent accessibles.",
-          "Choose a goal. Shared credits carry over and all steps stay available.",
+          "Choisis un objectif. Les leçons terminées sont conservées et toutes les étapes restent accessibles.",
+          "Choose a goal. Completed lessons carry over and all steps stay available.",
         ),
       ) +
       Academy.levels() +
       dashboard(true) +
       `<div class="studyLinks"><a href="#carte">${I("flow", 17)} ${Architecture.title}</a><a href="#tools/litellm">LiteLLM · AI Gateway</a></div>` +
       Connections.banner() +
-      `<p class="trackNote">${T("Une étape vaut un point. Réussis le test du module, résous l’incident Cloud ou valide les trois décisions du projet. Les films et fiches sont en accès libre.", "Each step earns one point. Pass a module quiz, solve a cloud incident or get all three project decisions right. Films and guides are open resources.")} ${persistent ? T("Progression enregistrée sur ce navigateur.", "Saved in this browser.") : T("Stockage indisponible. Progression limitée à cette session.", "Storage unavailable. Progress lasts for this session only.")}</p>` +
+      `<p class="trackNote">${T("Choisis « Terminer la leçon » pour avancer. Les exercices sont facultatifs. Les tests réussis restent indiqués séparément.", "Select “Finish lesson” to advance. Exercises are optional. Passed checks are tracked separately.")} ${persistent ? T("Progression enregistrée sur ce navigateur.", "Saved in this browser.") : T("Stockage indisponible. Progression limitée à cette session.", "Storage unavailable. Progress lasts for this session only.")}</p>` +
       plans[state.track][2]
         .map(
           (keys, i) =>
-            `<section class="trackSection" id="level${i}" tabindex="-1"><div class="over">${T("Niveau", "Level")} 0${i + 1}</div><h2>${labels()[i]}</h2>${keys.map((k) => `<a href="#${route(k)}" class="pathStep ${k === target ? "upNext" : ""}"><span>${I(done(k) ? "check" : isProject(k) ? "lab" : typeof k === "number" || Academy.get(k) ? "book" : "cloud", 21)}</span><div><small>${typeof k === "number" || Academy.get(k) ? "Module" : isProject(k) ? T("Projet guidé", "Guided project") + " · " + projectScore(+k[1]) + "/3" : "Cloud"}</small><b>${title(k)}</b></div><small>${k === target ? T("À suivre", "Up next") : status(k)}</small>${I("chev", 16)}</a>`).join("")}</section>`,
+            `<section class="trackSection" id="level${i}" tabindex="-1"><div class="over">${T("Niveau", "Level")} 0${i + 1}</div><h2>${labels()[i]}</h2>${keys.map((k) => `<a href="#${route(k)}" class="pathStep ${k === target ? "upNext" : ""}"><span>${I(covered(k) ? "check" : isProject(k) ? "lab" : typeof k === "number" || Academy.get(k) ? "book" : "cloud", 21)}</span><div><small>${typeof k === "number" || Academy.get(k) ? "Module" : isProject(k) ? T("Projet guidé", "Guided project") + " · " + projectScore(+k[1]) + "/3" : "Cloud"}</small><b>${title(k)}</b></div><small>${k === target ? T("À suivre", "Up next") : status(k)}</small>${I("chev", 16)}</a>`).join("")}</section>`,
         )
         .join("") +
       more();
@@ -1265,7 +1302,7 @@ ${full ? "" : more()}</section>`;
       k = keyOf(path);
     if (k !== undefined) {
       if (
-        !done(k) &&
+        !covered(k) &&
         (plans[state.track][2].flat().includes(k) ||
           (state.mapGoal && Architecture.ordered(state.mapGoal).includes(path)))
       )
@@ -1285,13 +1322,12 @@ ${full ? "" : more()}</section>`;
     }
     Foundations.mount(path);
     if (p === "journal")
-      main
-        .querySelector(".intro")
-        ?.insertAdjacentHTML(
-          "afterend",
-          `<section class="panel gap"><div class="over">${T("17 décembre 2026", "December 17, 2026")}</div><h2>${T("Un fil conducteur pour chaque leçon", "One question to guide each lesson")}</h2><p>${T("Suis une situation en sept étapes dans chacune des 32 leçons. Ouvre le schéma à la notion en cours ou reviens à la dernière étape lue dans ce navigateur. Les 21 fiches outils proposent aussi une découverte guidée.", "Work through a single scenario in seven stages in each of the 32 lessons. Jump to the matching diagram component or resume an unfinished lesson in this browser. All 21 tool courses also include a guided introduction.")}</p><div class="act"><a class="link" href="#debutant/0">${T("Comment un modèle apprend-il ?", "How does a model learn?")}</a><a class="link" href="#modeles">${ModelGuide.title}</a></div></section>
+      main.querySelector(".intro")?.insertAdjacentHTML(
+        "afterend",
+        `<section class="panel gap"><div class="over">${T("17 décembre 2026", "December 17, 2026")}</div><h2>${T("Trois notions pour comprendre chaque leçon", "Three concepts in every lesson")}</h2><p>${T("Explore le schéma, puis suis les échanges dans le flux technique. Ouvre « La subtilité » pour voir ce qui change le résultat. Tu peux terminer les sept parcours sans exercice. Les tests réussis restent comptés séparément.", "Explore the diagram, then follow the technical flow. Open “A closer look” to see what changes the outcome. You can finish all seven paths without exercises. Passed checks are tracked separately.")}</p><a class="link" href="#debutant/0">${T("Découvrir la première leçon", "Explore the first lesson")} ${I("arrow", 16)}</a></section>
+          <section class="panel gap"><div class="over">${T("17 décembre 2026", "December 17, 2026")}</div><h2>${T("Un fil conducteur pour chaque leçon", "One question to guide each lesson")}</h2><p>${T("Suis une situation en sept étapes dans chacune des 32 leçons. Ouvre le schéma à la notion en cours ou reviens à la dernière étape lue dans ce navigateur. Les 21 fiches outils proposent aussi une découverte guidée.", "Work through a single scenario in seven stages in each of the 32 lessons. Jump to the matching diagram component or resume an unfinished lesson in this browser. All 21 tool courses also include a guided introduction.")}</p><div class="act"><a class="link" href="#debutant/0">${T("Comment un modèle apprend-il ?", "How does a model learn?")}</a><a class="link" href="#modeles">${ModelGuide.title}</a></div></section>
           <section class="panel gap"><div class="over">${T("17 décembre 2026", "December 17, 2026")}</div><h2>${T("Les notions en réseau", "Connecting the concepts")}</h2><p>${T("Construis ton parcours à partir d’un objectif. Retrouve les prérequis, suis les échanges dans 53 schémas et vérifie tes choix avec 21 diagnostics. Le cours LiteLLM propose six chapitres et cinq scénarios de routage.", "Build a path from a learning goal. Revisit prerequisites, trace exchanges in 53 diagrams and test your decisions with 21 diagnostics. The LiteLLM course offers six chapters and five routing scenarios.")}</p><div class="studyLinks"><a href="#carte">${Architecture.title}</a><a href="#tools/litellm">LiteLLM</a><a href="#tools">${Toolkit.title}</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Comprendre avant de pratiquer", "Concepts before examples")}</h2><p>${T("Les 32 leçons présentent trois notions, une à la fois. Essaie le vrai ou faux pour vérifier ce que tu as compris. Tu peux te tromper et réessayer sans effet sur ta progression. Ouvre ensuite l’exemple guidé ou passe directement à la pratique.", "Each of the 32 lessons introduces three concepts, one at a time. Try the true-or-false question and read the explanation. You can try again without affecting your progress. Then open the worked example or jump straight to practice.")}</p><div class="studyLinks"><a href="#debutant/3">${T("Comprendre une erreur", "Understand a mistake")}</a><a href="#module/4">Deep learning</a><a href="#expert/1">KV cache</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Des premiers pas à la production", "From first steps to production")}</h2><p>${T("Neuf leçons pour débuter et huit pour approfondir. Explore CUDA, la mémoire GPU et le batching, compare deux réglages dans chaque schéma et reproduis les cas Cloud avec Terraform. Les douze films ont une nouvelle narration bilingue.", "Nine beginner lessons and eight advanced production lessons. Explore CUDA, GPU memory and batching, compare settings in every diagram and reproduce the cloud calculations in Terraform. All twelve films have new bilingual narration.")}</p><div class="studyLinks"><a href="#orientation">${T("Trouver mon niveau", "Find my starting point")}</a><a href="#debutant">${T("Débutant", "Beginner")}</a><a href="#expert">Expert</a><a href="#cloud">Cloud</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Six architectures et douze films commentés", "Six architectures and twelve narrated films")}</h2><p>${T("Suis une requête entre les outils, examine les captures documentées et teste les cas limites en Python.", "Follow a request across tools, explore documented interfaces and test edge cases in Python.")}</p>${more()}</section>`,
-        );
+      );
     if (["schemas", "cloud"].includes(p) && !head)
       main.insertAdjacentHTML("beforeend", more());
   }
@@ -1341,7 +1377,10 @@ ${full ? "" : more()}</section>`;
     keyOf,
     stats,
     restore,
+    mergeProgress,
     done,
+    covered,
+    afterReading,
     dashboard,
     mini,
     stop,

@@ -972,7 +972,7 @@ const ModelGuide = (() => {
   <details><summary>${T("Comprendre le saut", "Explain the jump")}</summary><p>${T("L’arbre passe de 8 à 20 minutes car le sixième ticket change de branche. Le modèle linéaire passe de 12 à 14 et le réseau de 12 à 15. Pour savoir lequel est le plus fiable, relève les attentes réelles sur de nouvelles demandes puis compare la moyenne des erreurs en valeur absolue. Un écart de 3 minutes compte pour 3, dans les deux sens.", "The tree jumps from 8 to 20 minutes because ticket six switches branches. The linear model moves from 12 to 14 and the network from 12 to 15. To compare reliability, collect actual waits on new tickets and average the absolute errors for each model. A miss of 3 minutes counts as 3 in either direction.")}</p></details></section>`;
   }
   function body() {
-    return `<div class="modelPlay"><p>${e(introText)}</p><div class="modelInput"><b>${T("Un même message client", "One customer message")}</b><p>${T("« J’ai payé deux fois ma commande. Pouvez-vous m’aider ? »", "“I paid twice for my order. Can you help?”")}</p></div><p>${T("Choisis ce que le système doit faire. Observe comment la sortie change.", "Choose what the system should do and see how the output changes.")}</p>
+    return `<div class="modelPlay"><p>${e(introText)}</p><div class="modelInput"><h2>${T("Un même message client", "One customer message")}</h2><p>${T("« J’ai payé deux fois ma commande. Pouvez-vous m’aider ? »", "“I paid twice for my order. Can you help?”")}</p></div><p>${T("Choisis ce que le système doit faire. Observe comment la sortie change.", "Choose what the system should do and see how the output changes.")}</p>
  <div class="branchModes" role="group" aria-label="${T("Tâche à comparer", "Compare tasks")}">${tasks.map(([name], i) => `<button type="button" aria-controls="modelResult" data-task="${i}" aria-pressed="${i === 0}">${e(name)}</button>`).join("")}</div>
  <div id="modelResult" class="modelResult" aria-live="polite" aria-atomic="true">${sample(0)}</div>
  <h3>${T("Quatre questions pour choisir", "Four questions to guide your choice")}</h3>
@@ -1119,7 +1119,7 @@ const TicketDemo = (() => {
   function mount(guide) {
     const el = document.createElement("details");
     el.className = "mechanism ticketDemo";
-    guide.querySelector('[data-panel="2"] .threadNote').after(el);
+    guide.querySelector('[data-panel="2"]').append(el);
     el.innerHTML = `<summary>${I("plus", 16)} ${T("Comment apprend-il de ses erreurs ?", "How does it learn from mistakes?")}</summary>
    <p>${T("Essayons un modèle simple appelé perceptron. Chaque mot suivi a un poids, un nombre qui indique son influence. Le score est la somme du biais, une valeur de départ commune, et des poids des mots présents. On ne compte chaque mot qu’une fois.", "Try a simple model called a perceptron. Each tracked word has a weight, a number representing its influence. To get the score, start with the bias, a common starting value, and add the weights of the words present. Count each word only once.")}</p>
    <p>${T("Au départ, tout vaut zéro. Si le score dépasse zéro, le ticket devient prioritaire. Sinon, il reste dans la file normale. Les trois premiers messages servent à apprendre. Les trois suivants servent à tester.", "All values start at zero. A score above zero means priority. Otherwise the ticket stays in the normal queue. Train on the first three messages and test on the next three.")}</p>
