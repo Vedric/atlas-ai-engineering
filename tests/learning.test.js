@@ -594,3 +594,65 @@ test("A reading position is local to a known route and does not award credit", (
   Learn.restore({});
   assert.deepEqual({ ...state.reading }, {});
 });
+
+test("Reading alone completes all seven paths and never issues a quiz pass", () => {
+  for (const lang of [false, true]) {
+    const { Learn, state, Mechanisms } = suite(lang);
+    const routes = Object.keys(Mechanisms);
+    Learn.restore({
+      readLessons: [...routes, ...routes, "__proto__", "module/19"],
+    });
+    assert.equal(state.readLessons.length, 32);
+    for (const r of routes) {
+      const key = Learn.keyOf(r);
+      assert.equal(Learn.covered(key), true, r);
+      assert.equal(Learn.done(key), false, r);
+    }
+    for (const [i] of Learn.plans.entries()) {
+      state.track = i;
+      assert.equal(Learn.stats().percent, 100);
+    }
+    Learn.restore({ track: 0, readLessons: ["module/3", "module/3"] });
+    state.done = [3];
+    assert.equal(Learn.stats().passed, 1);
+    assert.equal(Learn.next(), "module/4");
+    Learn.restore({ readLessons: "module/0" });
+    assert.equal(state.readLessons.length, 0);
+  }
+});
+test("Saving a second open tab keeps earned progress without changing the current goal", () => {
+  const { Learn, state } = suite();
+  Learn.restore({
+    track: 5,
+    current: "debutant/1",
+    readLessons: ["debutant/0"],
+    done: [1],
+    mapGoal: "expert/1",
+    projects: [0, 1],
+  });
+  for (let i = 0; i < 2; i++)
+    Learn.mergeProgress({
+      track: 0,
+      current: "module/3",
+      mapGoal: "module/3",
+      projects: [1, 2, -1, 99],
+      done: [3, "4", 12],
+      cloud: [1, 3],
+      academy: ["expert/0", "module/2"],
+      systems: [2, 12],
+      readLessons: ["expert/1", "debutant/0", "bad", false],
+      toolPass: ["litellm", "missing"],
+    });
+  assert.equal(state.track, 5);
+  assert.equal(state.current, "debutant/1");
+  assert.equal(state.mapGoal, "expert/1");
+  assert.deepEqual([...state.done], [1, 3]);
+  assert.deepEqual([...state.cloud], [1]);
+  assert.deepEqual([...state.systems], [2]);
+  assert.deepEqual([...state.projects], [0, 1, 2]);
+  assert.deepEqual([...state.toolPass], ["litellm"]);
+  assert.deepEqual([...state.readLessons], ["debutant/0", "expert/1"]);
+  assert.equal(Learn.covered("expert/1"), true);
+  assert.equal(Learn.done("expert/1"), false);
+  assert.equal(Learn.done("expert/0"), true);
+});
