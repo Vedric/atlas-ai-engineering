@@ -14,6 +14,7 @@ function load(en) {
     "primers",
     "pathway",
     "visuals",
+    "depth",
     "foundations",
   ]
     .map((s) =>
@@ -25,7 +26,7 @@ function load(en) {
     .join("\n");
   return vm.runInNewContext(
     sources +
-      ";({Primers, Threads, ConceptFlow, ModelGuide, TicketDemo, Foundations, Academy, Learn, course, Cloud})",
+      ";({Primers, LessonDepth, ToolDepth, Threads, ConceptFlow, ModelGuide, TicketDemo, Foundations, Academy, Learn, course, Cloud})",
     {
       AtlasMetrics: metrics,
       EN: en,
@@ -261,4 +262,56 @@ test("Concept figures use a consistent scale and match simulator magnitudes in b
     assert.match(ConceptFlow.evidence("module/5"), /0.0625/);
     assert.match(ConceptFlow.evidence("cloud/azure"), /2 \/ 62/);
   }
+});
+
+test("Each bilingual lesson explains three steps and tests a changed assumption", () => {
+  const openings = new Set(),
+    changes = new Set();
+  for (const en of [false, true]) {
+    const { Foundations, LessonDepth, Primers, ToolDepth } = load(en);
+    assert.deepEqual(
+      Object.keys(LessonDepth).sort(),
+      Object.keys(Primers).sort(),
+    );
+    assert.equal(Object.keys(LessonDepth).length, 32);
+    for (const [route, lesson] of Object.entries(LessonDepth)) {
+      const html = Foundations.render(route);
+      openings.add(lesson.opening);
+      changes.add(lesson.change);
+      assert.equal(lesson.reason.length, 3, route);
+      assert.equal(lesson.landmarks.length, 3, route);
+      assert.equal((html.match(/class="explainWhy"/g) || []).length, 3, route);
+      assert.equal((html.match(/class="traceValue"/g) || []).length, 3, route);
+      assert.match(html, /class="changeCondition" hidden/, route);
+      assert.match(lesson.change, /\?$/, route);
+      for (const field of [
+        ...lesson.reason,
+        ...lesson.landmarks,
+        lesson.change,
+        lesson.outcome,
+      ]) {
+        assert.ok(
+          field.trim() && html.includes(field.replaceAll("<", "&lt;")),
+          route + " " + field,
+        );
+      }
+    }
+    const kv = LessonDepth["expert/1"];
+    const extraMiB = (128 * 512) / 1024;
+    assert.ok(kv.outcome.includes(extraMiB + (en ? " MiB" : " Mio")));
+    assert.ok(
+      kv.outcome.includes(
+        (extraMiB / 1024).toLocaleString(en ? "en" : "fr", {
+          maximumFractionDigits: 4,
+        }),
+      ),
+    );
+    assert.equal(Object.keys(ToolDepth).length, 21);
+    for (const topic of Object.values(ToolDepth)) {
+      openings.add(topic.opening);
+      assert.ok(topic.reason.trim() && topic.opening.trim());
+    }
+  }
+  assert.equal(openings.size, 2 * (32 + 21));
+  assert.equal(changes.size, 2 * 32);
 });

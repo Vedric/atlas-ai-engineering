@@ -11,6 +11,38 @@ async function checkPath(page, base, lang) {
   const button = (selector) => page.locator(selector).first();
   const saved = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem("atlas-ia-v1")));
+  await go("", ".prologue");
+  await go("parcours", ".prologue");
+  await button(".entryLinks button").click();
+  for (let i = 0; i < 3; i++) {
+    await button('[data-topic="' + i + '"]').click();
+    await button("[data-go]").click();
+    assert.equal(await page.locator(".museumCase p").count(), 2);
+    await button("[data-go]").click();
+    const label = await button(
+      ".museumCase small:nth-of-type(2)",
+    ).textContent();
+    assert.equal(
+      label,
+      i === 2
+        ? lang === "fr"
+          ? "Preuve manquante"
+          : "No evidence"
+        : (lang === "fr" ? "Fiche " : "Passage ") + (i === 0 ? "A" : "B"),
+    );
+    await button("[data-go]").click();
+  }
+  await button(".bookEnd .openBook").click();
+  await button(".hero").waitFor();
+  assert.equal(new URL(page.url()).hash, "#modules");
+  assert.deepEqual((await saved())?.readLessons || [], []);
+  await go("expert/1", "[data-concept]");
+  await button("header .brand").click();
+  await button(".prologue").waitFor();
+  assert.equal(
+    await button(".entryLinks .openBook").getAttribute("href"),
+    "#expert/1",
+  );
   await go("debutant/0", "[data-concept]");
   await page.evaluate(() => document.fonts.ready);
   await button("[data-concept]").press("ArrowRight");
@@ -61,7 +93,7 @@ async function checkPath(page, base, lang) {
         throw Error(route + " shows practice on entry");
       for (let i = 1; i <= 3; i++) {
         visible('[data-concept="' + i + '"]').click();
-        visible('[data-panel="' + i + '"]');
+        visible('[data-panel="' + i + '"] .explainWhy');
         visible(".finePoint summary").click();
         checkLayout();
         visible('[data-view="flow"]').click();
@@ -76,6 +108,20 @@ async function checkPath(page, base, lang) {
       if (visible(".continueLesson a").hash === location.hash)
         throw Error(route + " links back to itself");
       checkLayout();
+      visible(".optionalMenu summary").click();
+      visible('.exerciseLinks [data-frame="5"]').click();
+      for (let step = 0; step < 3; step++) {
+        visible("#lesson-part-1 li[aria-current] .traceValue");
+        checkLayout();
+        if (step < 2) visible("#lesson-part-1 .btn").click();
+      }
+      visible(".changeCondition summary").click();
+      visible(".changeCondition p");
+      checkLayout();
+      visible("#lesson-part-1 .trailActions .link").click();
+      visible("#lesson-part-1 li:nth-child(2)[aria-current]");
+      visible(".trailLine [data-frame]").click();
+      visible(".courseSummary");
     }, route);
   }
   const progress = await saved();

@@ -1060,7 +1060,7 @@ const ModelGuide = (() => {
     };
   }
   function view() {
-    main.innerHTML = `<a class="link" href="#parcours">${I("back", 16)} ${T("Parcours", "Learning path")}</a><section class="panel modelPage"><div class="over">${T("Les bases de l’IA", "AI basics")}</div><h1>${title}</h1>${body()}<a class="btn" href="#debutant/0">${T("Règle ou modèle ?", "Rule or model?")} ${I("arrow", 17)}</a></section>`;
+    main.innerHTML = `<a class="link" href="#modules">${I("back", 16)} ${T("Parcours", "Learning path")}</a><section class="panel modelPage"><div class="over">${T("Les bases de l’IA", "AI basics")}</div><h1>${title}</h1>${body()}<a class="btn" href="#debutant/0">${T("Règle ou modèle ?", "Rule or model?")} ${I("arrow", 17)}</a></section>`;
     bind(main);
     return title;
   }

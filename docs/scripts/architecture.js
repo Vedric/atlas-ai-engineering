@@ -309,6 +309,8 @@ const Architecture = (() => {
       old = main.querySelector(".toolWalk"),
       review = main.querySelector(".toolReview"),
       links = main.lastElementChild;
+    const explanation = ToolDepth[t.id];
+    header.querySelector("p").textContent = explanation.opening;
     header.insertAdjacentHTML(
       "afterend",
       `<section class="panel toolClass">
@@ -322,13 +324,16 @@ const Architecture = (() => {
    )
    .join("")}</nav>
  <div id="unit-0" class="unit"><div class="over">${T("Les fondements", "Core concepts")}</div><h2 tabindex="-1">${T("Quel rôle joue", "What does")} ${e(t.name)}${T(" ?", " do?")}</h2>
- <p>${e(t.benefit)}</p>
-
+ <p>${e(t.role)}</p>
+ <div class="explainWhy"><strong>${T("Comment ça marche", "How it works")}</strong><p>${e(explanation.reason)}</p></div>
+ <details class="toolBasics toolBridge"><summary>${I("flow", 16)} ${T("De l’entrée au résultat", "From input to output")} ${I("down", 15)}</summary>
+ ${[t.input, t.operation, t.result].map((s, i) => `<p><b>${T(["Entrée", "Traitement", "Résultat"], ["Input", "Processing", "Output"])[i]}</b> · ${e(s)}</p>`).join("")}
+ <p><b>${T("Vérification", "Check")}</b> · ${e(t.check)}</p></details>
  <div class="toolIntroActions"></div><details class="toolBasics"><summary>${I("book", 16)} ${T("Reprendre les bases", "Review the basics")} ${I("down", 15)}</summary><p>${e(Primers[w.base].lead)}</p>
  <a class="link" href="#${w.base}">${I("book", 16)} ${T("Prérequis", "Prerequisite")} · ${e(label(w.base))}</a>
  </details>${ModelGuide.help()}
  <div class="toolTrail" hidden>${w.steps.map((s, i) => `<article class="toolPrinciple" hidden><div class="over">0${i + 1} · ${e(Toolkit.get(s.id).name)}</div><h3>${e(s.label)}</h3><p>${e(s.reason)}</p></article>`).join("")}
- <aside class="edgeNote"><b>${T("Quand ce choix atteint ses limites", "When this choice falls short")}</b><p>${e(t.limit)}</p></aside>
+ <div class="edgeNote"><p>${e(t.benefit)}</p><b>${T("Quand ce choix atteint ses limites", "When this choice falls short")}</b><p>${e(t.limit)}</p></div>
  </div>${lite ? GatewayLab.details() : ""}</div>
  <div id="unit-1" class="unit" hidden><h2 tabindex="-1">${T("Suivre les échanges", "Follow the data")}</h2>${graph(w.steps)}${lite ? GatewayLab.diagram() : ""}<div class="interfaceSlot"></div></div>
  <div id="unit-2" class="unit" hidden><h2 tabindex="-1">${T("Du cas au code", "From case to code")}</h2><div class="threadNote"><b>${T("Cas facultatif", "Optional case")}</b><p>${e(t.when)}</p></div><div class="caseSlot"></div>
@@ -348,7 +353,7 @@ const Architecture = (() => {
     recall(start.querySelector(".toolBasics .link"), [w.base]);
     ModelGuide.bind(start);
     const open = () =>
-      `<button class="btn" type="button" data-intro>${T("Comprendre le fonctionnement", "How it works")} ${I("arrow", 17)}</button>`;
+      `<button class="btn" type="button" data-intro>${T("Suivre les trois étapes", "Walk through the three steps")} ${I("arrow", 17)}</button>`;
     introActions.innerHTML = open();
     flow.insertAdjacentHTML(
       "beforeend",

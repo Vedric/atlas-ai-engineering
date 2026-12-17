@@ -1,0 +1,811 @@
+/* A book cover with its own masthead. Chapter screens retain the course navigation. */
+.coverPage {
+  --vellum: #f9f5eb;
+  --print: #152e43;
+  --ochre: #b44117;
+  --rule: #d8d1bf;
+  background: var(--vellum);
+}
+[data-theme="dark"] .coverPage {
+  --vellum: #0c1a28;
+  --print: #fff6e2;
+  --ochre: #ffad75;
+  --rule: #35495b;
+}
+.coverPage > header {
+  position: relative;
+  box-shadow: none;
+  background: var(--vellum);
+  border-bottom: 1px solid var(--rule);
+}
+.coverPage .head {
+  padding: 0;
+  min-height: 78px;
+  display: flex;
+  flex-flow: row nowrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+.coverPage .head .brand {
+  font:
+    700 2rem FR,
+    Georgia,
+    serif;
+  color: var(--print);
+  letter-spacing: -0.05em;
+  gap: 9px;
+}
+.coverPage .brand svg {
+  width: 35px;
+  height: 35px;
+}
+.coverPage .head .right {
+  gap: 7px;
+  margin-left: 0;
+}
+.coverPage #right > :not(.language, .appearance) {
+  display: none;
+}
+.coverPage .head #nav {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  order: 0;
+  flex: 0 1 auto;
+  width: auto;
+  gap: clamp(20px, 3vw, 44px);
+  justify-content: center;
+  align-items: center;
+}
+.coverPage #nav > * {
+  background: none;
+  border: none;
+  padding: 12px 0;
+  color: var(--print);
+  font-size: 0.96rem;
+  font-weight: 600;
+  white-space: normal;
+}
+.coverPage #nav > *:hover,
+.openChapter:hover,
+.entryLinks button:hover {
+  color: var(--ochre);
+}
+.coverPage #main {
+  padding-top: 0;
+  overflow-wrap: anywhere;
+}
+.opening {
+  display: grid;
+  grid-template-columns: 48% 52%;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+}
+.openingText {
+  padding-block: clamp(40px, 5.3vw, 94px);
+  padding-left: 2px;
+  color: var(--print);
+  position: relative;
+  z-index: 1;
+}
+.rubric,
+.entryNote,
+.bookIndex a,
+.entryLinks,
+.openBook,
+.openChapter,
+.entryLinks button,
+.tourActions,
+.tourActions button,
+.bookEnd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rubric {
+  color: var(--ochre);
+  text-transform: uppercase;
+  font:
+    700 0.76rem/1.45 DM,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.16em;
+  flex-wrap: wrap;
+}
+.coverPage #bookTitle {
+  font:
+    400 clamp(3rem, 6.42vw, 5.55rem) / 1.025 FR,
+    Georgia,
+    serif;
+  letter-spacing: -0.058em;
+  margin: 24px 0;
+  color: var(--print);
+}
+#bookTitle em {
+  font-style: italic;
+  color: var(--ochre);
+  display: inline-block;
+  padding-right: 0.15em;
+}
+.openingText > p,
+.tour > p {
+  font:
+    400 clamp(1.05rem, 1.44vw, 1.22rem) / 1.64 DM,
+    Arial,
+    sans-serif;
+  color: var(--dim);
+  max-width: 45ch;
+  text-wrap: pretty;
+}
+.entryLinks,
+.bookEnd {
+  margin-top: 30px;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+}
+.openBook,
+.tourActions [data-go] {
+  justify-content: center;
+  gap: 16px;
+  min-height: 54px;
+  padding: 13px 22px;
+  background: var(--print);
+  color: var(--vellum);
+  border-radius: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.openBook svg,
+.entryLinks button svg,
+.openChapter svg,
+.bookIndex svg {
+  flex: none;
+}
+.openChapter,
+.entryLinks button,
+.tourActions button {
+  padding: 8px 0;
+  font-weight: 700;
+  background: transparent;
+  color: var(--print);
+  min-height: 46px;
+  line-height: 1.4;
+  border: none;
+  text-align: left;
+}
+.openChapter {
+  width: fit-content;
+}
+.openingText .openChapter {
+  font-size: 0.92rem;
+  margin-top: 8px;
+}
+.entryLinks button svg {
+  color: var(--ochre);
+  padding: 9px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid;
+  border-radius: 50%;
+}
+.entryNote {
+  font-size: 0.88rem;
+  margin-top: 18px;
+  color: var(--dim);
+  flex-wrap: wrap;
+}
+.entryNote i,
+.rubric i {
+  width: 4px;
+  height: 4px;
+  background: var(--ochre);
+  border-radius: 50%;
+}
+.titan {
+  width: 100%;
+  aspect-ratio: 1;
+  align-self: end;
+  position: relative;
+  pointer-events: none;
+  overflow: clip;
+  isolation: isolate;
+}
+.titan > * {
+  position: absolute;
+  inset: auto 0 -0.5%;
+  width: 100%;
+  height: auto;
+}
+.titan .meridians {
+  color: #ab7944;
+  opacity: 0.5;
+  width: 100%;
+  inset: 1% 0 auto;
+}
+[data-theme="dark"] .titan .meridians {
+  color: #c79b6a;
+}
+.titan:before {
+  content: "";
+  position: absolute;
+  inset: 9% 8% 7%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #d67a3936,
+    #de73271a 63%,
+    transparent 71%
+  );
+}
+.orbits path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.bookIndex {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 24px 0;
+  border-block: 1px solid var(--rule);
+  position: relative;
+  background: var(--vellum);
+}
+.bookIndex a {
+  justify-content: center;
+  font-size: 0.98rem;
+  color: var(--dim);
+  padding: 4px 11px;
+  text-align: center;
+  gap: 10px;
+  line-height: 1.25;
+}
+.bookIndex a + a {
+  border-left: 1px solid var(--rule);
+}
+.bookIndex b {
+  font:
+    400 2.15rem/1.2 FR,
+    Georgia,
+    serif;
+  color: var(--print);
+  letter-spacing: -0.04em;
+}
+.bookIndex svg,
+.bookIndex a:hover b {
+  color: var(--ochre);
+}
+.tour {
+  margin: clamp(50px, 7vw, 100px) auto 24px;
+  max-width: 1060px;
+  scroll-margin-top: 8px;
+}
+.coverPage .tour h2 {
+  color: var(--print);
+  font:
+    400 clamp(2.1rem, 3.8vw, 3.5rem) / 1.12 FR,
+    Georgia,
+    serif;
+  letter-spacing: -0.043em;
+  margin: 18px 0;
+}
+.tour > p {
+  max-width: 76ch;
+  font-size: 1.1rem;
+}
+.tourSteps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--rule);
+  margin-top: 34px;
+}
+.tourSteps button {
+  padding: 15px 3px;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--dim);
+  min-height: 46px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.tourSteps button span {
+  font:
+    400 1.25em FR,
+    Georgia,
+    serif;
+  margin-right: 8px;
+}
+.tourSteps [aria-pressed="true"] {
+  color: var(--ochre);
+  border-color: currentColor;
+}
+#museum {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(20px, 5vw, 60px);
+  padding: 34px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: center;
+}
+#museum h3 {
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  color: var(--print);
+  letter-spacing: -0.03em;
+}
+#museum p {
+  margin: 12px 0;
+  color: var(--dim);
+  line-height: 1.65;
+}
+.chooseExample {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+}
+.chooseExample button,
+.tourActions [data-back] {
+  color: var(--print);
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: transparent;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-weight: 600;
+  font-size: 0.96rem;
+}
+.chooseExample [aria-pressed="true"] {
+  background: var(--seaGlass);
+  color: var(--foam);
+  border-color: var(--foam);
+}
+.tourActions {
+  flex-wrap: wrap;
+}
+.tourActions [data-back] {
+  padding: 10px 12px;
+}
+.tourActions [data-go] {
+  min-height: 46px;
+  padding: 11px 20px;
+}
+.tourActions button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.tourActions [data-go]:hover,
+.openBook:hover {
+  background: var(--ochre);
+  color: var(--vellum);
+}
+.museumCase {
+  padding: clamp(20px, 3vw, 38px);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  border-radius: 18px;
+  min-height: 310px;
+  display: grid;
+  align-items: center;
+}
+.museumCase small {
+  display: block;
+  color: var(--spice);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.76rem;
+  margin: 0 0 7px;
+}
+.museumCase strong {
+  display: block;
+  font:
+    400 1.45rem/1.33 FR,
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
+}
+.museumCase small:nth-of-type(2) {
+  margin-top: 22px;
+}
+.museumCase b {
+  color: var(--foam);
+  margin-right: 5px;
+}
+.bookEnd {
+  justify-content: space-between;
+}
+@media (min-width: 801px) and (max-width: 1070px) {
+  .entryLinks {
+    gap: 10px 18px;
+  }
+  .entryLinks .openBook {
+    font-size: 0.95rem;
+    gap: 9px;
+    padding: 12px 15px;
+  }
+  .entryLinks button {
+    gap: 6px;
+    font-size: 0.95rem;
+  }
+  .entryLinks button svg {
+    width: 30px;
+    height: 30px;
+    padding: 7px;
+  }
+  .bookIndex svg {
+    display: none;
+  }
+  .titan {
+    align-self: center;
+  }
+}
+@media (max-width: 800px) {
+  .coverPage #nav > .introVisit,
+  .coverPage #nav > a:last-child {
+    display: none;
+  }
+  .coverPage .head {
+    min-height: 66px;
+  }
+  .coverPage .head .brand {
+    font-size: 1.65rem;
+    gap: 6px;
+  }
+  .coverPage .head .brand svg {
+    width: 29px;
+    height: 28px;
+  }
+  .coverPage .head #nav {
+    margin-left: auto;
+    margin-right: 8px;
+  }
+  .coverPage .head .right {
+    gap: 2px;
+  }
+  .coverPage #nav a {
+    font-size: 0.92rem;
+  }
+  .opening {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .openingText {
+    padding: 36px 0 0;
+    max-width: 550px;
+    margin: auto;
+    text-align: center;
+  }
+  .openingText .rubric,
+  .entryLinks,
+  .entryNote {
+    justify-content: center;
+  }
+  .coverPage #bookTitle {
+    font-size: clamp(2.9rem, 11.3vw, 4.1rem);
+    margin-block: 18px;
+  }
+  .openingText > p {
+    font-size: 1.05rem;
+    line-height: 1.52;
+    max-width: 40ch;
+    margin: auto;
+    text-wrap: balance;
+  }
+  .entryLinks {
+    margin-top: 22px;
+    gap: 8px 18px;
+  }
+  .entryLinks .openBook {
+    min-height: 48px;
+    gap: 10px;
+    font-size: 0.95rem;
+    padding: 13px 17px;
+  }
+  .openingText .openChapter {
+    margin: 6px auto 0;
+  }
+  .entryLinks button {
+    font-size: 0.92rem;
+    gap: 7px;
+  }
+  .entryLinks button svg {
+    width: 30px;
+    height: 30px;
+    padding: 7px;
+  }
+  .entryNote {
+    font-size: 0.82rem;
+    margin-top: 11px;
+  }
+  .titan {
+    width: min(97%, 390px);
+    margin: 18px auto 0;
+  }
+  .bookIndex {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 14px;
+    padding-block: 18px;
+  }
+  .bookIndex a:nth-child(odd) {
+    border: none;
+  }
+  .bookIndex a {
+    font-size: 0.92rem;
+    gap: 8px;
+  }
+  .bookIndex b {
+    font-size: 1.75rem;
+  }
+  #museum {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 20px 0;
+  }
+  .museumCase {
+    min-height: 0;
+  }
+  .tourSteps button {
+    font-size: 0.92rem;
+    text-align: center;
+  }
+  .tourSteps button span {
+    display: block;
+    margin: 0 0 5px;
+  }
+  .tour .rubric {
+    letter-spacing: 0.09em;
+    font-size: 0.7rem;
+    gap: 7px;
+  }
+  .bookEnd {
+    justify-content: center;
+  }
+}
+@media (max-width: 540px) {
+  .coverPage .wrap {
+    width: 92%;
+  }
+  .bookIndex svg {
+    display: none;
+  }
+  .entryLinks {
+    gap: 6px 13px;
+  }
+  .entryLinks .openBook {
+    padding: 12px;
+    gap: 8px;
+    font-size: 0.91rem;
+  }
+  .entryLinks button {
+    font-size: 0.88rem;
+  }
+  .coverPage .head {
+    gap: 6px;
+  }
+  .coverPage .head #nav {
+    margin-right: 3px;
+  }
+  .bookIndex a {
+    font-size: 0.86rem;
+  }
+  .coverPage #bookTitle {
+    font-size: clamp(2.55rem, 12.25vw, 4rem);
+  }
+  .tourSteps button {
+    font-size: 0.85rem;
+    padding: 12px 2px;
+  }
+  .chooseExample {
+    gap: 5px;
+  }
+  .chooseExample button {
+    padding-inline: 10px;
+  }
+  .rubric {
+    font-size: 0.7rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .openingText > * {
+    animation: bookIntro 0.58s cubic-bezier(0.17, 0.65, 0.27, 1) both;
+  }
+  .openingText > h1 {
+    animation-delay: 60ms;
+  }
+  .openingText > p {
+    animation-delay: 115ms;
+  }
+  .openingText > .entryLinks,
+  .openingText > .entryNote {
+    animation-delay: 170ms;
+  }
+  .titan img {
+    animation: bookIntro 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .meridians {
+    animation: openDial 1.45s ease-out both;
+  }
+  .orbits path {
+    animation: openStars 3.8s 0.8s ease-in-out both;
+  }
+  .orbits circle {
+    animation: flare 1.7s calc(0.7s + var(--step) * 0.47s) ease-out both;
+  }
+  .openBook,
+  .tourActions button,
+  .chooseExample button,
+  .tourSteps button,
+  .entryLinks button,
+  .openBook svg,
+  .bookIndex b {
+    transition:
+      color 0.18s ease,
+      background-color 0.18s ease,
+      transform 0.18s ease;
+  }
+  .openBook:hover svg {
+    transform: translateX(3px);
+  }
+  .museumCase > div {
+    animation: bookIntro 0.28s ease-out both;
+  }
+}
+@keyframes bookIntro {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes openDial {
+  from {
+    opacity: 0;
+    transform: rotate(-25deg);
+  }
+}
+@keyframes openStars {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  50% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+@keyframes flare {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Increase detail only as the learner advances through a concept. */
+.trail .firstRead .fromLife {
+  margin: 10px 0 22px;
+  max-width: 71ch;
+  line-height: 1.6;
+  color: var(--dim);
+}
+.explainWhy {
+  max-width: 73ch;
+  margin-top: 16px;
+  padding: 15px 19px;
+  border-radius: 4px 13px 13px 4px;
+  background: var(--lift);
+  font-size: 1rem;
+}
+.explainWhy strong,
+.basics .traceValue {
+  display: block;
+  color: var(--foam);
+  font-weight: 700;
+  line-height: 1.45;
+  margin-bottom: 5px;
+}
+.trail .explainWhy p,
+.toolClass .explainWhy p,
+.toolBridge p,
+.basics .changeCondition p {
+  margin: 0;
+  line-height: 1.65;
+  color: var(--ink);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.toolClass .toolBridge p {
+  margin-top: 11px;
+}
+.toolClass .toolBridge b {
+  color: var(--foam);
+}
+.toolClass .toolBridge {
+  max-width: 78ch;
+  margin-top: 18px;
+}
+.toolClass .edgeNote p:first-child {
+  margin: 0 0 15px;
+}
+.basics .traceValue {
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 7px;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.basics .changeCondition {
+  background: var(--seaGlass);
+  border-radius: 12px;
+  padding: 7px 17px;
+  margin-top: 18px;
+}
+.basics .changeCondition summary {
+  color: var(--foam);
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.basics .changeCondition summary svg {
+  flex: none;
+}
+.basics .changeCondition[open] svg {
+  transform: rotate(45deg);
+}
+.basics .changeCondition p {
+  margin: 2px 0 12px;
+  max-width: 74ch;
+}
+.basics .changeCondition summary::-webkit-details-marker {
+  display: none;
+}
+@media (max-width: 800px) {
+  .coverPage .tour {
+    scroll-margin-top: 0;
+  }
+  .tourSteps {
+    scroll-margin-top: 0;
+  }
+  #museum > div:first-child {
+    display: contents;
+  }
+  #museum h3 {
+    grid-row: 1;
+  }
+  #museum #tourExplain {
+    grid-row: 2;
+    margin: 0;
+  }
+  .chooseExample {
+    grid-row: 3;
+    margin: 3px 0;
+  }
+  .museumCase {
+    grid-row: 4;
+  }
+  .tourActions {
+    grid-row: 5;
+  }
+  #museum {
+    gap: 12px;
+  }
+  .museumCase strong {
+    font-size: 1.17rem;
+  }
+  .museumCase p:last-child {
+    margin-bottom: 0;
+  }
+  .explainWhy {
+    padding: 14px;
+  }
+}

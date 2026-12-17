@@ -98,9 +98,7 @@ const notes = [
 if (EN) {
   applyEnglish();
   document.querySelector(".skip").textContent = "Skip to content";
-  document
-    .querySelector(".brand")
-    .setAttribute("aria-label", "Atlas, learning path");
+  document.querySelector(".brand").setAttribute("aria-label", "Atlas, home");
   document.querySelector("#nav").setAttribute("aria-label", "Main navigation");
   document.querySelector("footer a").textContent = "Changelog";
   document.querySelector(".mythFoot").textContent = "Emblems of Olympus";
