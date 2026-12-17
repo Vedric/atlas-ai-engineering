@@ -567,3 +567,30 @@ test("Virtual key, routing, cache and failover cases respect policy and deadline
   assert.deepEqual([...state.toolPass], ["litellm"]);
   assert.equal(Learn.stats().passed, 0);
 });
+test("A reading position is local to a known route and does not award credit", () => {
+  const { Learn, state, Architecture } = suite();
+  const steps = Object.fromEntries(
+    Object.keys(suite().Mechanisms).map((r, i) => [r, (i % 8) + 1]),
+  );
+  Learn.restore({ reading: steps, mapGoal: "project/2" });
+  assert.deepEqual({ ...state.reading }, steps);
+  assert.equal(state.mapGoal, "project/2");
+  assert.equal(Learn.stats().passed, 0);
+  assert.equal(Architecture.ordered(state.mapGoal).at(-1), "project/2");
+  Learn.restore({
+    reading: {
+      "debutant/1": 0,
+      "expert/3": "2",
+      "project/1": 1.5,
+      "cloud/aws": 9,
+      "module/2": 8,
+      "module/10": 3,
+      constructor: 2,
+    },
+    mapGoal: "__proto__",
+  });
+  assert.deepEqual({ ...state.reading }, { "module/2": 8 });
+  assert.equal(state.mapGoal, null);
+  Learn.restore({});
+  assert.deepEqual({ ...state.reading }, {});
+});

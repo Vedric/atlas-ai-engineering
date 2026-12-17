@@ -1501,176 +1501,424 @@ const Foundations = (() => {
       "https://cloud.google.com/vertex-ai/generative-ai/docs/provisioned-throughput/error-code-429",
     ],
   };
-  // Only the concept is visible on entry. All views share one DOM so switching
-  // back to a definition keeps the reader's work, simulator settings and quiz.
+  // Frames 5, 6 and 7 walk one worked example. Reading never awards credit.
+  const frameLabels = (route) => [
+    tr("Point de départ", "Starting point"),
+    ...Primers[route].points.map(([word]) => word),
+    tr("Vérifier mes acquis", "Check my understanding"),
+    tr("Exemple guidé", "Worked example"),
+    tr("Pratique", "Practice"),
+  ];
+  const phase = (n) => (n < 6 ? n : n === 8 ? 6 : 5);
+  const frameName = (r, n) =>
+    frameLabels(r)[phase(n)] + (phase(n) === 5 ? " · " + (n - 4) + "/3" : "");
   function render(route) {
     if (!Object.hasOwn(cases, route)) return "";
     const { title, terms, steps, prompt, answer } = cases[route];
-    const { question, points, statement } = Primers[route];
-    const source = reading[route];
-    const labels = tr(
-      ["Comprendre", "Exemple guidé", "Pratiquer"],
-      ["Understand", "Worked example", "Practice"],
+    const { points, statement } = Primers[route],
+      thread = Threads[route];
+    const source = reading[route],
+      names = frameLabels(route);
+    const T = tr;
+    const jump = (n, text, primary = false) =>
+      `<button type="button" class="${primary ? "btn" : "link"}" data-frame="${n}">${primary ? "" : I("back", 16)}${e(text)} ${primary ? I("arrow", 17) : ""}</button>`;
+    const previous = (n) => jump(n, T("Retour", "Back"));
+    const next = (i) => T("Comprendre", "Explore") + " · " + names[i];
+    return `<section class="basics trail" aria-label="${T("Étapes de la leçon", "Lesson steps")}">
+    <div class="trailHead"><div class="trailLine"><span class="over" id="trailCounter"></span>
+    <button class="link" aria-controls="trailIndex" aria-expanded="false" type="button" data-outline>${I("list", 18)} ${T("Sommaire", "Contents")}</button></div>
+    <progress id="trailMeter" value="1" max="7" aria-labelledby="trailCounter"></progress>
+    <nav id="trailIndex" aria-label="${T("Dans cette leçon", "In this lesson")}" hidden>${names.map((label, i) => `<button type="button" data-frame="${i === 6 ? 8 : i}"><span>0${i + 1}</span>${e(label)}</button>`).join("")}</nav></div>
+    <section id="lesson-part-0" class="firstRead" aria-labelledby="trailCounter">
+    <div class="threadStart" data-panel="0"><h2 tabindex="-1" id="ideaTitle">${e(thread.question)}</h2>
+    <p>${e(thread.purpose)}</p>
+    <div class="trailActions">${jump(1, T("Commencer par", "Start with") + " · " + names[1], true)}</div></div>
+    ${points
+      .map(
+        (
+          [name, meaning],
+          i,
+        ) => `<section class="trailCard" data-panel="${i + 1}" hidden>
+    <h2 tabindex="-1">${e(name)}</h2><p>${e(meaning)}</p>
+    <div class="threadNote"><b>${e(thread.question)}</b><p>${e(thread.links[i])}</p></div>
+    <div class="trailActions">${previous(i)}${jump(i + 2, i === 2 ? names[4] : next(i + 2), true)}</div>
+    </section>`,
+      )
+      .join("")}
+    <section data-panel="4" hidden><div class="over">${T("Sans note · Vrai ou faux ?", "Ungraded · True or false?")}</div><h2 tabindex="-1">${e(statement)}</h2>
+    <div class="wordChoices">${T(["Vrai", "Faux"], ["True", "False"])
+      .map(
+        (label, i) =>
+          `<button type="button" data-guess="${i === 0}" aria-pressed="false">${label}</button>`,
+      )
+      .join("")}</div>
+    <div role="status" id="wordWhy"></div>
+    <div class="trailActions">${previous(3)}${jump(5, T("Voir l’exemple guidé", "See the worked example"), true)}</div></section>
+    </section>
+    <section id="lesson-part-1" aria-labelledby="basics-title" hidden>
+      <div class="over" id="caseNumber"></div>
+      <h2 tabindex="-1" id="basics-title">${e(title)}</h2>
+      <div class="basicsBody">
+      <dl>${terms.map(([name, text]) => `<div><dt>${e(name)}</dt><dd>${e(text)}</dd></div>`).join("")}</dl>
+      <div><ol role="list">${steps.map((text, i) => `<li hidden><span aria-hidden="true">0${i + 1}</span><div>${e(text)}</div></li>`).join("")}</ol>
+       ${source ? `<a class="source" href="${e(source[1])}" target="_blank" rel="noopener noreferrer">${e(source[0])} ${I("external", 15)}</a>` : ""}</div></div>
+      <div class="trailActions">${previous(4)}${jump(6, T("Continuer", "Continue"), true)}</div>
+      <details class="otherCase" hidden><summary>${I("plus", 18)} ${T("Essayer un autre cas avec corrigé", "Try another case with a solution")}</summary>
+      <div class="basicsTry"><label for="basics-draft">${e(prompt)}</label>
+      <textarea id="basics-draft" rows="2" autocomplete="off" spellcheck="false" aria-describedby="basics-hint" placeholder="${T("Écris ton raisonnement ici…", "Write your reasoning here…")}"></textarea>
+      <small id="basics-hint">${T("Brouillon facultatif, effacé en quittant la leçon. Compare ta réponse au corrigé.", "Optional scratchpad, cleared when you leave this lesson. Compare your reasoning with the solution.")}</small>
+      <details><summary>${I("plus", 18)} ${T("Corrigé expliqué", "Explained solution")}</summary><p>${e(answer)}</p></details></div></details>
+    </section>
+    <section id="lesson-part-2" aria-labelledby="activityTitle" hidden>
+      <h2 id="activityTitle" tabindex="-1">${T("À toi de jouer", "Your turn")}</h2>
+      <p class="activityLead"></p><div class="practiceSteps"></div>
+      <div class="trailActions">${previous(7)}<button class="btn" type="button" data-practice="0">${T("Commencer l’activité", "Start the activity")} ${I("arrow", 17)}</button></div>
+    </section>
+    <div class="trailHelp"><details class="baseHelp"><summary>${I("book", 17)} ${T("Besoin de reprendre les bases ?", "Need a refresher?")} ${I("down", 15)}</summary>
+    <div class="trailRecap"><p>${e(Primers[route].question)}</p>${points.map(([name, meaning], i) => `<div><b>${e(name)}</b><p>${e(meaning)}</p>${jump(i + 1, T("Revoir", "Review") + " · " + name)}</div>`).join("")}</div></details>
+    ${ModelGuide.help()}
+    <details class="trailExtra"><summary>${I("layers", 17)} ${T("Schéma, outils et cours liés", "Diagram, tools and related lessons")} ${I("down", 15)}</summary><div class="wordFoot"></div></details>
+    </div></section>`;
+  }
+  function focusAt(el, container = el) {
+    if (
+      !el.hasAttribute("tabindex") &&
+      !el.matches("button,input,select,a,textarea")
+    )
+      el.tabIndex = -1;
+    el.focus({ preventScroll: true });
+    moveTo(container);
+  }
+  function practice(route, guide) {
+    const T = tr,
+      u = Academy.get(route);
+    const instructions = u
+      ? [
+          [
+            ".acRange input,.acRange select",
+            T(
+              "Change un réglage, par exemple « " + u.inputs[0][0] + " ».",
+              "Change one setting, such as “" + u.inputs[0][0] + "”.",
+            ),
+          ],
+          [
+            "#acData",
+            T(
+              "Lis le résultat simulé et explique ce qui a changé.",
+              "Read the simulated result and explain what changed.",
+            ),
+          ],
+          [
+            ".acCheck",
+            T(
+              "Réponds au test pour valider la leçon.",
+              "Pass the check to complete the lesson.",
+            ),
+          ],
+        ]
+      : route.startsWith("module/")
+        ? [
+            [
+              ".reading .case",
+              T(
+                "Lis la situation et propose ta solution avant de lire la piste.",
+                "Read the situation and propose a solution before opening the hint.",
+              ),
+            ],
+            [
+              "#toolChoices",
+              T(
+                "Choisis un outil et lis la justification.",
+                "Choose a tool and read the reasoning.",
+              ),
+            ],
+            [
+              "#quiz",
+              T(
+                "Réussis le test de compréhension pour valider le module.",
+                "Pass the knowledge check to complete the module.",
+              ),
+            ],
+          ]
+        : route.startsWith("cloud/")
+          ? [
+              [
+                ".flowPanel",
+                T(
+                  "Suis les étapes de la requête dans le schéma.",
+                  "Trace the request through the diagram.",
+                ),
+              ],
+              [
+                ".cloudOpts",
+                T(
+                  "Change une option et compare les résultats.",
+                  "Change a setting and compare results.",
+                ),
+              ],
+              [
+                ".caseActions",
+                T(
+                  "Résous l’incident pour valider le cas Cloud.",
+                  "Solve the incident to complete the cloud case.",
+                ),
+              ],
+            ]
+          : [0, 1, 2].map((j) => [
+              ".decision",
+              Learn.projects[+route.split("/")[1]].decisions[j][0],
+            ]);
+    const nodes = instructions.map(
+      ([s], i) => main.querySelectorAll(s)[s === ".decision" ? i : 0],
     );
-    const choice = tr("Vrai ou faux ?", "True or false?");
-    const names = [...points.map(([word]) => word), choice];
-    const target = (n, text) =>
-      `<button type="button" class="link" data-page="${n}">${n === 0 ? I("back", 16) : ""}${text}${n ? I("arrow", 17) : ""}</button>`;
-    return `<section class="basics" aria-label="${tr("Étapes de la leçon", "Lesson stages")}">
-      <nav class="lessonPages" aria-label="${tr("Dans cette leçon", "In this lesson")}">
-        ${labels.map((text, i) => `<button type="button" data-page="${i}" aria-controls="lesson-part-${i}" aria-pressed="${i === 0}">${I(["book", "layers", "lab"][i], 18)}${text}</button>`).join("")}
-      </nav>
-      <section id="lesson-part-0" class="firstRead" aria-labelledby="ideaTitle">
-        <h2 tabindex="-1" id="ideaTitle">${e(question)}</h2>
-        <div class="wordWalk">
-          <div class="wordList" role="group" aria-label="${tr("Explorer les notions", "Explore the concepts")}">
-            ${names.map((name, i) => `<button type="button" data-word="${i}" aria-pressed="${i === 0}" aria-controls="word-${i}"><span aria-hidden="true">${i === 3 ? "?" : "0" + (i + 1)}</span>${e(name)}${I("chev", 16)}</button>`).join("")}
-          </div>
-          <div class="wordDeck">
-            ${points
-              .map(
-                (
-                  [name, meaning],
-                  i,
-                ) => `<section class="wordCard" id="word-${i}" aria-labelledby="word-title-${i}" ${i ? "hidden" : ""}>
-              <div class="over">${tr("Notion", "Concept")} ${i + 1} / 3</div>
-              <h3 id="word-title-${i}" tabindex="-1">${e(name)}</h3><p>${e(meaning)}</p>
-              <button type="button" class="btn" data-next-word="${i + 1}">${i === 2 ? tr("Tester ma compréhension", "Check my understanding") : tr("Découvrir", "Explore") + " · " + e(names[i + 1])} ${I("arrow", 17)}</button>
-            </section>`,
-              )
-              .join("")}
-            <section id="word-3" class="wordCard" aria-labelledby="word-title-3" hidden>
-              <div class="over">${tr("Sans note", "Ungraded")}</div>
-              <h3 id="word-title-3" tabindex="-1">${choice}</h3>
-              <p>${e(statement)}</p>
-              <div class="wordChoices">${tr(["Vrai", "Faux"], ["True", "False"])
-                .map(
-                  (label, i) =>
-                    `<button type="button" data-guess="${i === 0}" aria-pressed="false">${label}</button>`,
-                )
-                .join("")}</div>
-              <p role="status" id="wordWhy"></p>
-              ${target(1, tr("Voir l’exemple guidé", "See the worked example"))}
-            </section>
-          </div>
-        </div>
-        <div class="wordFoot">${target(1, tr("Passer à l’exemple", "Go to the example"))}</div>
-      </section>
-      <section id="lesson-part-1" aria-labelledby="basics-title" hidden>
-        <h2 tabindex="-1" id="basics-title">${e(title)}</h2>
-        <div class="basicsBody">
-          <dl>${terms.map(([name, text]) => `<div><dt>${e(name)}</dt><dd>${e(text)}</dd></div>`).join("")}</dl>
-          <div><h3>${tr("Le raisonnement pas à pas", "Step by step")}</h3>
-            <ol role="list">${steps.map((text, i) => `<li><span aria-hidden="true">0${i + 1}</span><div>${e(text)}</div></li>`).join("")}</ol>
-            ${source ? `<a class="source" href="${e(source[1])}" target="_blank" rel="noopener noreferrer">${e(source[0])} ${I("external", 15)}</a>` : ""}
-          </div>
-        </div>
-        <details class="otherCase"><summary>${I("plus", 18)} ${tr("Essayer un autre cas avec corrigé", "Try another case with a solution")}</summary>
-          <div class="basicsTry">
-            <label for="basics-draft">${e(prompt)}</label>
-            <textarea id="basics-draft" rows="2" autocomplete="off" spellcheck="false" aria-describedby="basics-hint" placeholder="${tr("Écris ton raisonnement ici…", "Write your reasoning here…")}"></textarea>
-            <small id="basics-hint">${tr("Brouillon facultatif, effacé en quittant la leçon. Compare ta réponse au corrigé.", "Optional scratchpad, cleared when you leave this lesson. Compare your reasoning with the solution.")}</small>
-            <details><summary>${I("plus", 18)} ${tr("Corrigé expliqué", "Explained solution")}</summary><p>${e(answer)}</p></details>
-          </div>
-        </details>
-        <div class="wordFoot">${target(0, tr("Revoir les notions", "Review concepts"))}${target(2, tr("Passer à la pratique", "Start practicing"))}</div>
-      </section>
-      <section id="lesson-part-2" aria-labelledby="activityTitle" hidden>
-        <h2 tabindex="-1" id="activityTitle">${tr("À toi de jouer", "Your turn")}</h2>
-        <p class="activityLead"></p>
-      </section>
-    </section>`;
+    const task = main.querySelector(".reading .case p:last-child");
+    if (task) {
+      const details = document.createElement("details");
+      details.className = "practiceHint";
+      details.innerHTML = `<summary>${T("Voir une piste de résolution", "Reveal a possible approach")}</summary>`;
+      task.before(details);
+      details.append(task);
+    }
+    guide.querySelector(".practiceSteps").innerHTML = instructions
+      .map(
+        ([, text], i) =>
+          `<button type="button" data-practice="${i}"><span>0${i + 1}</span>${e(text)} ${I("chev", 16)}</button>`,
+      )
+      .join("");
+    const targets = nodes.map(
+      (n) => n.closest(".acControls,.acGraph,.panel") || n,
+    );
+    function go(i) {
+      const section = targets[i];
+      const target = section.querySelector("h2,legend,h3") || section;
+      focusAt(target, section);
+    }
+    if (u && main.querySelector("#acQuiz").disabled) {
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "link";
+      retry.innerHTML =
+        I("back", 16) + T("Retour aux réglages", "Back to the controls");
+      retry.onclick = () => focusAt(nodes[0], targets[0]);
+      main.querySelector("#acTask").append(retry);
+    }
+    guide
+      .querySelectorAll("[data-practice]")
+      .forEach((b) => (b.onclick = () => go(+b.dataset.practice)));
+    // Keep the next action near the task, even on a narrow phone.
+    targets.slice(0, 2).forEach((section, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "link practiceNext";
+      b.innerHTML =
+        (u
+          ? i
+            ? T("Passer au test", "Take the check")
+            : T("Observer le résultat", "Read the result")
+          : T("Suite", "Next") +
+            " · " +
+            (i ? T("Dernière étape", "Final step") : T("Étape 2", "Step 2"))) +
+        I("arrow", 16);
+      b.onclick = () => go(i + 1);
+      const act = section.querySelector(".acChoices,.caseActions");
+      if (section.matches(".decision")) section.lastElementChild.before(b);
+      else if (act) act.after(b);
+      else section.append(b);
+    });
+    targets.forEach((section) => section.classList.add("practiceTarget"));
   }
   function mount(route) {
     if (!Object.hasOwn(cases, route)) return;
-    const hero = main.querySelector(".acIntro, .modHero, .cloudHero, .intro");
-    const lead = hero.querySelector("p");
-    const primer = Primers[route];
-    // Preserve the existing case brief for the practical stage only.
+    const hero = main.querySelector(".acIntro,.modHero,.cloudHero,.intro");
+    const lead = hero.querySelector("p"),
+      primer = Primers[route],
+      T = tr;
     const activity = [];
-    for (
-      let node = hero.nextElementSibling;
-      node;
-      node = node.nextElementSibling
-    ) {
-      node.classList.add("practiceOnly");
-      node.hidden = true;
-      activity.push(node);
+    for (let n = hero.nextElementSibling; n; n = n.nextElementSibling) {
+      n.classList.add("practiceOnly");
+      n.hidden = true;
+      activity.push(n);
     }
     hero.insertAdjacentHTML("afterend", render(route));
-    const guide = hero.nextElementSibling;
-    guide.querySelector(".activityLead").textContent = lead.textContent;
+    const guide = hero.nextElementSibling,
+      one = (s) => guide.querySelector(s),
+      many = (s) => guide.querySelectorAll(s);
+    one(".activityLead").textContent = lead.textContent;
     lead.textContent = primer.lead;
-    const cards = Array.from(guide.querySelectorAll(".wordCard"));
-    const words = guide.querySelectorAll("[data-word]");
-    const pages = guide.querySelectorAll(":scope > section");
-    const bar = guide.querySelector(".lessonPages");
-    const controls = bar.querySelectorAll("button");
-    const foot = guide.querySelector(".firstRead .wordFoot");
-    // Make the technical glossary available before any activity, without
-    // opening its embedded examples on entry.
-    const glossary = main.querySelector(".reading .acc");
+    const foot = one(".wordFoot"),
+      glossary = main.querySelector(".reading .acc");
     if (glossary) {
-      const label = main.querySelector(".reading .smH");
-      const more = document.createElement("details");
+      const label = main.querySelector(".reading .smH"),
+        more = document.createElement("details");
       more.className = "wordMore";
-      more.innerHTML = `<summary>${I("library", 17)} ${e(label.textContent)}${I("down", 16)}</summary>`;
+      more.innerHTML = `<summary>${I("library", 17)} ${e(label.textContent)} ${I("down", 16)}</summary>`;
       glossary.querySelectorAll("details").forEach((d) => (d.open = false));
       more.append(glossary);
       label.remove();
       foot.prepend(more);
     }
+    const previous = Mechanisms[route].requires;
+    if (previous.length)
+      one(".trailRecap").insertAdjacentHTML(
+        "beforebegin",
+        `<div class="shortRecap"><b>${T("Ce qui te sert ici", "What you need here")}</b>${previous.map((r) => `<article><strong>${e(Learn.title(Learn.keyOf(r)))}</strong><p>${e(Primers[r].lead)}</p><a class="link" href="#${r}">${T("Revoir", "Review")} · ${e(Learn.title(Learn.keyOf(r)))} ${I("arrow", 16)}</a></article>`).join("")}</div>`,
+      );
     Architecture.lesson(route);
-    const focus = (el, top) => {
-      el.focus({ preventScroll: true });
-      const box = top.getBoundingClientRect();
-      if (box.top < 0 || box.bottom > window.innerHeight) moveTo(top);
-    };
-    function showPage(index) {
-      pages.forEach((section, j) => (section.hidden = j !== index));
-      controls.forEach((button, j) =>
-        button.setAttribute("aria-pressed", j === index),
-      );
-      activity.forEach((node) => (node.hidden = index !== 2));
-      focus(pages[index].querySelector("h2"), guide);
+    if (route === "debutant/0") TicketDemo.mount(guide);
+    ModelGuide.bind(guide);
+    practice(route, guide);
+    const outline = one("#trailIndex"),
+      trigger = one("[data-outline]");
+    function toggle(open) {
+      outline.hidden = !open;
+      trigger.setAttribute("aria-expanded", open);
     }
-    function showWord(index) {
-      words.forEach((button, j) =>
-        button.setAttribute("aria-pressed", j === index),
+    trigger.onclick = () => toggle(outline.hidden);
+    guide.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && !outline.hidden) {
+        toggle(false);
+        trigger.focus();
+      }
+    });
+    if (state.mapGoal && Architecture.ordered(state.mapGoal).includes(route)) {
+      one(".trailHead").insertAdjacentHTML(
+        "afterbegin",
+        `<a class="trailGoal" href="#carte/${state.mapGoal}">${I("flow", 16)} ${T("Mon objectif", "My goal")} · ${e(Learn.title(Learn.keyOf(state.mapGoal)))}</a>`,
       );
-      cards.forEach((card, j) => (card.hidden = j !== index));
-      foot.querySelector("[data-page]").hidden = index === 3;
-      focus(cards[index].querySelector("h3"), cards[index]);
+    }
+    const saved = state.reading?.[route];
+    const resume =
+      Number.isInteger(saved) &&
+      saved > 0 &&
+      saved <= 8 &&
+      !Learn.done(Learn.keyOf(route));
+    if (resume) {
+      const start = one(".threadStart .trailActions button");
+      start.className = "link";
+      start.textContent = T("Recommencer", "Start over");
+      start.insertAdjacentHTML(
+        "beforebegin",
+        `<button class="btn" type="button" data-frame="${saved}">${T("Reprendre", "Resume")} · ${e(frameName(route, saved))} ${I("arrow", 17)}</button>`,
+      );
+    }
+    function show(n, initial = false) {
+      const step = phase(n);
+      toggle(false);
+      if (!initial) {
+        const actions = one(".threadStart .trailActions"),
+          restart = actions.querySelector(".link");
+        if (restart) {
+          actions.querySelector(".btn").remove();
+          restart.className = "btn";
+          restart.innerHTML =
+            T("Commencer par", "Start with") +
+            " · " +
+            e(primer.points[0][0]) +
+            I("arrow", 17);
+        }
+        state.reading ??= {};
+        if (n) state.reading[route] = n;
+        else delete state.reading[route];
+        save();
+        many(".trailHelp details").forEach((d) => (d.open = false));
+      }
+      one("#trailCounter").textContent =
+        T("Étape ", "Step ") + (step + 1) + " / 7";
+      one("#trailMeter").value = step + 1;
+      many("#trailIndex button").forEach((b, j) => {
+        if (j === step) b.setAttribute("aria-current", "step");
+        else b.removeAttribute("aria-current");
+      });
+      many("[data-panel]").forEach((p) => (p.hidden = +p.dataset.panel !== n));
+      one(".firstRead").hidden = n > 4;
+      one("#lesson-part-1").hidden = step !== 5;
+      one("#lesson-part-2").hidden = n !== 8;
+      activity.forEach((el) => (el.hidden = n !== 8));
+      if (step === 5) {
+        one("#caseNumber").textContent =
+          T("Exemple guidé", "Worked example") + " · " + (n - 4) + " / 3";
+        many(".basicsBody li").forEach((li, i) => {
+          li.hidden = i > n - 5;
+          if (i === n - 5) li.setAttribute("aria-current", "step");
+          else li.removeAttribute("aria-current");
+        });
+        const [back, next] = many("#lesson-part-1 .trailActions button");
+        back.dataset.frame = n - 1;
+        next.dataset.frame = n + 1;
+        next.innerHTML =
+          e(
+            n === 7
+              ? T("Passer à la pratique", "Start practicing")
+              : T("Suite de l’exemple", "Continue the example") +
+                  " · " +
+                  (n - 3) +
+                  "/3",
+          ) + I("arrow", 17);
+        one(".otherCase").hidden = n !== 7;
+      }
+      if (!initial) {
+        if (n === 6 || n === 7) {
+          const current = one(".basicsBody li[aria-current]");
+          current.setAttribute("aria-describedby", "caseNumber");
+          focusAt(current);
+          return;
+        }
+        const head = one(
+          n < 5
+            ? '[data-panel="' + n + '"] h2'
+            : n < 8
+              ? "#basics-title"
+              : "#activityTitle",
+        );
+        head.setAttribute(
+          "aria-describedby",
+          n < 5 ? "trailCounter" : n < 8 ? "caseNumber" : "trailCounter",
+        );
+        focusAt(head, guide);
+      }
     }
     function guess(button) {
       const correct = (button.dataset.guess === "true") === primer.truth;
-      guide
-        .querySelectorAll("[data-guess]")
-        .forEach((b) => b.setAttribute("aria-pressed", b === button));
-      const feedback = guide.querySelector("#wordWhy");
-      feedback.dataset.correct = String(correct);
+      many("[data-guess]").forEach((b) =>
+        b.setAttribute("aria-pressed", b === button),
+      );
+      const feedback = one("#wordWhy");
       const verdict = correct
-        ? tr("Bien vu ! ", "That’s right! ")
+        ? T("Bien vu ! ", "Correct! ")
         : primer.truth
-          ? tr("C’est vrai. ", "It’s true. ")
-          : tr("C’est faux. ", "It’s false. ");
+          ? T("C’est vrai. ", "It’s true. ")
+          : T("C’est faux. ", "It’s false. ");
+      feedback.dataset.correct = String(correct);
       feedback.textContent = verdict + primer.why;
+      if (!correct)
+        feedback.insertAdjacentHTML(
+          "beforeend",
+          `<button type="button" class="link" data-frame="1">${I("back", 16)} ${T("Reprendre les trois notions", "Review the three concepts")}</button>`,
+        );
     }
     guide.addEventListener("click", (ev) => {
-      const btn = ev.target.closest("button");
-      if (!btn) return;
-      const { page, word, nextWord } = btn.dataset;
-      if (page !== undefined) showPage(+page);
-      else if (word !== undefined || nextWord !== undefined)
-        showWord(+(word ?? nextWord));
-      else if (btn.hasAttribute("data-guess")) guess(btn);
+      const b = ev.target.closest("button");
+      if (!b) return;
+      if (b.hasAttribute("data-frame")) show(+b.dataset.frame);
+      else if (b.hasAttribute("data-guess")) guess(b);
     });
+    show(0, true);
   }
   function keywords(route) {
     if (!Object.hasOwn(cases, route)) return "";
-    const { title, terms } = cases[route];
-    const { lead, question, points } = Primers[route];
-    return [title, ...terms.flat(), lead, question, ...points.flat()].join(" ");
+    const { title, terms } = cases[route],
+      { lead, question, points } = Primers[route],
+      thread = Threads[route];
+    return [
+      title,
+      ...terms.flat(),
+      lead,
+      question,
+      ...points.flat(),
+      thread.question,
+      thread.purpose,
+      ...thread.links,
+    ].join(" ");
   }
-  return { render, mount, keywords };
+  return { render, mount, keywords, frameName };
 })();

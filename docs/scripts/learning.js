@@ -324,6 +324,13 @@ const Learn = (() => {
     };
   }
   function restore(stored) {
+    state.reading = {};
+    for (const k of allKeys) {
+      const r = route(k),
+        n = stored.reading?.[r];
+      if (Number.isInteger(n) && n >= 1 && n <= 8) state.reading[r] = n;
+    }
+    state.mapGoal = keyOf(stored.mapGoal) !== undefined ? stored.mapGoal : null;
     state.toolPass = Toolkit.items
       .map((t) => t.id)
       .filter(
@@ -375,7 +382,18 @@ const Learn = (() => {
   function more() {
     return `<nav class="studyLinks" aria-label="${T("Explorer Atlas", "Explore Atlas")}"><a href="#paths">${I("flow", 18)}${pathName}</a><a href="#carte">${I("layers", 17)}${Architecture.title}</a><a href="#studio">${I("code", 17)}${Studio.title}</a><a href="#systems">${I("layers", 18)}${Connections.title} · 6</a><a href="#tools">${I("layers", 18)}${Toolkit.title} · ${Toolkit.items.length}</a><a href="#films">${I("play", 15)}${filmsName} · 12</a></nav>`;
   }
+  function goalNext(current) {
+    if (!state.mapGoal || !current) return "";
+    const order = Architecture.ordered(state.mapGoal);
+    if (!order.includes(current)) return "";
+    const to = order.find((r) => !done(keyOf(r)) && r !== current);
+    if (!to)
+      return `<a class="btn" href="#carte/${state.mapGoal}">${T("Bilan de mon objectif", "Review my goal")} ${I("arrow", 16)}</a>`;
+    return `<a class="btn" href="#${to}">${T("Suite", "Next")} · ${e(title(keyOf(to)))} ${I("arrow", 16)}</a>`;
+  }
   function forward() {
+    const mapped = goalNext(location.hash.slice(1));
+    if (mapped) return mapped;
     const { target } = stats();
     return `<a class="btn" href="#${next()}">${target === undefined ? T("Préparer un entretien", "Interview practice") : title(target)} ${I("arrow", 17)}</a>`;
   }
@@ -922,6 +940,8 @@ ${full ? "" : more()}</section>`;
     main.addEventListener("change", (ev) => {
       if (ev.target.id !== "track") return;
       state.track = +ev.target.value;
+      state.mapGoal = null;
+      main.querySelector("[data-active-goal]")?.remove();
       state.current = null;
       save();
       const home = !location.hash.startsWith("#paths");
@@ -957,6 +977,7 @@ ${full ? "" : more()}</section>`;
     const level = Academy.view(p, n);
     if (level) return level;
     if (p === "carte") return Architecture.mapView();
+    if (p === "modeles") return ModelGuide.view();
     if (p === "studio") return Studio.view(n);
     if (p === "systems") return Connections.view(n);
     if (p === "tools") return Toolkit.view(n);
@@ -1243,7 +1264,11 @@ ${full ? "" : more()}</section>`;
     const path = p + "/" + n,
       k = keyOf(path);
     if (k !== undefined) {
-      if (!done(k) && plans[state.track][2].flat().includes(k))
+      if (
+        !done(k) &&
+        (plans[state.track][2].flat().includes(k) ||
+          (state.mapGoal && Architecture.ordered(state.mapGoal).includes(path)))
+      )
         state.current = path;
       if (!state.seen.includes(path)) state.seen.push(path);
       save();
@@ -1264,7 +1289,8 @@ ${full ? "" : more()}</section>`;
         .querySelector(".intro")
         ?.insertAdjacentHTML(
           "afterend",
-          `<section class="panel gap"><div class="over">${T("17 décembre 2026","December 17, 2026")}</div><h2>${T("Les notions en réseau","Connecting the concepts")}</h2><p>${T("Construis ton parcours à partir d’un objectif. Retrouve les prérequis, suis les échanges dans 53 schémas et vérifie tes choix avec 21 diagnostics. Le cours LiteLLM propose six chapitres et cinq scénarios de routage.", "Build a path from a learning goal. Revisit prerequisites, trace exchanges in 53 diagrams and test your decisions with 21 diagnostics. The LiteLLM course offers six chapters and five routing scenarios.")}</p><div class="studyLinks"><a href="#carte">${Architecture.title}</a><a href="#tools/litellm">LiteLLM</a><a href="#tools">${Toolkit.title}</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Comprendre avant de pratiquer", "Concepts before examples")}</h2><p>${T("Les 32 leçons présentent trois notions, une à la fois. Essaie le vrai ou faux pour vérifier ce que tu as compris. Tu peux te tromper et réessayer sans effet sur ta progression. Ouvre ensuite l’exemple guidé ou passe directement à la pratique.", "Each of the 32 lessons introduces three concepts, one at a time. Try the true-or-false question and read the explanation. You can try again without affecting your progress. Then open the worked example or jump straight to practice.")}</p><div class="studyLinks"><a href="#debutant/3">${T("Comprendre une erreur", "Understand a mistake")}</a><a href="#module/4">Deep learning</a><a href="#expert/1">KV cache</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Des premiers pas à la production", "From first steps to production")}</h2><p>${T("Neuf leçons pour débuter et huit pour approfondir. Explore CUDA, la mémoire GPU et le batching, compare deux réglages dans chaque schéma et reproduis les cas Cloud avec Terraform. Les douze films ont une nouvelle narration bilingue.", "Nine beginner lessons and eight advanced production lessons. Explore CUDA, GPU memory and batching, compare settings in every diagram and reproduce the cloud calculations in Terraform. All twelve films have new bilingual narration.")}</p><div class="studyLinks"><a href="#orientation">${T("Trouver mon niveau", "Find my starting point")}</a><a href="#debutant">${T("Débutant", "Beginner")}</a><a href="#expert">Expert</a><a href="#cloud">Cloud</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Six architectures et douze films commentés", "Six architectures and twelve narrated films")}</h2><p>${T("Suis une requête entre les outils, examine les captures documentées et teste les cas limites en Python.", "Follow a request across tools, explore documented interfaces and test edge cases in Python.")}</p>${more()}</section>`,
+          `<section class="panel gap"><div class="over">${T("17 décembre 2026", "December 17, 2026")}</div><h2>${T("Un fil conducteur pour chaque leçon", "One question to guide each lesson")}</h2><p>${T("Suis une situation en sept étapes dans chacune des 32 leçons. Ouvre le schéma à la notion en cours ou reviens à la dernière étape lue dans ce navigateur. Les 21 fiches outils proposent aussi une découverte guidée.", "Work through a single scenario in seven stages in each of the 32 lessons. Jump to the matching diagram component or resume an unfinished lesson in this browser. All 21 tool courses also include a guided introduction.")}</p><div class="act"><a class="link" href="#debutant/0">${T("Comment un modèle apprend-il ?", "How does a model learn?")}</a><a class="link" href="#modeles">${ModelGuide.title}</a></div></section>
+          <section class="panel gap"><div class="over">${T("17 décembre 2026", "December 17, 2026")}</div><h2>${T("Les notions en réseau", "Connecting the concepts")}</h2><p>${T("Construis ton parcours à partir d’un objectif. Retrouve les prérequis, suis les échanges dans 53 schémas et vérifie tes choix avec 21 diagnostics. Le cours LiteLLM propose six chapitres et cinq scénarios de routage.", "Build a path from a learning goal. Revisit prerequisites, trace exchanges in 53 diagrams and test your decisions with 21 diagnostics. The LiteLLM course offers six chapters and five routing scenarios.")}</p><div class="studyLinks"><a href="#carte">${Architecture.title}</a><a href="#tools/litellm">LiteLLM</a><a href="#tools">${Toolkit.title}</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Comprendre avant de pratiquer", "Concepts before examples")}</h2><p>${T("Les 32 leçons présentent trois notions, une à la fois. Essaie le vrai ou faux pour vérifier ce que tu as compris. Tu peux te tromper et réessayer sans effet sur ta progression. Ouvre ensuite l’exemple guidé ou passe directement à la pratique.", "Each of the 32 lessons introduces three concepts, one at a time. Try the true-or-false question and read the explanation. You can try again without affecting your progress. Then open the worked example or jump straight to practice.")}</p><div class="studyLinks"><a href="#debutant/3">${T("Comprendre une erreur", "Understand a mistake")}</a><a href="#module/4">Deep learning</a><a href="#expert/1">KV cache</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Des premiers pas à la production", "From first steps to production")}</h2><p>${T("Neuf leçons pour débuter et huit pour approfondir. Explore CUDA, la mémoire GPU et le batching, compare deux réglages dans chaque schéma et reproduis les cas Cloud avec Terraform. Les douze films ont une nouvelle narration bilingue.", "Nine beginner lessons and eight advanced production lessons. Explore CUDA, GPU memory and batching, compare settings in every diagram and reproduce the cloud calculations in Terraform. All twelve films have new bilingual narration.")}</p><div class="studyLinks"><a href="#orientation">${T("Trouver mon niveau", "Find my starting point")}</a><a href="#debutant">${T("Débutant", "Beginner")}</a><a href="#expert">Expert</a><a href="#cloud">Cloud</a></div></section><section class="panel gap"><div class="over">${T("16 décembre 2026", "December 16, 2026")}</div><h2>${T("Six architectures et douze films commentés", "Six architectures and twelve narrated films")}</h2><p>${T("Suis une requête entre les outils, examine les captures documentées et teste les cas limites en Python.", "Follow a request across tools, explore documented interfaces and test edge cases in Python.")}</p>${more()}</section>`,
         );
     if (["schemas", "cloud"].includes(p) && !head)
       main.insertAdjacentHTML("beforeend", more());
@@ -1276,6 +1302,12 @@ ${full ? "" : more()}</section>`;
         "Atlas",
         "carte",
         "prérequis prerequisites progression",
+      ],
+      [
+        ModelGuide.title,
+        "Atlas",
+        "modeles",
+        "modèles models régression classification clustering types familles de modèles supervised neural networks embeddings reranker",
       ],
       [pathName, "Atlas", "paths", plans.map((v) => v[0]).join(" ")],
       [Toolkit.title, "Atlas", "tools", ""],
@@ -1319,6 +1351,7 @@ ${full ? "" : more()}</section>`;
     refresh,
     search,
     forward,
+    goalNext,
     next,
     title,
   };

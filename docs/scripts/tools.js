@@ -568,9 +568,9 @@ const Toolkit = (() => {
     "litellm",
     2,
     [
-      "LiteLLM fournit un SDK Python et une AI Gateway. Une gateway est un service intermédiaire qui reçoit une demande, vérifie qui peut appeler quel modèle et choisit où la transmettre.",
+      "LiteLLM aide une application à appeler des modèles de plusieurs fournisseurs. Le SDK est une bibliothèque intégrée au code Python. L’AI Gateway est un service intermédiaire que plusieurs applications peuvent partager pour contrôler les accès et choisir où envoyer les demandes.",
       "Partager des modèles entre une application de support et un service de résumé sans distribuer les clés fournisseur.",
-      "Le support envoie son alias et une virtual key. Un lot de résumés vient de saturer sa propre limite. Les équipes disposent de plafonds distincts.",
+      "Le support envoie un nom logique de modèle (alias) et une clé d’accès délivrée par la gateway (virtual key). Un lot de résumés vient de saturer sa propre limite. Les équipes disposent de plafonds distincts.",
       "Le proxy contrôle la clé du support et son budget. Le Router choisit une cible autorisée. En cas de panne, l’application vérifie si une reprise compatible tient dans le délai.",
       "Compare les tentatives fournisseur aux demandes métier. Une erreur de quota du lot ne doit pas consommer la limite du support. Une saturation du fournisseur partagé peut encore les affecter tous deux.",
       "Une interface commune facilite les changements de fournisseur et la répartition des coûts. Une application isolée peut démarrer avec le SDK seul.",
@@ -578,9 +578,9 @@ const Toolkit = (() => {
       "Teste cible indisponible, clé révoquée, quota local, bascule interdite et flux interrompu. Observe les tentatives, les réponses utiles et leur coût.",
     ],
     [
-      "LiteLLM provides a Python SDK and an AI Gateway. A gateway sits between clients and models, checks who may call which model and selects a destination.",
+      "LiteLLM helps applications call models from different providers. The SDK is a library you use inside Python code. The AI Gateway is a shared service that can control access and decide where to send requests.",
       "Share models across a support application and a summarization service without distributing provider credentials.",
-      "Support sends a model alias and virtual key. A batch job just hit its own limit. The teams have separate caps.",
+      "Support sends a logical model name (alias) and an access key issued by the gateway (virtual key). A batch job just hit its own limit. The teams have separate caps.",
       "The proxy checks the support key and budget. The Router selects a permitted deployment. On failure the app checks whether a compatible recovery fits the remaining time.",
       "Compare provider attempts with business requests. The batch limit should not consume the support allowance. Saturation at a shared provider can still affect both.",
       "A common interface simplifies switching providers and attributing costs. A single application can start with the SDK alone.",
