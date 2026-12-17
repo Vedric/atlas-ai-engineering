@@ -1,0 +1,376 @@
+/* Continuous reading with margin notes on wide screens. */
+.trail .firstRead {
+  container-type: inline-size;
+}
+.readTools,
+.pickDecision {
+  display: flex;
+  align-items: center;
+  gap: 6px 20px;
+  flex-wrap: wrap;
+}
+.readTools {
+  border-top: 1px solid var(--line);
+  margin-block: 0 12px;
+  padding-top: 8px;
+  font-size: 0.94rem;
+}
+.readTools strong {
+  margin-inline-end: auto;
+  color: var(--dim);
+  font-size: 0.91rem;
+}
+.trail .firstRead .link {
+  display: inline-flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 7px;
+  color: var(--foam);
+  text-align: start;
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 7px 0;
+}
+.trail .caseLead {
+  max-width: 70ch;
+  line-height: 1.65;
+  color: var(--dim);
+  margin: 18px 0 0;
+}
+.trail .trailCard {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin-top: clamp(23px, 3vw, 40px);
+  padding: clamp(22px, 3vw, 38px) 0 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 12px;
+}
+.trail .trailCard h3 {
+  color: var(--ink);
+  font:
+    700 clamp(1.48rem, 3vw, 2rem)/1.2 DM,
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin-bottom: 16px;
+  text-wrap: pretty;
+  scroll-margin-top: 16px;
+}
+.trail .trailCard h3 span,
+.mathRecall summary small {
+  display: block;
+  text-transform: uppercase;
+  font:
+    700 0.77rem/1.45 DM,
+    sans-serif;
+  letter-spacing: 0.11em;
+  color: var(--spice);
+  margin-bottom: 7px;
+}
+.chapterLayout {
+  display: grid;
+  align-items: start;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.chapterText,
+.appliedStep,
+.decisionCheck,
+.mathRecall {
+  max-width: 74ch;
+  min-width: 0;
+}
+.chapterText h4,
+.decisionCheck h3 {
+  font:
+    700 clamp(1.14rem, 2vw, 1.35rem)/1.36 DM,
+    sans-serif;
+  text-wrap: pretty;
+  color: var(--ink);
+  margin: 26px 0 12px;
+}
+.trail .chapterText > p,
+.trail .appliedStep p,
+.trail .mathRecall p,
+.trail .decisionCheck p {
+  font:
+    400 clamp(1rem, 1.28vw, 1.1rem)/1.7 DM,
+    sans-serif;
+  margin: 0;
+  color: var(--ink);
+  max-width: unset;
+}
+.trail .chapterText > p + p,
+.trail .appliedStep p + p,
+.trail .mathRecall p + p {
+  margin-top: 12px;
+}
+.chapterSide {
+  min-width: 0;
+  border-inline-start: 2px solid var(--rule);
+  padding-inline-start: 18px;
+}
+.chapterSide > div + div {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.trail .chapterSide p {
+  font:
+    400 0.96rem/1.6 DM,
+    sans-serif;
+  color: var(--dim);
+  margin: 6px 0 0;
+}
+.chapterSide strong,
+.chapterSide a {
+  color: var(--foam);
+  font-weight: 700;
+}
+.chapterSide a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.3;
+  min-height: 44px;
+}
+.chapterSide a:hover {
+  text-decoration: underline;
+}
+.chapterSide img {
+  background: white;
+  object-fit: contain;
+  flex: none;
+  border-radius: 8px;
+  padding: 4px;
+}
+.chapterSide svg {
+  flex: none;
+}
+.appliedStep {
+  border-inline-start: 3px solid var(--foam);
+  padding: 3px 0 3px clamp(13px, 2vw, 23px);
+  margin-top: 25px;
+}
+.appliedStep > strong {
+  display: block;
+  color: var(--foam);
+  margin-top: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.trail .mathRecall,
+.decisionCheck {
+  margin-top: 24px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.trail .mathRecall summary {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(8px, 2vw, 18px);
+  list-style: none;
+  padding: clamp(13px, 2vw, 20px);
+  cursor: pointer;
+  font:
+    700 1.03rem/1.4 DM,
+    sans-serif;
+}
+.mathRecall summary::-webkit-details-marker {
+  display: none;
+}
+.mathRecall summary > span:first-child {
+  background: var(--sand);
+  color: var(--spice);
+  border-radius: 50%;
+  font:
+    400 1.55rem/1.7 FR,
+    serif;
+  text-align: center;
+  width: 1.7em;
+}
+.mathRecall summary small {
+  margin-bottom: 3px;
+  letter-spacing: 0.07em;
+  font-size: 0.73rem;
+}
+.mathRecall[open] summary svg {
+  transform: rotate(180deg);
+}
+.equation {
+  overflow-x: auto;
+  background: var(--lift);
+  color: var(--foam);
+  padding: 22px 4px;
+  font-size: clamp(1.08rem, 3.8cqi, 1.55rem);
+  text-align: center;
+  line-height: normal;
+}
+.equation math {
+  font-family: math, "Cambria Math", "STIX Two Math", serif;
+  min-width: max-content;
+  margin: auto;
+}
+.trail .mathRecall p {
+  margin: 16px clamp(14px, 2.4vw, 25px) 0;
+}
+.trail .mathRecall p:last-child {
+  margin-bottom: 20px;
+}
+.mathRecall p strong {
+  color: var(--foam);
+  display: block;
+}
+.trail .chapterNext {
+  margin-top: 10px;
+}
+.decisionCheck {
+  background: var(--lift);
+  padding: clamp(14px, 2.5vw, 25px);
+  margin-bottom: 20px;
+}
+.decisionCheck h3 {
+  margin-top: 8px;
+}
+.pickDecision {
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.pickDecision button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  min-height: 46px;
+  font-weight: 700;
+  padding: 10px 16px;
+  line-height: 1.4;
+  border-radius: 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.pickDecision button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--foam);
+  color: var(--foam);
+  background: var(--seaGlass);
+}
+.trail .decisionCheck p:not(:empty) {
+  margin: 16px 0 8px;
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid var(--foam);
+}
+.decisionCheck #decisionResult[data-correct="false"] {
+  border-color: var(--spice);
+}
+@container (min-width: 50rem) {
+  .chapterLayout {
+    grid-template-columns: minmax(0, 2.45fr) minmax(0, 1fr);
+    gap: clamp(26px, 4cqi, 54px);
+  }
+}
+@container (max-width: 27rem) {
+  .readTools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .readTools strong {
+    margin: 6px 0;
+  }
+  .pickDecision button {
+    width: 100%;
+  }
+  .mathRecall summary > span:first-child {
+    display: none;
+  }
+  .trail .mathRecall summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mathRecall[open] .equation,
+  .decisionCheck p:not(:empty) {
+    animation: showReason 0.23s ease-out;
+  }
+  @keyframes showReason {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+.lessonCode {
+  max-width: 74ch;
+  overflow-wrap: anywhere;
+  margin: 16px 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 4px clamp(12px, 2vw, 22px);
+}
+.lessonCode > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  font-weight: 700;
+  color: var(--foam);
+  cursor: pointer;
+  list-style: none;
+}
+.lessonCode > summary::-webkit-details-marker {
+  display: none;
+}
+.lessonCode > summary svg:last-child {
+  margin-inline-start: auto;
+}
+.lessonCode[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.lessonCode pre {
+  background: #102436;
+  color: #f1f8fd;
+  border-radius: 10px;
+  padding: 16px;
+  font: 15px/1.6 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  max-width: 100%;
+}
+.lessonCode pre code {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  white-space: inherit;
+}
+.trail .lessonCode .btn {
+  margin-bottom: 15px;
+}
+.experimentSteps p {
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  margin-block: 10px;
+}
+.experimentSteps p code {
+  color: var(--foam);
+  background: var(--seaGlass);
+  font-size: 0.97em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.experimentSteps summary {
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 10px 0;
+  color: var(--foam);
+}
