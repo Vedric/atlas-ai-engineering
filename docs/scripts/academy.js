@@ -1247,6 +1247,7 @@ const Academy = (() => {
     if (adopt)
       adopt.onclick = () => {
         state.track = 5 + i;
+        state.mapGoal = null;
         state.current = target || null;
         save();
         adopt.textContent = T("Objectif sélectionné", "Goal selected");
@@ -1337,7 +1338,10 @@ const Academy = (() => {
       j = list.indexOf(u),
       slug = slugs[i],
       passed = Learn.done(key);
-    const nav = `<div class="act">${j > 0 ? `<a href="#${slug}/${j - 1}" class="link">${I("back", 15)} ${T("Précédent", "Previous")}</a>` : ""}<a href="#${j + 1 < list.length ? slug + "/" + (j + 1) : slug}" class="btn">${j + 1 < list.length ? T("Leçon suivante", "Next lesson") : T("Bilan du parcours", "Path overview")} ${I("arrow", 16)}</a></div>`;
+    const nextGoal = Learn.goalNext(key);
+    const nav = nextGoal
+      ? `<div class="act" data-goal-end ${passed ? "" : "hidden"}>${nextGoal}</div>`
+      : `<div class="act">${j > 0 ? `<a href="#${slug}/${j - 1}" class="link">${I("back", 15)} ${T("Précédent", "Previous")}</a>` : ""}<a href="#${j + 1 < list.length ? slug + "/" + (j + 1) : slug}" class="btn">${j + 1 < list.length ? T("Leçon suivante", "Next lesson") : T("Bilan du parcours", "Path overview")} ${I("arrow", 16)}</a></div>`;
     main.innerHTML = `<article class="acLesson"><div class="row"><a href="#${slug}" class="link">${I("back")}${plans[i][0]}</a><div id="acMeter">${head(i)}</div></div>
  <div class="acIntro"><div><div class="over">${T("Leçon", "Lesson")} ${pad(j + 1)} / ${list.length}</div><h1>${u.title}</h1><p>${u.concept}</p></div><img src="${art[u.art]}" width="150" height="150" alt=""></div>
  ${experiment(u)}
@@ -1373,6 +1377,11 @@ const Academy = (() => {
             `<p class="response ${ok ? "good" : "bad"}"><strong>${ok ? T("Bonne réponse. ", "Correct. ") : T("Réessaie. ", "Try again. ")}</strong>${e(u.why)}</p>`;
           if (ok && !Learn.done(key)) {
             state.academy.push(key);
+            const end = main.querySelector("[data-goal-end]");
+            if (end) {
+              end.innerHTML = Learn.goalNext(key);
+              end.hidden = false;
+            }
             save();
             $("#acMeter").innerHTML = head(i);
             $("#acCredit").textContent = T("Leçon validée", "Lesson passed");

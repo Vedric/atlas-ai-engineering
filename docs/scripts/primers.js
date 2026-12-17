@@ -4,7 +4,7 @@ const Primers = {
     truth: false,
     ...tr(
       {
-        lead: "Pour classer un message, un programme doit décider dans quelle catégorie le ranger. On peut lui donner une règle ou lui apprendre à décider à partir de messages déjà classés.",
+        lead: "Une règle est une consigne écrite par une personne. Un modèle de machine learning apprend à produire un résultat à partir de données. Tous deux peuvent classer un message, mais qui décide des indices à utiliser ?",
         question: "Qui choisit la façon de classer ?",
         points: [
           [
@@ -25,7 +25,7 @@ const Primers = {
         why: "Il cherche des indices dans un nouveau texte. Sa capacité à réussir sur des messages inédits s’appelle la généralisation.",
       },
       {
-        lead: "To classify a message, a program must decide which category it belongs to. You can give it a rule or let it learn from messages people have already sorted.",
+        lead: "A rule is an instruction written by a person. A machine learning model learns from data to produce an output. Both can sort messages. Who decides which clues to use?",
         question: "Who decides how to classify a message?",
         points: [
           [

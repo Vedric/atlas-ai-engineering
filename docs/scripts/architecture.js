@@ -70,7 +70,15 @@ const Architecture = (() => {
         .join("")}</div></div><div id="routePlan" aria-live="polite"></div>`;
     const choice = $("#destination");
     const query = location.hash.split("/").slice(1).join("/");
-    choice.value = routes.includes(query) ? query : "module/0";
+    choice.value = routes.includes(query) ? query : state.mapGoal || "module/0";
+    // Only following a map link starts a goal. Previewing a map leaves the reader's plan alone.
+    $("#routePlan").onclick = (ev) => {
+      const a = ev.target.closest(".pathLead a,.tierGrid a");
+      if (a && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey) {
+        state.mapGoal = choice.value;
+        save();
+      }
+    };
     const plan = () => {
       const order = ordered(choice.value),
         completed = order.filter(passed).length,
@@ -255,18 +263,11 @@ const Architecture = (() => {
   }
   function lesson(r) {
     const source = Mechanisms[r],
-      host = main.querySelector(".firstRead");
+      host = main.querySelector(".trailExtra");
     if (!source || !host) return;
     const { requires, steps } = source;
     const more = next(r);
-    recall(host.querySelector(".wordWalk"), requires);
-    host.querySelectorAll(".wordCard:not(#word-3)").forEach((el, i) => {
-      const p = el.querySelector("p");
-      p.insertAdjacentHTML(
-        "afterend",
-        `<div class="mechanism"><b>${T("Comment ça fonctionne", "How it works")}</b><p>${e(steps[i].reason)}</p></div>`,
-      );
-    });
+    recall(main.querySelector(".trailRecap"), requires);
     const otherTools = Object.entries(Workbenches)
       .filter(([, w]) => w.base === r)
       .map(([id]) => id);
@@ -295,6 +296,51 @@ const Architecture = (() => {
  </div>`,
     );
     bind(steps);
+    // Each concept opens the matching component of the existing diagram.
+    const panels = main.querySelectorAll(".trailCard");
+    const diagram = host.querySelector(".openArch"),
+      box = diagram.querySelector(".archGraph");
+    const back = document.createElement("button");
+    back.className = "link";
+    back.type = "button";
+    back.hidden = true;
+    box.after(back);
+    panels.forEach((card, i) => {
+      const step = steps[i];
+      card
+        .querySelector(".threadNote")
+        .insertAdjacentHTML(
+          "afterend",
+          `<details class="mechanism"><summary>${I("plus", 16)} ${T("Comment ça fonctionne ?", "How does it work?")}</summary><p>${e(step.reason)}</p><button class="link" type="button">${I("diagram", 17)} ${T("Voir dans le schéma", "Find in the diagram")} · ${e(step.label)}</button></details>`,
+        );
+      const link = card.querySelector(".mechanism button");
+      link.onclick = () => {
+        host.open = true;
+        diagram.open = true;
+        const node = box.querySelector('[data-point="' + i + '"]');
+        node.click();
+        node.focus({ preventScroll: true });
+        moveTo(node);
+        back.hidden = false;
+        back.innerHTML =
+          I("back", 16) +
+          T("Revenir à la notion", "Back to the concept") +
+          " · " +
+          e(Primers[r].points[i][0]);
+        back.onclick = () => {
+          diagram.open = false;
+          host.open = false;
+          link.focus({ preventScroll: true });
+          moveTo(card);
+        };
+      };
+    });
+    host.addEventListener("toggle", () => {
+      if (!host.open) {
+        back.hidden = true;
+        pauseGraph?.();
+      }
+    });
   }
   const progress = () =>
     `<div class="archTitle toolsProgress"><b>${T("Diagnostics réussis", "Diagnostics passed")} · ${state.toolPass.length} / ${Toolkit.items.length}</b><progress aria-label="${Toolkit.title}" max="${Toolkit.items.length}" value="${state.toolPass.length}"></progress></div>`;
@@ -320,10 +366,13 @@ const Architecture = (() => {
    .join("")}</nav>
  <div id="unit-0" class="unit"><div class="over">${T("Les fondements", "Core concepts")}</div><h2 tabindex="-1">${T("Quel rôle joue", "What does")} ${e(t.name)}${T(" ?", " do?")}</h2>
  <p>${e(t.benefit)}</p>
+ <div class="threadNote"><b>${T("Ta mission", "Your task")}</b><p>${e(t.when)}</p></div>
+ <div class="toolIntroActions"></div><details class="toolBasics"><summary>${I("book", 16)} ${T("Reprendre les bases", "Review the basics")} ${I("down", 15)}</summary><p>${e(Primers[w.base].lead)}</p>
  <a class="link" href="#${w.base}">${I("book", 16)} ${T("Prérequis", "Prerequisite")} · ${e(label(w.base))}</a>
- ${w.steps.map((s, i) => `<article class="toolPrinciple"><div class="over">0${i + 1} · ${e(Toolkit.get(s.id).name)}</div><h3>${e(s.label)}</h3><p>${e(s.reason)}</p></article>`).join("")}
+ </details>${ModelGuide.help()}
+ <div class="toolTrail" hidden>${w.steps.map((s, i) => `<article class="toolPrinciple" hidden><div class="over">0${i + 1} · ${e(Toolkit.get(s.id).name)}</div><h3>${e(s.label)}</h3><p>${e(s.reason)}</p></article>`).join("")}
  <aside class="edgeNote"><b>${T("Quand ce choix atteint ses limites", "When this choice falls short")}</b><p>${e(t.limit)}</p></aside>
- ${lite ? GatewayLab.details() : ""}</div>
+ </div>${lite ? GatewayLab.details() : ""}</div>
  <div id="unit-1" class="unit" hidden><h2 tabindex="-1">${T("Suivre les échanges", "Follow the data")}</h2>${graph(w.steps)}${lite ? GatewayLab.diagram() : ""}<div class="interfaceSlot"></div></div>
  <div id="unit-2" class="unit" hidden><h2 tabindex="-1">${T("Du cas au code", "From case to code")}</h2><div class="caseSlot"></div>
  <article class="workCode"><h3>${T("Lire et reproduire", "Read and reproduce")}</h3><p>${e(quiz.expected)}</p>${code(w.language, w.code)}<small>${T("Extrait à tester dans ton environnement. Atlas ne lance aucun appel externe.", "Run this excerpt in your own test environment. Atlas makes no external calls.")}</small>${w.reference ? ref(w.reference, T("Référence technique", "Technical reference")) : ""}</article>${lite ? GatewayLab.exercise() : ""}</div>
@@ -334,11 +383,60 @@ const Architecture = (() => {
     const host = main.querySelector(".toolClass"),
       units = host.querySelectorAll(".unit"),
       tabs = host.querySelectorAll("[data-unit]");
-    recall(units[0].querySelector(".link"), [w.base]);
+    const start = units[0],
+      flow = start.querySelector(".toolTrail"),
+      topics = flow.querySelectorAll(".toolPrinciple"),
+      boundary = flow.querySelector(".edgeNote"),
+      introActions = start.querySelector(".toolIntroActions");
+    recall(start.querySelector(".toolBasics .link"), [w.base]);
+    ModelGuide.bind(start);
+    const open = () =>
+      `<button class="btn" type="button" data-intro>${T("Suivre le cas pas à pas", "Walk through the case")} ${I("arrow", 17)}</button>`;
+    introActions.innerHTML = open();
+    flow.insertAdjacentHTML(
+      "beforeend",
+      `<div class="trailActions"><button type="button" class="link" data-retreat>${I("back", 15)} ${T("Retour", "Back")}</button><button type="button" class="btn" data-proceed></button></div>`,
+    );
+    let at = -1;
+    const advance = flow.querySelector("[data-proceed]");
+    function teaching(point) {
+      if (point === topics.length) {
+        select(1);
+        return;
+      }
+      at = point;
+      flow.hidden = point < 0;
+      introActions.hidden = point >= 0;
+      start
+        .querySelectorAll(
+          ":scope > details.toolBasics,:scope > details.modelFold",
+        )
+        .forEach((d) => {
+          d.open = false;
+          d.hidden = point >= 0;
+        });
+      topics.forEach((v, j) => (v.hidden = j !== point));
+      boundary.hidden = point !== topics.length - 1;
+      advance.innerHTML =
+        (point === topics.length - 1
+          ? T("Voir l’architecture", "See the architecture")
+          : T("Étape suivante", "Next step") + " · " + (point + 2) + "/3") +
+        I("arrow", 17);
+      const focus =
+        point < 0
+          ? introActions.querySelector("button")
+          : topics[point].querySelector("h3");
+      focus.tabIndex = point < 0 ? 0 : -1;
+      focus.focus({ preventScroll: true });
+      moveTo(point < 0 ? host : flow);
+    }
+    start.querySelector("[data-intro]").onclick = () => teaching(0);
+    flow.querySelector("[data-retreat]").onclick = () => teaching(at - 1);
+    advance.onclick = () => teaching(at + 1);
     host.querySelector(".caseSlot").append(old);
     units[3].append(review, links);
     units.forEach((u, i) => {
-      if (i < 3)
+      if (i > 0 && i < 3)
         u.insertAdjacentHTML(
           "beforeend",
           `<button class="btn" type="button" data-advance="${i + 1}">${tabs[i + 1].textContent} ${I("arrow", 16)}</button>`,
@@ -349,6 +447,7 @@ const Architecture = (() => {
       tabs.forEach((el, j) => el.setAttribute("aria-pressed", i === j));
       if (focus) {
         if (i !== 1) pauseGraph?.();
+        if (i === 0 && at >= 0) teaching(-1);
         units[i].querySelector("h2").focus({ preventScroll: true });
         moveTo(host);
       }
@@ -398,6 +497,12 @@ const Architecture = (() => {
           "",
         )}${list(routes.filter((r) => Mechanisms[r].steps.some((s) => s.id === t.id)))}</div>${ref(t.source, T("Documentation officielle", "Official documentation"))}</section>`,
     );
+    const related = main.querySelector(".toolAfter");
+    const more = document.createElement("details");
+    more.className = "toolRelated";
+    more.innerHTML = `<summary>${I("layers", 17)} ${T("Outils associés et sources", "Related tools and sources")} ${I("down", 16)}</summary>`;
+    related.before(more);
+    more.append(related);
     select(0, false);
     bind(w.steps, t.id);
     if (lite) GatewayLab.bind();
