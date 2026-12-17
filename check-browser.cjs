@@ -3,9 +3,26 @@ const { strict: assert } = require("node:assert");
 const { once } = require("node:events");
 const { chromium, firefox, webkit } = require("playwright");
 
+// Start from a browser navigation. Firefox can detach a Playwright goto
+// during the opener-policy process change on the first isolated document.
+async function visit(page, url) {
+  if (
+    page.url() !== "about:blank" ||
+    page.context().browser().browserType().name() !== "firefox"
+  )
+    return page.goto(url);
+  await Promise.all([
+    page.waitForURL(url),
+    page.evaluate((destination) => {
+      location.assign(destination);
+    }, url),
+  ]);
+  assert.equal(page.url(), url);
+}
+
 async function checkPath(page, base, lang) {
   const go = async (route, target) => {
-    await page.goto(base + "?lang=" + lang + "#" + route);
+    await visit(page, base + "?lang=" + lang + "#" + route);
     await page.locator(target).first().waitFor();
   };
   const button = (selector) => page.locator(selector).first();
@@ -207,7 +224,7 @@ async function checkRecovery(browser, base, errors) {
     await Promise.all(
       pages.map(async (page, i) => {
         page.on("pageerror", (err) => errors.push([page.url(), err.message]));
-        await page.goto(base + "?lang=fr#" + lessons[i]);
+        await visit(page, base + "?lang=fr#" + lessons[i]);
         await page.locator(".conceptNodes").waitFor();
       }),
     );
@@ -243,7 +260,7 @@ async function checkRecovery(browser, base, errors) {
           throw new DOMException("Full", "QuotaExceededError");
         };
     }, mode);
-    await page.goto(base + "?lang=en#module/0");
+    await visit(page, base + "?lang=en#module/0");
     await page.locator('[data-concept="3"]').click();
     await page.locator(".conceptActions .btn").click();
     await page.locator(".courseSummary").waitFor();
