@@ -183,3 +183,26 @@ test("Free editors isolate runs, reject host access and escape highlighted sourc
     assert.doesNotMatch(studio.tokens(lang, "'<svg>'"), /<svg>/);
   await assert.rejects(loadEngine("bad"));
 });
+test("All lesson experiments reproduce the initial and changed results in the local Python engine", async () => {
+  const experiments = vm.runInNewContext(
+    read("scripts/chapters.js") + "; Experiments",
+    { tr: (f) => f },
+  );
+  const engine = await loadEngine("python");
+  assert.equal(Object.keys(experiments).length, 32);
+  for (const [
+    route,
+    { code, expected, before, after, result },
+  ] of Object.entries(experiments)) {
+    assert.ok(code.includes(before), route);
+    assert.notEqual(expected, result, route);
+    for (const [src, value] of [
+      [code, expected],
+      [code.replace(before, after), result],
+    ]) {
+      const r = execute(engine, src);
+      assert.equal(r.status, "done", route + " " + r.text);
+      assert.equal(r.text.trim(), value, route + " " + src);
+    }
+  }
+});
