@@ -4,6 +4,13 @@
 
 ## 2026-12-17
 
+### A guided start and deeper explanations
+
+* Added a bilingual welcome page and a three-step museum demo with two answerable questions and one missing price. The root and `#parcours` open the welcome page. The dashboard is at `#modules`. Direct lesson links still work.
+* Started each of 32 lessons with a familiar situation and explained three linked concepts. Worked examples now show intermediate results and explore how one changed assumption affects the conclusion.
+* Added everyday introductions, mechanisms and input-to-output walkthroughs to the 21 tool guides.
+* Enabled resuming an unfinished lesson outside the active path. Expanded browser checks to cover the demo, the worked examples and returning to the lesson.
+
 ### Visual lessons and optional practice
 
 * Added three selectable concepts to each of 32 bilingual lessons. Each diagram links to the corresponding stage of a technical flow. Nine lessons include a quantitative illustration.

@@ -15,13 +15,15 @@ Atlas is a French and English field guide to applied AI engineering. Its 26 modu
 | [Architecture](https://ai.atlaspath.dev/?lang=en#systems) | Six cases that follow data between tools |
 | [Expert](https://ai.atlaspath.dev/?lang=en#expert) | Eight production exercises on load, KV memory, Roofline, batching, traces, speech recognition, canaries and SLOs |
 
-Open the [interactive diagrams](https://ai.atlaspath.dev/#schemas) or [business cases](https://ai.atlaspath.dev/#terrain). The home carousel supports touch, trackpad, arrow controls and keyboard navigation. Existing links to the original nine diagrams remain valid. System motion preferences apply to transitions, diagrams and scrolling.
+Open the [interactive diagrams](https://ai.atlaspath.dev/#schemas) or [business cases](https://ai.atlaspath.dev/#terrain). The learning dashboard carousel supports touch, trackpad, arrow controls and keyboard navigation. Existing links to the original nine diagrams remain valid. System motion preferences apply to transitions, diagrams and scrolling.
 
 ## Learn with diagrams
 
+[Visit the museum](https://ai.atlaspath.dev/?lang=en#parcours) to try a guided simulation of retrieval-augmented generation. Look up opening times, find an accessible entrance, then ask for a price the documents do not give. The demo runs locally and leaves learning progress unchanged. Readers can resume an unfinished lesson or go straight to [all modules](https://ai.atlaspath.dev/?lang=en#modules).
+
 [Start with rules and models](https://ai.atlaspath.dev/?lang=en#debutant/0). Select each symbol to read its definition. Follow **Model** to see how a perceptron updates its weights, freezes them for testing and misses a change of context.
 
-The 26 modules, three cloud lessons and three projects each start with a question and a diagram of three ideas. The connections distinguish steps, alternatives and comparisons. Open **A closer look** for the constraint that changes the answer. Nine lessons include a quantitative chart, such as [memory per sequence](https://ai.atlaspath.dev/?lang=en#expert/1). Choose **Technical flow** to follow the selected concept through an architecture. Return to the same concept at any time.
+The 26 modules, three cloud lessons and three projects start with a familiar situation. A diagram connects three ideas. Each one has a definition and an explanation of how it works. Optional worked examples give three checkpoints, followed by a change in assumptions and its effect on the result. Each of the 21 tool guides connects an everyday problem to the input, processing steps, output and a check. The connections distinguish steps, alternatives and comparisons. Open **A closer look** for the constraint that changes the answer. Nine lessons include a quantitative chart, such as [memory per sequence](https://ai.atlaspath.dev/?lang=en#expert/1). Choose **Technical flow** to follow the selected concept through an architecture. Return to the same concept at any time.
 
 [Which model fits the job?](https://ai.atlaspath.dev/?lang=en#modeles) compares the same customer request across six tasks. Change the queue from five tickets to six to compare a linear model, a decision tree and a small network with fixed illustrative weights.
 
@@ -104,6 +106,8 @@ Open [localhost](http://127.0.0.1:8080/index.html) and wait for the offline stat
 | `docs/scripts/primers.js` | Bilingual concept cards, prerequisite links and ungraded checks for 32 lessons |
 | `docs/scripts/visuals.js` | Bilingual concept diagrams, quantitative charts and key takeaways |
 | `docs/scripts/pathway.js` | Bilingual lesson scenarios, model comparison and ticket perceptron |
+| `docs/scripts/welcome.js`, `docs/welcome.css` | Cover, museum tour and lesson entry styles |
+| `docs/scripts/depth.js` | Bilingual openings, reasoning, worked checkpoints, variations and tool explanations |
 | `docs/scripts/foundations.js` | Lesson stages, worked examples, practice and scratchpads |
 | `docs/scripts/academy.js` | Beginner and production lessons, entry quiz and experiments |
 | `docs/scripts/guidance.js` | Lab presets, provider CLI steps, local Terraform snippets and diagram comparison |
@@ -134,7 +138,7 @@ node --test tests/*.test.js
 python3 maintenance/test_releases.py
 ```
 
-For the optional browser checks, install Playwright locally in a clean checkout. The script starts its own server on loopback. It checks both languages, all 32 lessons and seven paths, keyboard navigation, two open tabs and storage failures. Chromium also reloads the lesson with the network disabled. Set `BROWSER_PATH` only if you need to supply an executable.
+For the optional browser checks, install Playwright locally in a clean checkout. The script starts its own server on loopback. It checks the three museum questions, both languages, the worked examples across all 32 lessons, seven paths, keyboard navigation, two open tabs and storage failures. Chromium also reloads the lesson with the network disabled. Set `BROWSER_PATH` only if you need to supply an executable.
 
 ```sh
 npm install --no-save --package-lock=false playwright@1.62.1

@@ -1,6 +1,6 @@
 # Artwork and third party credits
 
-The Greek mythology illustrations were created with OpenAI image generation. Course content and implementation were developed with AI assistance. All lab data is synthetic.
+The Greek mythology illustrations, including the [Atlas welcome illustration](docs/assets/illustrations/atlas.webp), were created with OpenAI image generation. Course content and implementation were developed with AI assistance. All lab data is synthetic.
 
 Fonts are bundled locally. The original SIL Open Font License notices are included in [the fonts folder](docs/assets/fonts).
 
