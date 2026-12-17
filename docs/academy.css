@@ -1823,29 +1823,6 @@ main .practiceOnly[hidden] {
   font-size: 0.92rem;
   gap: 8px;
 }
-.trailHead progress {
-  display: block;
-  appearance: none;
-  width: 100%;
-  height: 5px;
-  margin: 2px 0 0;
-  background: var(--lift);
-  color: var(--foam);
-  border: none;
-  border-radius: 8px;
-  overflow: hidden;
-}
-.trailHead progress::-webkit-progress-bar {
-  background: var(--lift);
-}
-.trailHead progress::-webkit-progress-value {
-  background: var(--foam);
-  border-radius: 8px;
-}
-.trailHead progress::-moz-progress-bar {
-  background: var(--foam);
-}
-#trailIndex,
 .practiceSteps {
   margin: 15px 0 0;
   display: grid;
@@ -1857,7 +1834,6 @@ main .practiceOnly[hidden] {
   overflow: visible;
   white-space: normal;
 }
-#trailIndex button,
 .practiceSteps button {
   display: flex;
   align-items: center;
@@ -1873,7 +1849,6 @@ main .practiceOnly[hidden] {
   color: var(--ink);
   white-space: normal;
 }
-#trailIndex button span,
 .practiceSteps button span {
   color: var(--foam);
   font-variant-numeric: tabular-nums;
@@ -1898,8 +1873,6 @@ main .practiceOnly[hidden] {
   color: var(--foam);
   margin-top: 5px;
 }
-#trailIndex [aria-current],
-#trailIndex button:hover,
 .practiceSteps button:hover {
   background: var(--seaGlass);
   box-shadow: inset 0 0 0 1px var(--foam);
@@ -1975,7 +1948,8 @@ main .practiceOnly[hidden] {
   border-radius: 12px;
 }
 .threadNote b,
-.modelInput b {
+.modelPlay .modelInput h2 {
+  margin-top: 0;
   display: block;
   margin-bottom: 6px;
   color: var(--foam);
@@ -2134,9 +2108,6 @@ main .practiceOnly[hidden] {
   outline: none;
 }
 @media (min-width: 851px) {
-  #trailIndex {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .trailRecap {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -2197,10 +2168,6 @@ main .practiceOnly[hidden] {
     flex: 1 1 100%;
     min-width: 0;
   }
-  .trail .threadStart .trailActions .btn {
-    width: 100%;
-    flex-basis: 100%;
-  }
   .modelPlay .wordChoices {
     display: flex;
     flex-wrap: wrap;
@@ -2218,9 +2185,6 @@ main .practiceOnly[hidden] {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .trailHead progress::-webkit-progress-value {
-    transition: width 0.24s ease;
-  }
   .trail [data-panel]:not([hidden]),
   .modelPlay .modelResult,
   .trail .basicsBody li:not([hidden]),
@@ -2322,4 +2286,396 @@ main .practiceOnly[hidden] {
 }
 .ticketDemo .weights span:not(.used) strong {
   font-weight: 400;
+}
+/* A concept map stays visible while the reader changes definitions. */
+.viewChoice,
+.exerciseLinks,
+.optionalMenu > summary {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.viewChoice {
+  border-radius: 13px;
+  background: var(--lift);
+  padding: 4px;
+  max-width: 100%;
+}
+.viewChoice button,
+.exerciseLinks button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 680;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+  padding: 8px 14px;
+}
+.viewChoice [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.viewChoice svg,
+.exerciseLinks svg {
+  flex: none;
+}
+.trailGoal {
+  margin-bottom: 14px;
+}
+.conceptOverview {
+  margin: 20px 0;
+}
+.conceptNodes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(28px, 4vw, 60px) minmax(
+      0,
+      1fr
+    ) clamp(28px, 4vw, 60px) minmax(0, 1fr);
+  align-items: stretch;
+}
+.conceptNodes.parallel {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.conceptNodes button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 9px;
+  padding: 16px 9px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  white-space: normal;
+  line-height: 1.35;
+  text-align: center;
+  min-width: 0;
+  color: var(--ink);
+}
+.conceptNodes button span {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.conceptNodes button b {
+  font-size: clamp(1rem, 1.52vw, 1.14rem);
+}
+.conceptNodes button small {
+  color: var(--dim);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.36;
+}
+.conceptNodes button svg {
+  width: 86px;
+  height: auto;
+  max-width: 100%;
+  color: var(--foam);
+  overflow: visible;
+}
+.conceptNodes .flowInk {
+  fill: var(--surface);
+  stroke: var(--spice);
+  stroke-width: 2.4;
+}
+.conceptNodes button[aria-pressed="true"] {
+  background: var(--seaGlass);
+  border-color: var(--foam);
+  box-shadow: inset 0 0 0 1px var(--foam);
+}
+.conceptNodes button[aria-pressed="true"] small {
+  color: var(--foam);
+}
+.conceptLink {
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--foam);
+}
+.trail .trailCard,
+.courseSummary {
+  border-inline-start: 3px solid var(--foam);
+  padding: 6px 0 6px clamp(13px, 1.6vw, 23px);
+}
+.trail .trailCard h3 {
+  color: var(--foam);
+  font-size: 1.14rem;
+  line-height: 1.35;
+  margin: 0 0 5px;
+}
+.trail .trailCard > p,
+.courseSummary p,
+.finePoint p,
+.exampleContext p {
+  max-width: 74ch;
+  line-height: 1.6;
+  font-size: 1.04rem;
+  overflow-wrap: anywhere;
+}
+.trail .finePoint {
+  margin-top: 8px;
+  max-width: 74ch;
+}
+.trail .mechanism > summary,
+.optionalMenu > summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+  gap: 9px;
+  font-weight: 650;
+  font-size: 0.96rem;
+  line-height: 1.45;
+}
+.optionalMenu > summary {
+  color: var(--dim);
+  padding: 10px 0;
+}
+.optionalMenu > summary small {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.optionalMenu > summary svg:last-child {
+  margin-inline-start: auto;
+}
+.optionalMenu[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.trail .mechanism > summary::-webkit-details-marker,
+.optionalMenu > summary::-webkit-details-marker {
+  display: none;
+}
+.exerciseLinks button {
+  color: var(--foam);
+  background: var(--lift);
+}
+.optionalZone {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+.optionalZone:not([hidden]) ~ .trailHelp {
+  margin-top: 6px;
+}
+.optionalMenu[open] {
+  margin-bottom: 15px;
+}
+.trail .conceptActions {
+  margin-top: 10px;
+}
+.trail .conceptActions .btn:only-child {
+  margin-inline-start: auto;
+}
+.continueLesson {
+  max-width: 100%;
+  min-width: 0;
+}
+.flowSlot .archGraph {
+  margin: 18px 0;
+}
+.flowSlot .archGraph .archLegend {
+  max-width: 80ch;
+}
+.flowSlot .archReadout,
+.flowSlot .archGraph {
+  overflow-wrap: anywhere;
+}
+.trail .courseSummary h2 {
+  margin-block: 8px;
+}
+.trail .courseSummary p {
+  margin-block: 4px;
+}
+@media (hover: hover) {
+  .conceptNodes button:hover {
+    border-color: var(--foam);
+  }
+  .viewChoice button[aria-pressed="false"]:hover,
+  .exerciseLinks button:hover {
+    background: var(--seaGlass);
+  }
+}
+@media (max-width: 700px) {
+  .conceptNodes,
+  .conceptNodes.parallel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .conceptNodes.parallel {
+    gap: 7px;
+  }
+  .conceptNodes button {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    text-align: start;
+    padding: 9px 12px;
+    min-height: 62px;
+    border-radius: 11px;
+  }
+  .conceptNodes button svg {
+    flex: none;
+    width: clamp(53px, 15vw, 75px);
+  }
+  .conceptNodes button span {
+    gap: 2px;
+  }
+  .conceptNodes button small {
+    font-size: 0.86rem;
+  }
+  .conceptLink {
+    height: 20px;
+    justify-self: start;
+    margin-left: calc(12px + clamp(53px, 15vw, 75px) / 2);
+    transform: translateX(-50%);
+  }
+  .conceptLink svg {
+    transform: rotate(90deg);
+  }
+  .conceptOverview {
+    margin: 14px 0;
+  }
+  .trail .viewChoice {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    width: 100%;
+    gap: 3px;
+  }
+  .viewChoice button {
+    gap: 5px;
+    padding: 7px 4px;
+    font-size: 0.93rem;
+    min-width: 0;
+  }
+  .trail .trailHead {
+    margin-bottom: 8px;
+  }
+  .trailLine .over {
+    margin-block: 5px;
+  }
+  .trail .firstRead h2,
+  .trail .flowSlot h2 {
+    font-size: 1.32rem;
+  }
+  .trail .continueLesson,
+  .continueLesson > .btn {
+    width: 100%;
+  }
+  .exerciseLinks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exerciseLinks button {
+    justify-content: space-between;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .conceptNodes button,
+  .viewChoice button {
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .conceptNodes [aria-pressed="true"] svg .flowInk {
+    animation: mapLine 0.48s ease-out;
+  }
+  .flowSlot:not([hidden]),
+  .courseSummary:not([hidden]),
+  .finePoint[open] p {
+    animation: atlasRead 0.2s ease-out both;
+  }
+  @keyframes mapLine {
+    from {
+      stroke-dasharray: 0 200;
+    }
+    to {
+      stroke-dasharray: 200 0;
+    }
+  }
+}
+
+.evidence {
+  margin: 14px 0;
+  padding: clamp(12px, 2vw, 20px);
+  background: var(--lift);
+  border-radius: 12px;
+  line-height: 1.55;
+}
+.evidence figcaption {
+  color: var(--foam);
+  font-weight: 700;
+}
+.evidence > div {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  margin-top: 12px;
+}
+.evidence b {
+  font-variant-numeric: tabular-nums;
+}
+.evidence small {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+.evidence progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: 5px;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--line);
+  accent-color: var(--foam);
+  appearance: none;
+}
+.evidence progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.evidence progress::-webkit-progress-value {
+  background: var(--foam);
+  border-radius: 20px;
+}
+.evidence progress::-moz-progress-bar {
+  background: var(--foam);
+}
+.linkedScene {
+  margin-top: 5px;
+}
+.exampleContext {
+  margin-bottom: 18px;
+}
+
+.readerHeading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Keep the diagram controls and keyboard focus clear of the main navigation. */
+body:has(main .trail) > header {
+  position: static;
+}
+html:has(main .trail) {
+  scroll-padding-top: 18px;
 }
