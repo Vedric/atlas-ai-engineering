@@ -12,6 +12,7 @@ function load(en) {
     "learning",
     "cloud",
     "primers",
+    "pathway",
     "foundations",
   ]
     .map((s) =>
@@ -22,7 +23,8 @@ function load(en) {
     )
     .join("\n");
   return vm.runInNewContext(
-    sources + ";({Primers, Foundations, Academy, Learn, course, Cloud})",
+    sources +
+      ";({Primers, Threads, ModelGuide, TicketDemo, Foundations, Academy, Learn, course, Cloud})",
     {
       AtlasMetrics: metrics,
       EN: en,
@@ -53,7 +55,7 @@ test("Each lesson, provider and project has a distinct bilingual introduction an
       titles.add(html.match(/<h2[^>]*>([^<]+)<\/h2>/)[1]);
       assert.equal((html.match(/<dt>/g) || []).length, 2, route);
       assert.equal((html.match(/<dd>/g) || []).length, 2, route);
-      assert.equal((html.match(/<li>/g) || []).length, 3, route);
+      assert.equal((html.match(/<li hidden>/g) || []).length, 3, route);
       for (const [, name] of html.matchAll(/<dt>([^<]+)<\/dt>/g))
         assert.ok(Foundations.keywords(route).includes(name), name);
       assert.match(html, /<label for="basics-draft">[^<]+\?<\/label>/, route);
@@ -139,7 +141,7 @@ test("Every route opens on an explanation with three concepts before cases or pr
       assert.doesNotMatch(JSON.stringify(intro), /[\u2013\u2014<>]/);
       assert.match(
         html,
-        /id="lesson-part-0" class="firstRead" aria-labelledby="ideaTitle">/,
+        /id="lesson-part-0" class="firstRead" aria-labelledby="trailCounter">/,
       );
       assert.match(
         html,
@@ -151,10 +153,70 @@ test("Every route opens on an explanation with three concepts before cases or pr
       );
       const start = html.split('id="lesson-part-1"')[0];
       assert.doesNotMatch(start, /<textarea|<ol |class="basicsBody"/);
-      assert.equal((start.match(/data-word="\d+"/g) || []).length, 4);
+      assert.equal((start.match(/data-panel="\d+"/g) || []).length, 5);
       assert.equal((start.match(/data-guess="/g) || []).length, 2);
       assert.equal(Foundations.keywords(route).includes(intro.lead), true);
     }
   }
   assert.equal(statements.size, 2 * routes.length);
+});
+test("Every guided route keeps one question across three explanations and a seven-step index", () => {
+  for (const en of [false, true]) {
+    const { Threads, Foundations, Primers } = load(en);
+    assert.deepEqual(Object.keys(Threads).sort(), Object.keys(Primers).sort());
+    for (const [route, thread] of Object.entries(Threads)) {
+      const html = Foundations.render(route);
+      assert.equal(thread.links.length, 3, route);
+      assert.match(thread.question, /\?$/);
+      assert.ok(thread.purpose.length > 60, route);
+      assert.equal(html.split(thread.question).length - 1, 4, route);
+      for (const link of thread.links) {
+        assert.ok(link.length > 40, route);
+        assert.ok(Foundations.keywords(route).includes(link));
+      }
+      const index = html.split('<nav id="trailIndex"')[1].split("</nav>")[0];
+      assert.deepEqual(
+        [...index.matchAll(/data-frame="(\d+)"/g)].map((m) => Number(m[1])),
+        [0, 1, 2, 3, 4, 5, 8],
+      );
+      for (const pos of [5, 6, 7])
+        assert.ok(Foundations.frameName(route, pos).endsWith(pos - 4 + "/3"));
+      assert.match(html, /class="modelFold"/);
+    }
+  }
+});
+test("The model guide distinguishes six outputs and illustrates the boundary at five tickets", () => {
+  for (const en of [false, true]) {
+    const { ModelGuide } = load(en);
+    assert.equal(new Set(ModelGuide.tasks.map((t) => t[1])).size, 6);
+    assert.equal(new Set(ModelGuide.tasks.map((t) => t[2])).size, 6);
+    assert.equal(ModelGuide.help().match(/data-task=/g).length, 6);
+    for (const [x, expected] of [
+      [0, [2, 8, 2]],
+      [5, [12, 8, 12]],
+      [6, [14, 20, 15]],
+      [8, [18, 20, 21]],
+      [12, [26, 20, 33]],
+    ]) {
+      assert.deepEqual([...ModelGuide.estimates(x)], expected);
+    }
+  }
+});
+test("The ticket perceptron updates active weights on mistakes, then freezes them for unseen examples", () => {
+  for (const lang of [false, true]) {
+    const rows = load(lang).TicketDemo.trace();
+    assert.deepEqual(
+      Array.from(rows, (r) => r.score),
+      [0, 1, -1, 2, 0, 2],
+    );
+    assert.deepEqual(
+      Array.from(rows, (r) => r.adjustment),
+      [1, -1, 1, 0, 0, 0],
+    );
+    for (const r of rows.slice(3)) {
+      assert.deepEqual([...r.before], [1, 1, -1, 0]);
+      assert.deepEqual([...r.before], [...r.after]);
+    }
+    assert.notEqual(rows.at(-1).truth, rows.at(-1).predicted);
+  }
 });
