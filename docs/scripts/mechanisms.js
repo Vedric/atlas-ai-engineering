@@ -102,7 +102,7 @@ const Mechanisms = {
         label: tr("Alertes émises", "Issued alerts"),
         reason: tr(
           "Pour la precision, prends toutes les alertes émises. Parmi elles, combien étaient justifiées ? C’est TP / (TP + FP), avec TP pour les vrais positifs et FP pour les fausses alertes. Sans alerte, le ratio est indéfini.",
-          "For precision, start with all alerts raised. How many were warranted? Divide true positives TP by TP plus false positives FP. With no alerts, that fraction is undefined.",
+          "For precision, start with all alerts raised. How many were warranted? Divide true positives TP by TP plus false positives FP. With no alerts, that fraction has no defined value.",
         ),
       },
       {

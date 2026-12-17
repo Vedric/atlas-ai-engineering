@@ -4,6 +4,13 @@
 
 ## 2026-12-17
 
+### Continuous lessons and Python experiments
+
+* Expanded 32 bilingual lessons into 96 linked chapters, with definitions, examples, tool notes, technical flows and ungraded decisions.
+* Added 23 optional math refreshers with native MathML, variable definitions and worked calculations.
+* Linked each lesson to its own editable Python experiment. Tested the initial output and one variation for all 32 programs in the local engine.
+* Distinguished a restored scroll position after refresh from user input when applying a verified update. Extended browser and deployment checks for the reader and Studio.
+
 ### Automatic updates
 
 * Removed the update button and confirmation. A verified release activates in the background. The app can reload once on an untouched visit and leaves active exercises and open dialogs alone.

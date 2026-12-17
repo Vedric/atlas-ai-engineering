@@ -170,6 +170,7 @@ async function session({
   focused = false,
   persistent = true,
   cover = false,
+  refreshed = false,
 } = {}) {
   const events = {},
     calls = [];
@@ -213,6 +214,10 @@ async function session({
       tr: (f) => f,
       location: { protocol: "https:", reload: () => calls.push("reload") },
       window: {
+        scrollY: refreshed ? 2933 : 0,
+        performance: {
+          getEntriesByType: () => [{ type: refreshed ? "reload" : "navigate" }],
+        },
         isSecureContext: true,
         addEventListener: subscribe,
         setInterval(fn, ms) {
@@ -307,4 +312,23 @@ test("Reconnect checks immediately, throttles foreground checks and keeps the wo
     page.document.documentElement.dataset.offline,
     /disponible hors connexion/,
   );
+});
+
+test("A restored scroll offset on refresh does not block a release, active readers still do", async () => {
+  const page = await session({ refreshed: true });
+  page.change();
+  assert.deepEqual(page.calls, ["reload"]);
+  for (const input of [
+    "wheel",
+    "touchstart",
+    "pointerdown",
+    "input",
+    "keydown",
+    "hashchange",
+  ]) {
+    const active = await session({ refreshed: true });
+    active.events[input]();
+    active.change();
+    assert.deepEqual(active.calls, []);
+  }
 });

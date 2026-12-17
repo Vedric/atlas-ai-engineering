@@ -1534,18 +1534,58 @@ const Foundations = (() => {
     <section id="lesson-part-0" class="firstRead" aria-labelledby="ideaTitle">
     <h2 tabindex="-1" id="ideaTitle">${e(question)}</h2>
     <p class="fromLife">${e(Primers[route].lead)}</p>
+    <div class="readTools">
+    <strong>${T("3 chapitres", "3 chapters")}</strong>
+    <button type="button" class="link" data-resume hidden></button>
+    ${Recall.entries[route] ? `<button type="button" class="link" data-equation aria-controls="lesson-equation">∑ ${T("Rappel mathématique", "Math refresher")}</button>` : ""}
+    <button type="button" class="link" data-frame="5">${I("book", 16)} ${T("Exemple guidé", "Worked example")}</button>
+    <button type="button" class="link" data-experiment aria-controls="lesson-code">${I("code", 16)} Python</button>
+    <button type="button" class="link" data-frame="8">${I("lab", 16)} ${T("Pratiquer", "Practice")}</button>
+    </div>
     ${ConceptFlow.render(route, points)}
+    <p class="caseLead">${e(thread.purpose)}</p>
     ${points
-      .map(
-        (
-          [name, meaning],
-          i,
-        ) => `<section class="trailCard" id="concept-${i + 1}" data-panel="${i + 1}" ${i ? "hidden" : ""}>
-    <h3 tabindex="-1">${e(name)}</h3><p>${e(meaning)}</p>
+      .map(([name, meaning], i) => {
+        const [heading, first, second] = Chapters[route][i],
+          step = Mechanisms[route].steps[i],
+          tool = Toolkit.get(step.id);
+        return `<section class="trailCard" id="concept-${i + 1}" data-panel="${i + 1}" aria-labelledby="read-${i + 1}">
+    <h3 id="read-${i + 1}" tabindex="-1"><span>${T("Chapitre", "Chapter")} 0${i + 1}</span>${e(name)}</h3>
+    <div class="chapterLayout"><div class="chapterText">
+    <p class="definition">${e(meaning)}</p>
     <div class="explainWhy"><strong>${T("Comprendre", "How it works")}</strong><p>${e(depth.reason[i])}</p></div>
-    </section>`,
-      )
+    <h4>${e(heading)}</h4><p>${e(first)}</p><p>${e(second)}</p>
+    </div>
+    <aside class="chapterSide" aria-label="${T("Repères", "Notes")} · ${e(name)}">
+    ${terms[i] ? `<div><strong>${e(terms[i][0])}</strong><p>${e(terms[i][1])}</p></div>` : ""}
+    <div><a href="#tools/${e(tool.id)}"><img alt="" width="34" height="34" src="${e(tool.src)}">${e(tool.name)} ${I("arrow", 14)}</a><p>${e(tool.role)}</p></div>
+    <div><strong>${e(step.label)}</strong><p>${e(step.reason)}</p><button class="link" type="button" data-stream="${i + 1}">${I("flow", 16)} ${T("Suivre le flux", "Trace the flow")}</button></div>
+    </aside></div>
+    <div class="appliedStep">
+    <div class="over">${T("En pratique", "In practice")} · 0${i + 1} / 03</div>
+    <p>${e(thread.links[i])}</p><p>${e(steps[i])}</p>
+    <strong>${e(depth.landmarks[i])}</strong></div>
+    ${Recall.render(route, i + 1)}
+    ${i < 2 ? `<button type="button" class="link chapterNext" data-frame="${i + 2}">${T("Suite", "Next")} · ${e(points[i + 1][0])} ${I("arrow", 16)}</button>` : ""}
+    </section>`;
+      })
       .join("")}
+    <section class="decisionCheck" aria-labelledby="decisionTitle">
+    <div class="over">${T("À toi de décider · Facultatif", "Your decision · Optional")}</div>
+    <h3 id="decisionTitle">${e(Decisions[route].items[0])}</h3>
+    <div class="pickDecision">${Decisions[route].items
+      .slice(1, 3)
+      .map(
+        (text, i) =>
+          `<button type="button" aria-pressed="false" data-decision="${i}">${e(text)}</button>`,
+      )
+      .join("")}</div>
+    <p role="status" id="decisionResult"></p>
+    <button class="link" type="button" data-frame="8">${I("lab", 17)} ${T("Passer à la pratique", "Open practice")} ${I("arrow", 16)}</button></section>
+    <details class="lessonCode" id="lesson-code"><summary>${I("code", 18)} ${T("Expérimenter en Python", "Try it in Python")} ${I("down", 16)}</summary>
+    <div class="experimentSteps">${experimentSteps(Experiments[route])}</div>
+    <pre tabindex="0" aria-label="Python"><code>${e(Experiments[route].code)}</code></pre>
+    <a class="btn" href="#studio/python-${route.replace("/", "-")}">${T("Modifier et exécuter", "Edit and run")} ${I("arrow", 16)}</a></details>
     <details class="mechanism finePoint"><summary>${I("plus", 16)} ${T("La subtilité", "A closer look")}</summary><p>${e(visual.detail)}</p>${ConceptFlow.evidence(route)}
     ${source ? `<a class="source" href="${e(source[1])}" target="_blank" rel="noopener noreferrer">${e(source[0])} ${I("external", 15)}</a>` : ""}</details>
     <div class="trailActions conceptActions"></div>
@@ -1757,6 +1797,9 @@ const Foundations = (() => {
     const guide = hero.nextElementSibling,
       one = (s) => guide.querySelector(s),
       many = (s) => guide.querySelectorAll(s);
+    one(".lessonCode pre code").innerHTML = pythonTokens(
+      Experiments[route].code,
+    );
     one(".activityLead").textContent = lead.textContent;
     lead.textContent = LessonDepth[route].opening;
     const foot = one(".wordFoot"),
@@ -1867,7 +1910,7 @@ const Foundations = (() => {
           ? T("Architecture", "Architecture")
           : summary
             ? T("Synthèse", "Summary")
-            : T("Notion ", "Concept ") + n + " / 3";
+            : T("Lecture continue", "Continuous reading");
       if (optional)
         counter.insertAdjacentHTML(
           "beforebegin",
@@ -1876,22 +1919,18 @@ const Foundations = (() => {
             : `<button type="button" data-frame="0" class="link">${I("back", 16)} ${back}</button>`,
         );
       else one(".trailLine [data-frame]")?.remove();
-      many("[data-panel]").forEach((p) => (p.hidden = +p.dataset.panel !== n));
+      one('[data-panel="4"]').hidden = n !== 4;
       many("[data-concept]").forEach((b) =>
         b.setAttribute("aria-pressed", +b.dataset.concept === position),
       );
       if (reading) {
-        const prev =
-          n === 1
-            ? ""
-            : `<button class="link" type="button" data-frame="${n - 1}">${I("back", 15)} ${T("Retour", "Back")}</button>`;
-        const label =
-          n === 3
-            ? T("Terminer la leçon", "Finish lesson")
-            : T("Suite", "Next") + " · " + primer.points[n][0];
+        const resume = one("[data-resume]");
+        resume.hidden = position === 1;
+        resume.textContent =
+          T("Reprendre", "Resume") + " · " + primer.points[position - 1][0];
         one(".conceptActions").innerHTML =
-          prev +
-          `<button class="btn" type="button" data-frame="${n === 3 ? 9 : n + 1}">${e(label)} ${I(n === 3 ? "check" : "arrow", 17)}</button>`;
+          `<button class="link" type="button" data-top>${I("back", 15)} ${T("Début de la leçon", "Lesson start")}</button>
+      <button class="btn" type="button" data-frame="9">${T("Terminer la leçon", "Finish lesson")} ${I("check", 17)}</button>`;
       }
       one("#lesson-part-1").hidden = !example;
       one("#lesson-part-2").hidden = n !== 8;
@@ -1947,7 +1986,7 @@ const Foundations = (() => {
         "aria-describedby",
         example ? "caseNumber" : "trailCounter",
       );
-      focusAt(head, guide);
+      focusAt(head, reading ? head : guide);
     }
 
     one(".conceptNodes").addEventListener("keydown", (ev) => {
@@ -2004,9 +2043,39 @@ const Foundations = (() => {
       const b = ev.target.closest("button");
       if (!b) return;
       if (b.hasAttribute("data-frame")) show(+b.dataset.frame);
-      else if (b.hasAttribute("data-concept"))
-        show(+b.dataset.concept, false, true);
-      else if (b.hasAttribute("data-view"))
+      else if (b.hasAttribute("data-concept")) show(+b.dataset.concept);
+      else if (b.hasAttribute("data-top")) {
+        show(1, false, true);
+        focusAt(one("#ideaTitle"), guide);
+      } else if (b.hasAttribute("data-resume")) show(position);
+      else if (
+        b.hasAttribute("data-equation") ||
+        b.hasAttribute("data-experiment")
+      ) {
+        const detail = one(
+          b.hasAttribute("data-equation") ? ".mathRecall" : ".lessonCode",
+        );
+        detail.open = true;
+        focusAt(detail.querySelector("summary"), detail);
+      } else if (b.hasAttribute("data-stream")) {
+        show(+b.dataset.stream, false, true);
+        show(10);
+      } else if (b.hasAttribute("data-decision")) {
+        const { items, correct } = Decisions[route],
+          ok = +b.dataset.decision === correct;
+        many("[data-decision]").forEach((item) =>
+          item.setAttribute("aria-pressed", item === b),
+        );
+        const result = one("#decisionResult");
+        result.dataset.correct = String(ok);
+        result.textContent =
+          (ok
+            ? T("Exact. ", "Correct. ")
+            : T("Réponse attendue", "Expected answer") +
+              " · " +
+              items[correct + 1] +
+              ". ") + items[3];
+      } else if (b.hasAttribute("data-view"))
         show(b.dataset.view === "flow" ? 10 : position);
       else if (b.hasAttribute("data-guess")) guess(b);
     });
@@ -2028,6 +2097,9 @@ const Foundations = (() => {
       ...thread.links,
       LessonDepth[route].opening,
       ...LessonDepth[route].reason,
+      ...Chapters[route].flat(),
+      ...(Recall.entries[route]?.copy || []),
+      Decisions[route].items[0],
       LessonDepth[route].change,
       ...LessonDepth[route].landmarks,
       ConceptFlow.get(route).essential,

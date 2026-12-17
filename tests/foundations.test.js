@@ -15,6 +15,10 @@ function load(en) {
     "pathway",
     "visuals",
     "depth",
+    "tools",
+    "mechanisms",
+    "chapters",
+    "recall",
     "foundations",
   ]
     .map((s) =>
@@ -26,7 +30,7 @@ function load(en) {
     .join("\n");
   return vm.runInNewContext(
     sources +
-      ";({Primers, LessonDepth, ToolDepth, Threads, ConceptFlow, ModelGuide, TicketDemo, Foundations, Academy, Learn, course, Cloud})",
+      ";({Chapters, Decisions, Recall, Primers, LessonDepth, ToolDepth, Threads, ConceptFlow, ModelGuide, TicketDemo, Foundations, Academy, Learn, course, Cloud})",
     {
       AtlasMetrics: metrics,
       EN: en,
@@ -314,4 +318,43 @@ test("Each bilingual lesson explains three steps and tests a changed assumption"
   }
   assert.equal(openings.size, 2 * (32 + 21));
   assert.equal(changes.size, 2 * 32);
+});
+test("Bilingual chapters, decisions and optional formulas cover the reader", () => {
+  for (const en of [false, true]) {
+    const { Foundations, Chapters, Decisions, Primers, Recall } = load(en);
+    assert.equal(Object.keys(Recall.entries).length, 23);
+    const questions = new Set(),
+      headings = new Set();
+    for (const route of Object.keys(Primers)) {
+      const html = Foundations.render(route);
+      const chapter = Chapters[route],
+        decision = Decisions[route],
+        math = Recall.entries[route];
+      assert.equal(chapter.length, 3, route);
+      for (const [title, first, second] of chapter) {
+        headings.add(title);
+        for (const paragraph of [first, second])
+          assert.ok(paragraph.length > 80, route);
+        assert.ok(Foundations.keywords(route).includes(title), route);
+      }
+      assert.equal(decision.items.length, 4, route);
+      assert.ok([0, 1].includes(decision.correct));
+      questions.add(decision.items[0]);
+      assert.ok(
+        html.includes('href="#studio/python-' + route.replace("/", "-") + '"'),
+      );
+      assert.equal(
+        (html.match(/<math display="block">/g) || []).length,
+        math ? 1 : 0,
+      );
+      if (math) {
+        assert.ok([1, 2, 3].includes(math.chapter));
+        assert.equal(math.copy.length, 3);
+        assert.ok(math.copy[1].length > 70 && math.copy[2].length > 70);
+        assert.ok(html.includes('class="mathRecall" id="lesson-equation">'));
+      }
+    }
+    assert.equal(headings.size, 96);
+    assert.equal(questions.size, 32);
+  }
 });

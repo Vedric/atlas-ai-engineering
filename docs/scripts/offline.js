@@ -22,6 +22,10 @@ if (
   // can reload automatically. A draft can outlive its editor in the code studio.
   const opened = Date.now();
   let controller = sw.controller;
+  // A refresh can restore scrollY before the new worker activates. On this
+  // navigation only, use input events to tell restored scroll from active reading.
+  const refreshed =
+    window.performance?.getEntriesByType?.("navigation")[0]?.type === "reload";
   let interacted = false;
   let reloading = false;
   for (const event of [
@@ -29,7 +33,9 @@ if (
     "keydown",
     "input",
     "click",
-    "scroll",
+    "wheel",
+    "touchstart",
+    ...(refreshed ? [] : ["scroll"]),
     "hashchange",
   ]) {
     window.addEventListener(
@@ -53,7 +59,7 @@ if (
     if (
       !interacted &&
       !document.hidden &&
-      !window.scrollY &&
+      (refreshed || !window.scrollY) &&
       !document.querySelector(
         "dialog[open], :focus:is(input, textarea, select, [contenteditable])",
       ) &&

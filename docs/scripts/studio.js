@@ -252,27 +252,37 @@ const Studio = (() => {
   const filename = (lang, key) =>
     "atlas_" + key + "." + (lang === "python" ? "py" : lang);
   function view(route) {
+    // Only catalogued examples can seed an editor. Drafts are keyed separately.
+    const lesson = Object.keys(Experiments).find(
+      (k) => route === "python-" + k.replace("/", "-"),
+    );
+    const experiment = lesson && Experiments[lesson];
     const key =
-      keys.includes(route) || Object.hasOwn(languages, route)
+      experiment || keys.includes(route) || Object.hasOwn(languages, route)
         ? route
         : "python";
-    const [lang, index] = key.split("-"),
+    const [lang, index] = experiment ? ["python"] : key.split("-"),
       task = tasks[index],
       label = languages[lang];
-    const starter = task
-      ? program(
-          lang,
-          lang === "sql"
-            ? "SELECT\nFROM events;"
-            : lang === "js"
-              ? "return null;"
-              : "pass",
-        )
-      : "";
+    const starter = experiment
+      ? experiment.code
+      : task
+        ? program(
+            lang,
+            lang === "sql"
+              ? "SELECT\nFROM events;"
+              : lang === "js"
+                ? "return null;"
+                : "pass",
+          )
+        : "";
     const solution = task ? program(lang, task[lang]) : "";
     const count = () =>
       state.puzzles.filter((k) => k.startsWith(lang + "-")).length;
-    const destination = (k) => "#studio/" + k + (task ? "-" + index : "");
+    const destination = (k) =>
+      experiment && k === "python"
+        ? "#studio/" + key
+        : "#studio/" + k + (task ? "-" + index : "");
     const launch = T("Exécuter", "Run"),
       verify = T("Tester", "Check"),
       free = T("Code libre", "Free editor");
@@ -309,17 +319,20 @@ const Studio = (() => {
  <div class="codeDesk">
  <aside class="panel"><div class="over">${T("Défis", "Challenges")} · ${label}</div><div class="codeScore"><progress max="${tasks.length}" value="${count()}" aria-label="${label}"></progress><b>${count()} / ${tasks.length}</b></div>
  <nav class="codeTasks">${nav()}</nav>
- <select aria-label="${T("Choisir un exercice", "Select exercise")}" id="codePick">${[free, ...tasks.map((t) => t.name)].map((s, i) => `<option value="${lang + (i ? "-" + (i - 1) : "")}" ${i === (task ? +index + 1 : 0) ? "selected" : ""}>${i ? i + ". " : ""}${s}</option>`).join("")}</select>
+ <select aria-label="${T("Choisir un exercice", "Select exercise")}" id="codePick">${experiment ? `<option selected value="${key}">${T("Exemple du cours", "Lesson example")}</option>` : ""}${[free, ...tasks.map((t) => t.name)].map((s, i) => `<option value="${lang + (i ? "-" + (i - 1) : "")}" ${!experiment && i === (task ? +index + 1 : 0) ? "selected" : ""}>${i ? i + ". " : ""}${s}</option>`).join("")}</select>
  <a class="link gap" href="#python">${I("book", 16)} ${T("Exemples Python", "Python examples")}</a></aside>
  <article class="panel workshop codeEditor">
- <h2>${task ? task.name : free + " · " + label}</h2>
+ ${experiment ? `<a class="link" href="#${lesson}">${I("back", 16)} ${T("Retour à la leçon", "Back to lesson")}</a>` : ""}
+ <h2>${experiment ? e(Learn.title(Learn.keyOf(lesson))) : task ? task.name : free + " · " + label}</h2>
  ${
    task
      ? `<p>${task.prompt}</p>
  <p>${lang === "sql" ? T("Écris une requête qui renvoie un seul nombre. La table events est créée pour chaque test.", "Write a query returning one number. The events table is created for each test.") : T("Complète solve(rows) et renvoie un nombre. Chaque ligne est un tableau dans l’ordre indiqué. Le programme appelle ta fonction et affiche le résultat.", "Complete solve(rows) and return a number. Each row is an array in the order shown. The runner calls the function and prints its result.")}</p>
  <details class="pyHelp"><summary>${T("Données de test et résultats attendus", "Test data and expected results")}</summary><p>${T("Jeux fictifs. ms indique la durée en millisecondes et tokens le nombre de tokens produits.", "Synthetic data. ms is elapsed time in milliseconds and tokens counts generated tokens.")}</p>${fixtures.map((rows, i) => `<h3>${datasets[i]} · ${T("Attendu", "Expected")} ${task.expected[i]}</h3>${rows.length ? table(rows) : "∅"}`).join("")}</details>
  <p class="trackNote">${lang === "sql" ? "events" : "rows"} · ${names.join(" · ")}<br>${T("Exécuter utilise le premier jeu. Tester lance les quatre jeux.", "Run uses the first dataset. Check runs all four.")}</p>`
-     : `<p>${tips[lang]}</p><details class="pyHelp"><summary>${T("Voir un exemple", "See a sample")}</summary><pre class="solutionSrc">${tokens(lang, example)}</pre></details>`
+     : experiment
+       ? `<div class="experimentSteps">${experimentSteps(experiment)}</div>`
+       : `<p>${tips[lang]}</p><details class="pyHelp"><summary>${T("Voir un exemple", "See a sample")}</summary><pre class="solutionSrc">${tokens(lang, example)}</pre></details>`
  }
  <div class="ide"><div class="pyBar"><b>${I("code", 15)} ${filename(lang, key)}</b><button id="copyCode">${T("Copier", "Copy")}</button></div>
  <div class="pyScroll"><div class="pyLayer"><pre id="pyVisual" aria-hidden="true"><code id="pyTokens"></code></pre><textarea id="pyInput" aria-label="${T("Éditeur", "Editor")} ${label}" spellcheck="false" wrap="off" autocomplete="off" autocapitalize="off" autocorrect="off" maxlength="16384"></textarea></div></div>
