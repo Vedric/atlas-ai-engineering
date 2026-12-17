@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { createHash } = require("node:crypto");
 const root = path.resolve(__dirname, "../docs");
 
 test("Static offline bundle covers all six labs and works below a repository subpath", async () => {
@@ -11,11 +12,20 @@ test("Static offline bundle covers all six labs and works below a repository sub
     store = new Map();
   const cache = {
     async addAll(requests) {
-      for (const { url } of requests) {
+      for (const { url, integrity, cache, redirect } of requests) {
+        assert.equal(cache, "no-cache");
+        assert.equal(redirect, "error");
+        assert.doesNotMatch(url, /\/(voice-|views-)/);
         assert.ok(url.startsWith(scope));
         store.set(
           url,
           fs.readFileSync(path.join(root, url.slice(scope.length))),
+        );
+        assert.equal(
+          integrity,
+          "sha256-" +
+            createHash("sha256").update(store.get(url)).digest("base64"),
+          url,
         );
       }
     },
@@ -25,6 +35,9 @@ test("Static offline bundle covers all six labs and works below a repository sub
   };
   const self = {
     registration: { scope },
+    async skipWaiting() {
+      assert.ok(store.has(scope + "index.html"));
+    },
     clients: { claim: async () => {} },
     addEventListener: (name, callback) => (events[name] = callback),
   };
@@ -81,74 +94,217 @@ test("Static offline bundle covers all six labs and works below a repository sub
   assert.equal(await request(scope + "unknown"), undefined);
 });
 
-test("Only the explicit update action activates a waiting worker", async () => {
-  let activations = 0,
-    pending;
-  const events = {};
+test("Only a complete bundle activates and cleanup respects other apps and unchanged media", async () => {
+  const events = {},
+    calls = [];
+  const scope = "https://example.org/atlas/";
   const self = {
-    registration: { scope: "https://example.org/atlas/" },
-    addEventListener(name, callback) {
-      events[name] = callback;
+    registration: { scope },
+    addEventListener(name, fn) {
+      events[name] = fn;
     },
     async skipWaiting() {
-      activations += 1;
+      calls.push("activate");
+    },
+    clients: {
+      async claim() {
+        calls.push("claim");
+      },
     },
   };
-  vm.runInNewContext(fs.readFileSync(path.join(root, "sw.js"), "utf8"), {
-    self,
-    URL,
-  });
-  const waitUntil = (task) => {
-    pending = task;
+  let failure = true;
+  const prefix = "atlas-static:" + scope + ":";
+  const caches = {
+    async open() {
+      return {
+        async addAll() {
+          if (failure) throw new Error("Partial rollout");
+          calls.push("complete");
+        },
+      };
+    },
+    async keys() {
+      return [
+        prefix + "old",
+        version,
+        mediaVersion,
+        prefix + "media:old",
+        "other-app",
+      ];
+    },
+    async delete(key) {
+      calls.push(key);
+    },
   };
-  events.message({ data: "unrelated", waitUntil });
-  assert.equal(activations, 0);
-  events.message({ data: "activate-update", waitUntil });
-  await pending;
-  assert.equal(activations, 1);
+  const { version, mediaVersion } = vm.runInNewContext(
+    fs.readFileSync(path.join(root, "sw.js"), "utf8") +
+      ";({version,mediaVersion})",
+    { self, caches, URL, Request },
+  );
+  function run(name) {
+    let task;
+    events[name]({
+      waitUntil(p) {
+        task = p;
+      },
+    });
+    return task;
+  }
+  await assert.rejects(run("install"), /Partial rollout/);
+  assert.deepEqual(calls, []);
+  failure = false;
+  await run("install");
+  await run("activate");
+  assert.deepEqual(calls, [
+    "complete",
+    "activate",
+    "claim",
+    prefix + "old",
+    prefix + "media:old",
+  ]);
 });
 
-test("An available update never reloads an exercise without confirmation", async () => {
-  for (const accept of [false, true]) {
-    const button = { hidden: true },
-      calls = [],
-      events = {};
-    const registration = {
-      active: {},
-      waiting: { postMessage: (value) => calls.push(value) },
-      addEventListener() {},
-    };
-    const subscribe = (name, fn) => {
-      events[name] = fn;
-    };
-    vm.runInNewContext(
-      fs.readFileSync(path.join(root, "scripts/offline.js"), "utf8"),
-      {
-        document: {
-          documentElement: { dataset: {} },
-          getElementById: (id) => (id === "refreshAtlas" ? button : null),
+async function session({
+  first = false,
+  hidden = false,
+  focused = false,
+  persistent = true,
+  cover = false,
+} = {}) {
+  const events = {},
+    calls = [];
+  let now = 1000000;
+  const subscribe = (name, fn) => {
+    events[name] = fn;
+  };
+  const registration = {
+    active: first ? null : {},
+    addEventListener: subscribe,
+    async update() {
+      calls.push("check");
+      throw new Error("Network unavailable");
+    },
+  };
+  const serviceWorker = {
+    controller: registration.active,
+    register: async (url, options) => {
+      assert.equal(url, "./sw.js");
+      assert.equal(options.updateViaCache, "none");
+      return registration;
+    },
+    addEventListener: subscribe,
+  };
+  const document = {
+    hidden,
+    documentElement: { dataset: {} },
+    body: { classList: { contains: () => cover } },
+    querySelector: () => (focused ? {} : null),
+    getElementById: () => null,
+    addEventListener: subscribe,
+  };
+  const navigator = { serviceWorker, onLine: true };
+  vm.runInNewContext(
+    fs.readFileSync(path.join(root, "scripts/offline.js"), "utf8"),
+    {
+      document,
+      navigator,
+      persistent,
+      Date: { now: () => now },
+      tr: (f) => f,
+      location: { protocol: "https:", reload: () => calls.push("reload") },
+      window: {
+        isSecureContext: true,
+        addEventListener: subscribe,
+        setInterval(fn, ms) {
+          assert.equal(ms, 3600000);
+          events.tick = fn;
         },
-        navigator: {
-          serviceWorker: {
-            register: async () => registration,
-            addEventListener: subscribe,
-          },
-        },
-        location: { protocol: "https:", reload: () => calls.push("reload") },
-        window: {
-          isSecureContext: true,
-          confirm: () => accept,
-          addEventListener: subscribe,
-        },
-        tr: (x) => x,
-        say: () => {},
       },
+    },
+  );
+  await events.load();
+  return {
+    events,
+    calls,
+    document,
+    navigator,
+    registration,
+    advance: (ms) => {
+      now += ms;
+    },
+    change() {
+      serviceWorker.controller = {};
+      events.controllerchange();
+    },
+  };
+}
+
+test("A fresh untouched visit updates once with no dialogs, never on first install", async () => {
+  const first = await session({ first: true });
+  first.change();
+  assert.deepEqual(first.calls, []);
+  assert.match(first.document.documentElement.dataset.offline, /automatiques/);
+  const page = await session();
+  page.change();
+  page.events.controllerchange();
+  page.change();
+  assert.deepEqual(page.calls, ["reload"]);
+  const cover = await session({ cover: true });
+  cover.advance(3600000);
+  cover.change();
+  assert.deepEqual(cover.calls, ["reload"]);
+  assert.doesNotMatch(
+    fs.readFileSync(path.join(root, "index.html"), "utf8"),
+    /refreshAtlas/,
+  );
+});
+
+test("An update leaves active lessons, drafts, navigation and background tabs intact", async () => {
+  for (const opts of [
+    { hidden: true },
+    { focused: true },
+    { persistent: false },
+    { idle: true },
+    ...["pointerdown", "click", "keydown", "input", "scroll", "hashchange"].map(
+      (event) => ({ event }),
+    ),
+  ]) {
+    const page = await session(opts);
+    if (opts.idle) page.advance(60000);
+    if (opts.event) page.events[opts.event]();
+    page.change();
+    assert.deepEqual(page.calls, [], JSON.stringify(opts));
+    assert.match(
+      page.document.documentElement.dataset.offline,
+      /prochain chargement/,
     );
-    await events.load();
-    assert.equal(button.hidden, false);
-    assert.deepEqual(calls, []);
-    button.onclick();
-    events.controllerchange();
-    assert.deepEqual(calls, accept ? ["activate-update", "reload"] : []);
   }
+});
+
+test("Reconnect checks immediately, throttles foreground checks and keeps the working cache on failure", async () => {
+  const page = await session();
+  page.events.pageshow();
+  page.events.visibilitychange();
+  assert.deepEqual(page.calls, []);
+  page.advance(3600000);
+  page.document.hidden = true;
+  page.events.tick();
+  page.navigator.onLine = false;
+  page.document.hidden = false;
+  page.events.visibilitychange();
+  assert.deepEqual(page.calls, []);
+  page.navigator.onLine = true;
+  page.events.online();
+  page.events.visibilitychange();
+  assert.deepEqual(page.calls, ["check"]);
+  page.advance(3600000);
+  page.registration.installing = {};
+  page.events.tick();
+  page.registration.installing = null;
+  page.events.tick();
+  assert.deepEqual(page.calls, ["check", "check"]);
+  assert.match(
+    page.document.documentElement.dataset.offline,
+    /disponible hors connexion/,
+  );
 });
