@@ -770,23 +770,9 @@
 }
 
 /* The first screen explains one idea. An explicit switch reveals worked cases and practice. */
-main .practiceOnly[hidden],
-.basics > section[hidden],
-.wordCard[hidden],
-.wordFoot > [hidden] {
+main .practiceOnly[hidden] {
   display: none !important;
 }
-.lessonPages {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  padding: 5px;
-  margin-bottom: clamp(18px, 2.4vw, 30px);
-  border-radius: 14px;
-  background: var(--lift);
-}
-.lessonPages button,
-.wordList button,
 .wordChoices button {
   display: flex;
   align-items: center;
@@ -802,11 +788,6 @@ main .practiceOnly[hidden],
   overflow-wrap: anywhere;
   border-radius: 10px;
 }
-.lessonPages button {
-  color: var(--dim);
-  background: transparent;
-}
-.lessonPages button[aria-pressed="true"],
 .wordChoices button[aria-pressed="true"] {
   background: var(--ink);
   color: var(--surface);
@@ -822,83 +803,6 @@ main .practiceOnly[hidden],
   outline-offset: 3px;
   border-radius: 4px;
 }
-.basics .firstRead h2 {
-  max-width: 51ch;
-  margin-top: 0;
-}
-.wordWalk {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.15fr);
-  align-items: stretch;
-  gap: clamp(12px, 2vw, 24px);
-}
-.wordList {
-  display: grid;
-  gap: 7px;
-  align-content: start;
-}
-.wordList button {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  text-align: left;
-  justify-content: stretch;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  padding: 12px;
-  min-height: 57px;
-}
-.wordList button span {
-  display: grid;
-  place-items: center;
-  height: 29px;
-  width: 29px;
-  background: var(--lift);
-  color: var(--dim);
-  border-radius: 50%;
-  font-variant-numeric: tabular-nums;
-  font-size: 0.8rem;
-}
-.wordList button svg {
-  color: var(--dim);
-}
-.wordList button[aria-pressed="true"] {
-  background: var(--seaGlass);
-  border-color: var(--foam);
-  color: var(--foam);
-}
-.wordList button[aria-pressed="true"] span {
-  background: var(--foam);
-  color: var(--surface);
-}
-.wordList button:last-child:not([aria-pressed="true"]) span {
-  background: var(--sand);
-  color: var(--spice);
-}
-.wordDeck {
-  min-width: 0;
-  border-radius: 14px;
-  background: var(--seaGlass);
-}
-.wordCard {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-width: 0;
-  height: 100%;
-  padding: clamp(20px, 2.6vw, 32px);
-  scroll-margin-block: 16px;
-}
-.wordCard .over {
-  color: var(--foam);
-}
-.basics .wordCard h3 {
-  font-size: clamp(1.38rem, 2.24vw, 1.9rem);
-  margin: 7px 0 10px;
-  text-wrap: balance;
-}
-.wordCard p,
 .basics .activityLead {
   margin: 0;
   line-height: 1.65;
@@ -906,7 +810,6 @@ main .practiceOnly[hidden],
   max-width: 67ch;
   color: var(--ink);
 }
-.basics .wordCard :is(.btn, .link),
 .wordChoices {
   margin-top: 18px;
   max-width: 100%;
@@ -948,9 +851,6 @@ main .practiceOnly[hidden],
 .wordFoot:empty {
   display: none;
 }
-.wordFoot > button:last-child {
-  margin-inline-start: auto;
-}
 .wordMore {
   flex: 1 1 270px;
   min-width: 0;
@@ -990,93 +890,15 @@ main .practiceOnly[hidden],
 .basics #lesson-part-2 p {
   max-width: 80ch;
 }
-.basics .wordCard .link {
-  margin-top: 12px;
-}
 .cloudPage .basics {
   margin-bottom: 0;
 }
 @media (hover: hover) {
-  .wordList button:hover,
   .wordChoices button:hover {
     border-color: var(--foam);
   }
-  .lessonPages button[aria-pressed="false"]:hover {
-    background: var(--surface);
-    color: var(--ink);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .wordCard,
-  .basics > section:not([hidden]) {
-    animation: readIn 180ms ease-out both;
-  }
-  .wordList :is(button, span),
-  .lessonPages button {
-    transition:
-      background-color 0.16s ease,
-      color 0.16s ease,
-      border-color 0.16s ease;
-  }
-  @keyframes readIn {
-    from {
-      opacity: 0.6;
-      transform: translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-}
-@media (max-width: 840px) {
-  .wordWalk {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .wordList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .wordList button {
-    grid-template-columns: auto minmax(0, 1fr);
-    font-size: 0.94rem;
-    padding: 10px 9px;
-    min-height: 48px;
-  }
-  .wordList button svg {
-    display: none;
-  }
 }
 @media (max-width: 610px) {
-  .lessonPages {
-    margin-inline: -6px;
-    padding: 4px;
-    gap: 2px;
-  }
-  .lessonPages button {
-    font-size: 0.89rem;
-    padding: 8px 3px;
-    min-height: 54px;
-  }
-  .lessonPages button svg {
-    display: none;
-  }
-  .wordCard {
-    padding: 17px;
-  }
-  .wordList button {
-    gap: 7px;
-    line-height: 1.3;
-  }
-  .wordList button span {
-    width: 23px;
-    height: 23px;
-    font-size: 0.73rem;
-  }
-  .wordCard .btn {
-    padding: 11px 13px;
-    font-size: 0.94rem;
-    line-height: 1.38;
-  }
   .basics .wordFoot {
     gap: 4px;
   }
@@ -1105,48 +927,35 @@ main .practiceOnly[hidden],
   }
 }
 @media (max-width: 420px) {
-  .wordList button {
-    display: flex;
-    justify-content: center;
-    text-align: center;
-    padding: 9px 5px;
-  }
-  .wordList button span {
-    display: none;
-  }
-  .lessonPages button {
-    font-size: 0.825rem;
-  }
   .basics {
     padding: 14px;
   }
 }
-@media (max-width: 350px) {
-  .lessonPages {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .lessonPages button {
-    min-height: 44px;
-    font-size: 0.95rem;
-  }
-  .wordList {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 /* Architecture diagrams, tool courses and prerequisite map */
 .mechanism {
-  margin-top: 16px;
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
   max-width: 67ch;
 }
-.mechanism b,
+.mechanism summary,
 .archLegend strong,
 .tierGrid small,
 .lessonConnections > small,
 .mapSelect label {
   color: var(--foam);
   font-weight: 700;
+}
+.mechanism summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.mechanism[open] summary svg {
+  transform: rotate(45deg);
+}
+.mechanism button {
+  margin-top: 7px;
 }
 .mechanism p {
   margin-top: 5px;
@@ -1969,4 +1778,548 @@ main .practiceOnly[hidden],
   .openArch > summary svg:last-child {
     transition: none;
   }
+}
+
+/* Keep the reading position separate from scored course progress. */
+.trail [hidden],
+.toolClass .unit [hidden],
+.modelPlay [hidden],
+[data-goal-end][hidden] {
+  display: none !important;
+}
+.trail,
+.practiceTarget,
+.toolTrail,
+.modelPlay details,
+.trailHelp details {
+  scroll-margin-block-start: 8px;
+}
+.trail .trailHead {
+  margin-bottom: clamp(16px, 2vw, 24px);
+}
+.trailLine,
+.modelShortcut,
+.trailActions,
+.trailGoal {
+  display: flex;
+  align-items: center;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.trailGoal {
+  flex-wrap: nowrap;
+  line-height: 1.55;
+  justify-content: flex-start;
+  gap: 7px;
+  font-size: 0.94rem;
+  color: var(--foam);
+  font-weight: 700;
+}
+.trailLine > .over {
+  color: var(--foam);
+}
+.trailLine .link {
+  font-size: 0.92rem;
+  gap: 8px;
+}
+.trailHead progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  margin: 2px 0 0;
+  background: var(--lift);
+  color: var(--foam);
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.trailHead progress::-webkit-progress-bar {
+  background: var(--lift);
+}
+.trailHead progress::-webkit-progress-value {
+  background: var(--foam);
+  border-radius: 8px;
+}
+.trailHead progress::-moz-progress-bar {
+  background: var(--foam);
+}
+#trailIndex,
+.practiceSteps {
+  margin: 15px 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  height: auto;
+  position: static;
+  width: 100%;
+  overflow: visible;
+  white-space: normal;
+}
+#trailIndex button,
+.practiceSteps button {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 650;
+  gap: 12px;
+  min-height: 46px;
+  padding: 10px 14px;
+  line-height: 1.45;
+  background: var(--lift);
+  color: var(--ink);
+  white-space: normal;
+}
+#trailIndex button span,
+.practiceSteps button span {
+  color: var(--foam);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  white-space: nowrap;
+}
+.practiceSteps button svg {
+  margin-left: auto;
+  flex: none;
+}
+.trailGoal svg,
+.trailActions svg {
+  flex: none;
+}
+.acGraph .practiceNext,
+.acGraph .practiceNext:hover {
+  color: #abf2e7;
+}
+#acTask .link {
+  display: flex;
+  min-height: 44px;
+  color: var(--foam);
+  margin-top: 5px;
+}
+#trailIndex [aria-current],
+#trailIndex button:hover,
+.practiceSteps button:hover {
+  background: var(--seaGlass);
+  box-shadow: inset 0 0 0 1px var(--foam);
+}
+.trail .firstRead h2,
+.trail > section h2 {
+  margin: 0 0 12px;
+  text-wrap: pretty;
+  font-size: clamp(1.38rem, 2.4vw, 2rem);
+  line-height: 1.22;
+  max-width: 42ch;
+}
+.trail .firstRead .over,
+#caseNumber {
+  margin-bottom: 6px;
+  color: var(--foam);
+}
+.trail .firstRead [data-panel] > p,
+.threadNote p,
+.modelPlay p,
+.trailRecap p,
+.shortRecap p {
+  margin: 0;
+  max-width: 68ch;
+  font-size: clamp(1rem, 1.3vw, 1.09rem);
+  line-height: 1.62;
+  color: var(--ink);
+}
+.modelShortcut {
+  margin-block: 13px;
+  padding-inline: 4px;
+  gap: 4px 18px;
+}
+.modelShortcut a.link,
+.practiceNext,
+.trail .link,
+.trail .btn,
+.modelPlay .link,
+.modelPage .btn,
+.trailHelp summary,
+.toolIntroActions button,
+.toolTrail button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.modelShortcut a.link {
+  color: var(--foam);
+}
+.trailActions,
+.toolIntroActions {
+  margin-top: 20px;
+}
+.toolIntroActions {
+  margin-bottom: 12px;
+}
+.trailActions .btn,
+.toolIntroActions .btn {
+  padding: 13px 20px;
+  justify-content: center;
+  text-align: center;
+  gap: 9px;
+}
+.threadNote,
+.modelResult,
+.modelInput,
+.modelCheck {
+  margin: 18px 0;
+  background: var(--seaGlass);
+  padding: clamp(15px, 2vw, 24px);
+  border-radius: 12px;
+}
+.threadNote b,
+.modelInput b {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foam);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.trailHelp {
+  margin-top: clamp(19px, 2vw, 30px);
+}
+.trailHelp > details,
+.toolBasics,
+.modelFold,
+.toolRelated,
+.modelPlay details {
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+.trailHelp > details > summary,
+.toolBasics > summary,
+.modelFold > summary,
+.toolRelated > summary,
+.modelPlay summary,
+.practiceHint summary {
+  display: flex;
+  align-items: center;
+  font: 650 0.96rem/1.45 var(--ui);
+  color: var(--foam);
+  gap: 10px;
+  cursor: pointer;
+  min-height: 48px;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+  list-style: none;
+}
+.trailHelp > details > summary svg:last-child,
+.toolBasics > summary svg:last-child,
+.modelFold > summary svg:last-child,
+.toolRelated > summary svg:last-child {
+  margin-inline-start: auto;
+}
+.trailHelp > details[open] > summary svg:last-child,
+.toolBasics[open] > summary svg:last-child,
+.modelFold[open] > summary svg:last-child,
+.toolRelated[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.trailHelp > details > summary::-webkit-details-marker,
+.toolBasics > summary::-webkit-details-marker,
+.modelFold > summary::-webkit-details-marker,
+.toolRelated > summary::-webkit-details-marker,
+.modelPlay summary::-webkit-details-marker {
+  display: none;
+}
+.trailHelp > details[open],
+.toolBasics[open],
+.modelFold[open],
+.modelPlay details[open] {
+  padding-block-end: 15px;
+}
+.trailHelp .openArch {
+  margin-top: 6px;
+}
+.shortRecap,
+.trailRecap,
+.modelPage {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.shortRecap {
+  margin-block: 14px;
+}
+.shortRecap article,
+.trailRecap > div {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--lift);
+}
+.trailRecap > p {
+  font-weight: 700;
+}
+.trailRecap > div p,
+.shortRecap article p {
+  margin-top: 6px;
+}
+#wordWhy .link {
+  display: flex;
+  margin-top: 8px;
+}
+.practiceNext {
+  margin-top: 14px;
+  color: var(--foam);
+}
+.modelPage {
+  max-width: 860px;
+  margin: 18px auto 34px;
+  overflow-wrap: anywhere;
+}
+.modelPage h1 {
+  font-size: clamp(1.7rem, 3.8vw, 2.8rem);
+  margin: 0;
+}
+.modelPage .btn {
+  justify-self: start;
+}
+.modelPlay .branchModes button {
+  min-height: 44px;
+  font-weight: 650;
+}
+.modelPlay .modelResult p + p {
+  margin-top: 12px;
+}
+.modelPlay h3,
+.modelPlay .modelResult h3 {
+  font-size: 1.2rem;
+  line-height: 1.3;
+  margin: 10px 0;
+}
+.modelPlay summary:before,
+.practiceHint summary:before {
+  content: "+";
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.modelPlay details[open] > summary:before,
+.practiceHint[open] summary:before {
+  content: "−";
+}
+.modelPlay .source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.modelPlay .modelInput,
+.modelPlay .modelCheck {
+  background: var(--lift);
+}
+.modelCheck [role="status"]:not(:empty) {
+  margin: 16px 0 0;
+  font-weight: 600;
+}
+.modelPlay button,
+.modelPlay a {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.toolRelated {
+  margin-bottom: 22px;
+}
+.toolTrail .trailActions {
+  margin-bottom: 16px;
+}
+.toolTrail h3:focus {
+  outline: none;
+}
+@media (min-width: 851px) {
+  #trailIndex {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trailRecap {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .trailRecap > p {
+    grid-column: 1/-1;
+  }
+  .trail {
+    padding-block: clamp(18px, 2.1vw, 28px);
+  }
+  .trailHelp {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 18px;
+  }
+  .trailHelp > details[open] {
+    grid-column: 1/-1;
+  }
+  .trailHelp:has(> details[open]) {
+    display: block;
+  }
+}
+@media (max-width: 850px) {
+  .trail .basicsBody {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .trail .basicsBody > * {
+    width: 100%;
+  }
+}
+@media (max-width: 610px) {
+  .trail .trailHead {
+    margin-bottom: 16px;
+  }
+  .trailLine {
+    gap: 6px;
+  }
+  .trailActions {
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .trailActions .btn,
+  .toolIntroActions .btn {
+    flex: 1 1 11rem;
+    padding: 12px 14px;
+  }
+  .modelPlay .branchModes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .modelPlay .branchModes button {
+    padding: 9px 4px;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .modelPlay .wordChoices button {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .trail .threadStart .trailActions .btn {
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .modelPlay .wordChoices {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .modelPage {
+    padding: 15px;
+  }
+  .trailHelp summary {
+    font-size: 0.92rem;
+  }
+  .acIntro:has(+ .trail) p,
+  .modHero:has(+ .trail) p {
+    font-size: 1rem;
+    line-height: 1.52;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trailHead progress::-webkit-progress-value {
+    transition: width 0.24s ease;
+  }
+  .trail [data-panel]:not([hidden]),
+  .modelPlay .modelResult,
+  .trail .basicsBody li:not([hidden]),
+  .toolTrail .toolPrinciple:not([hidden]) {
+    animation: atlasRead 0.2s ease-out both;
+  }
+  @keyframes atlasRead {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+.trail .basicsBody li[aria-current="step"] {
+  border-inline-start: 3px solid var(--foam);
+  padding: 13px;
+  background: var(--lift);
+  border-radius: 4px 10px 10px 4px;
+}
+.queueLab {
+  margin-top: 20px;
+}
+.queueLab label,
+.queueResults article {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  line-height: 1.55;
+}
+.queueLab label {
+  margin-top: 16px;
+  font-weight: 650;
+}
+.queueLab input {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--foam);
+}
+.queueResults article {
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--seaGlass);
+  margin: 14px 0;
+}
+.queueLab output,
+.queueResults span {
+  font-weight: 750;
+  color: var(--foam);
+  font-variant-numeric: tabular-nums;
+}
+.queueResults code,
+.queueResults p {
+  width: 100%;
+  font-size: 0.96rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.queueResults code {
+  color: var(--foam);
+  font-weight: 600;
+}
+
+.demoActions,
+.weights span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.demoActions .link:disabled {
+  opacity: 0.55;
+}
+.ticketDemo p + p {
+  margin-top: 12px;
+}
+.ticketDemo small {
+  display: block;
+  line-height: 1.55;
+}
+.ticketDemo .weights {
+  margin-block: 14px;
+}
+.ticketDemo .weights span {
+  border-top: 1px solid color-mix(in srgb, var(--foam) 24%, transparent);
+  padding-block: 7px;
+}
+.ticketDemo .weights .used {
+  font-weight: 750;
+  color: var(--foam);
+}
+.ticketDemo .weights span:not(.used) strong {
+  font-weight: 400;
 }
