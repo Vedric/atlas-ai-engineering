@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-labelledby="title">
+<title id="title">Atlas AI Engineering — Interactive lessons, experiments and cloud labs</title>
+<defs>
+<linearGradient id="bg"><stop stop-color="#0b101e"/><stop offset="1" stop-color="#25203e"/></linearGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.25" fill="#ffcc7b" opacity=".28"/></pattern>
+</defs>
+<rect width="1200" height="280" rx="20" fill="url(#bg)"/>
+<rect x="735" width="450" height="280" fill="url(#grid)"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<path stroke="#ffcc7b" stroke-width="4" d="M60 59h38"/>
+<text x="114" y="65" font-family="monospace" font-size="17" font-weight="bold" letter-spacing="3" fill="#ffcc7b">04   /   LEARNING LAB</text>
+<text x="56" y="151" font-size="63" font-weight="700" letter-spacing="-2" fill="#fafbff">Atlas AI Engineering</text>
+<text x="60" y="211" font-size="25" fill="#d0dbe8">Interactive lessons, experiments and cloud labs</text>
+</g>
+<g transform="translate(963 140)" color="#ffcc7b" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><circle r="88"/><ellipse rx="39" ry="88"/><ellipse rx="88" ry="34"/><path d="M-88 0H88M0-88V88M-62-62Q0-28 62-62M-62 62Q0 28 62 62"/><ellipse rx="132" ry="29" transform="rotate(-27)"/><circle cx="110" cy="-60" r="6" fill="currentColor"/></g>
+</svg>
