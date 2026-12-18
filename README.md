@@ -1,12 +1,26 @@
 # Atlas AI Engineering
 
-[Ouvrir en français](https://ai.atlaspath.dev/?lang=fr) · [Open in English](https://ai.atlaspath.dev/?lang=en) · [Interactive attention demo](https://ai.atlaspath.dev/?lang=en#schemas/4) · [Payment incident exercise](https://ai.atlaspath.dev/?lang=en#terrain/2)
+What should an AI assistant do when a museum visitor asks about a price missing from every source? Start with that question, then follow the same evidence problem through retrieval, model inference and production monitoring.
+
+[Open in French](https://ai.atlaspath.dev/?lang=fr) · [Open in English](https://ai.atlaspath.dev/?lang=en) · [Interactive attention demo](https://ai.atlaspath.dev/?lang=en#schemas/4) · [Payment incident exercise](https://ai.atlaspath.dev/?lang=en#terrain/2)
 
 ![Atlas carrying a celestial sphere beside Mount Olympus](docs/assets/illustrations/olympus.webp)
 
-Atlas is a French and English field guide to applied AI engineering. Its 26 modules range from sorting a shop’s inbox to diagnosing GPU saturation. The nine core modules connect Greek mythology with technical concepts and decisions under business constraints.
+<p align="center">
+  <img src="https://s3.dualstack.us-east-2.amazonaws.com/pythondotorg-assets/media/files/python-logo-only.svg" height="30" title="Python" alt="Python"> &nbsp;
+  <img src="https://avatars.githubusercontent.com/u/9950313?s=200&v=4" height="30" title="Node.js" alt="Node.js"> &nbsp;
+  <img src="https://avatars.githubusercontent.com/u/5429470?s=200&v=4" height="30" title="Docker" alt="Docker"> &nbsp;
+  <img src="https://raw.githubusercontent.com/hashicorp/design-system/main/packages/flight-icons/svg/terraform-color-24.svg" height="30" title="Terraform" alt="Terraform"> &nbsp;
+  <img src="https://avatars.githubusercontent.com/u/2232217?s=200&v=4" height="30" title="AWS" alt="AWS"> &nbsp;
+  <img src="https://avatars.githubusercontent.com/u/6844498?s=200&v=4" height="30" title="Azure" alt="Azure"> &nbsp;
+  <img src="https://avatars.githubusercontent.com/u/2810941?s=200&v=4" height="30" title="Google Cloud" alt="Google Cloud">
+</p>
 
-[Find your starting point](https://ai.atlaspath.dev/?lang=en#orientation) · [Par où commencer ?](https://ai.atlaspath.dev/?lang=fr#orientation) · [Changelog](CHANGELOG.md)
+Atlas teaches applied AI engineering in English and French through 26 modules. Nine core modules pair Greek mythology with engineering decisions. The interactive examples use synthetic data, so you can change an input and compare outcomes without a model provider or an API key.
+
+## 🧭 Pick a starting point
+
+[Find your starting point](https://ai.atlaspath.dev/?lang=en#orientation) · [Find your path in French](https://ai.atlaspath.dev/?lang=fr#orientation) · [Changelog](CHANGELOG.md)
 
 | Where to start | What to try |
 | :--- | :--- |
@@ -15,7 +29,18 @@ Atlas is a French and English field guide to applied AI engineering. Its 26 modu
 | [Architecture](https://ai.atlaspath.dev/?lang=en#systems) | Six cases that follow data between tools |
 | [Expert](https://ai.atlaspath.dev/?lang=en#expert) | Eight production exercises on load, KV memory, Roofline, batching, traces, speech recognition, canaries and SLOs |
 
+[Run locally](#quick-start) · [Coding studio](#coding-studio) · [Cloud labs](#cloud-and-python) · [Source map](#source-map) · [Maintenance](#validate-and-maintain)
+
 Open the [interactive diagrams](https://ai.atlaspath.dev/#schemas) or [business cases](https://ai.atlaspath.dev/#terrain). The learning dashboard carousel supports touch, trackpad, arrow controls and keyboard navigation. Existing links to the original nine diagrams remain valid. System motion preferences apply to transitions, diagrams and scrolling.
+
+## What to try
+
+* **Attention**. Change one scaled logit in a three-token example. Follow the softmax weights and the weighted sum of values.
+* **Retrieval**. Keep the four highest-ranked passages, then rerank the same candidates. Observe recall change from 2/3 to 3/3 while the evidence set stays fixed.
+* **Inference**. Move from 12 to 13 concurrent sequences in a 24 GiB budget. Separate weights, runtime reserve and KV cache memory.
+* **Reliability**. Decide how to handle 14 ambiguous refund requests during a provider outage. Inspect the new evidence before resuming writes.
+
+The 9 animated diagrams with prediction exercises, 9 decision exercises, 6 labs, 63 glossary entries and 72 interview questions run locally in the browser. Pin a diagram’s final state and vary the input to compare two outcomes. Controls support step-by-step playback and reduced motion. All numerical examples use deterministic synthetic inputs. Published case studies have separate source links. No model provider, API key or database is required.
 
 ## Learn with diagrams
 
@@ -51,15 +76,6 @@ Across the 32 lessons and 21 tool courses, 53 interactive diagrams explain the p
 
 The [12 short films](https://ai.atlaspath.dev/?lang=en#films) run for 46 seconds each and render locally with timed captions, transcripts, playback controls and an optional original score. Reduced motion uses a representative still for each scene. The player pauses when the page is hidden. Watching a film leaves assessment scores unchanged.
 
-## What to try
-
-* **Attention**. Change one scaled logit in a three-token example. Follow the softmax weights and the weighted sum of values.
-* **Retrieval**. Keep the four highest-ranked passages, then rerank the same candidates. Observe recall change from 2/3 to 3/3 while the evidence set stays fixed.
-* **Inference**. Move from 12 to 13 concurrent sequences in a 24 GiB budget. Separate weights, runtime reserve and KV cache memory.
-* **Reliability**. Decide how to handle 14 ambiguous refund requests during a provider outage. Inspect the new evidence before resuming writes.
-
-The 9 animated diagrams with prediction exercises, 9 decision exercises, 6 labs, 63 glossary entries and 72 interview questions run locally in the browser. Pin a diagram’s final state and vary the input to compare two outcomes. Controls support step-by-step playback and reduced motion. All numerical examples use deterministic synthetic inputs. Published case studies have separate source links. No model provider, API key or database is required.
-
 ## Architecture and narrated films
 
 [Six case studies](https://ai.atlaspath.dev/?lang=en#systems) trace data across tools, with independent progress and a runnable Python exercise in each. The 22 annotated interfaces and figures are attributed in [CREDITS.md](CREDITS.md). [Twelve short films](https://ai.atlaspath.dev/?lang=en#films) include optional French or English synthetic narration, captions, transcripts and worked equations.
@@ -72,7 +88,9 @@ Write free-form code or solve the same six data problems in [Python](https://ai.
 
 ## Cloud and Python
 
-Follow a simulated incident on [AWS](https://ai.atlaspath.dev/?lang=en#cloud/aws), [Azure](https://ai.atlaspath.dev/?lang=en#cloud/azure) or [Google Cloud](https://ai.atlaspath.dev/?lang=en#cloud/gcp). Each case has an architecture walkthrough, adjustable simulation, incident response, two interview questions and links to the provider’s documentation. Atlas makes no cloud calls. The optional CLI instructions are read-only checks in an authorized sandbox. They can contact the provider when run in your terminal. Keep output private and confirm the account, region and project first. Provider logos in `docs/scripts/cloud.js` come from [AWS](https://a0.awsstatic.com/libra-css/images/logos/aws_logo_smile_179x109.png), [Azure](https://github.com/Azure) and [Google Cloud](https://github.com/GoogleCloudPlatform). Their owners retain all rights.
+Follow a simulated incident on [AWS](https://ai.atlaspath.dev/?lang=en#cloud/aws), [Azure](https://ai.atlaspath.dev/?lang=en#cloud/azure) or [Google Cloud](https://ai.atlaspath.dev/?lang=en#cloud/gcp). Each case has an architecture walkthrough, adjustable simulation, incident response, two interview questions and links to the provider’s documentation. Atlas makes no cloud calls.
+
+The optional CLI instructions are read-only checks in an authorized sandbox. They can contact the provider when run in your terminal. Keep output private and confirm the account, region and project first. Provider logos in `docs/scripts/cloud.js` come from [AWS](https://a0.awsstatic.com/libra-css/images/logos/aws_logo_smile_179x109.png), [Azure](https://github.com/Azure) and [Google Cloud](https://github.com/GoogleCloudPlatform). Their owners retain all rights.
 
 The three Terraform examples reproduce local calculations for tenant filtering, reciprocal rank fusion and a retry budget. Use a separate empty directory for each example. Follow the in-app commands to format, initialize, validate and plan. They need no provider, account or apply. The examples and their variants were checked with Terraform 1.10.5. Service listings, quotas and access policies vary by environment.
 
@@ -163,12 +181,18 @@ node check-updates.cjs firefox
 node check-updates.cjs webkit
 ```
 
-Run `python3 maintenance/releases.py` to check GitHub release metadata before rebuilding the cache. Only stable numeric tags, repository names and publication dates from a fixed list can enter the journal. Missing, invalid or regressing data stops the refresh. Release notes are never inserted as application code. The weekly workflow verifies tests and refreshes the release snapshot when needed. Pull requests run with read-only permissions. The hosted edition has a separate editorial review for material curriculum changes. Keep both languages aligned by module ID, preserve existing deep links and compare the underlying numbers and sources. Check the original documentation before changing any claim.
+Run `python3 maintenance/releases.py` to check GitHub release metadata before rebuilding the cache. Only stable numeric tags, repository names and publication dates from a fixed list can enter the journal. Missing, invalid or regressing data stops the refresh. Release notes are never inserted as application code. The weekly workflow verifies tests and refreshes the release snapshot when needed. Pull requests run with read-only permissions.
 
-Use `worker.template` for cache policy changes. Atlas activates a release automatically after the browser verifies and caches the full core bundle. A fresh, untouched visit can reload once. Active sessions keep their drafts and use the update on the next page load. Copy drafts before reloading manually. Downloaded media stays cached across updates while the media manifest is unchanged and browser storage permits. The release checker compares the HTML entry point and every public file against the deployed revision. To deploy another static copy, publish only the `docs/` directory, for example using [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Publishing a separate copy does not change the hosted edition.
+The hosted edition has a separate editorial review for material curriculum changes. Keep both languages aligned by module ID, preserve existing deep links and compare the underlying numbers and sources. Check the original documentation before changing any claim.
+
+Use `worker.template` for cache policy changes. Atlas activates a release automatically after the browser verifies and caches the full core bundle. A fresh, untouched visit can reload once. Active sessions keep their drafts and use the update on the next page load. Copy drafts before reloading manually. Downloaded media stays cached across updates while the media manifest is unchanged and browser storage permits.
+
+The release checker compares the HTML entry point and every public file against the deployed revision. To deploy another static copy, publish only the `docs/` directory, for example using [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Publishing a separate copy does not change the hosted edition.
 
 ## Data and scope
 
-Reading positions, the map goal, progress, bookmarks and self assessments stay in browser storage when available. Unfinished lessons reopen at the saved concept, including across language changes. Each save merges completed lessons and earned results from local storage to preserve progress when switching tabs. The optional scratchpad survives stage changes within a lesson and clears on navigation. They do not sync across browsers or devices. Draft interview answers are temporary. External documentation links require a connection. Local storage policies differ for file URLs and the browser can evict cached resources.
+Reading positions, the map goal, progress, bookmarks and self assessments stay in browser storage when available. Unfinished lessons reopen at the saved concept, including across language changes. Each save merges completed lessons and earned results from local storage to preserve progress when switching tabs. The optional scratchpad survives stage changes within a lesson and clears on navigation.
+
+Learning progress does not sync across browsers or devices. Draft interview answers are temporary. External documentation links require a connection. Local storage policies differ for file URLs and the browser can evict cached resources.
 
 See [credits](CREDITS.md) for illustration provenance, marks and font notices. This project grants no new license over third party materials.
