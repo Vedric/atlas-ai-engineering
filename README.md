@@ -1,10 +1,10 @@
+![Atlas AI Engineering — Interactive lessons, experiments and cloud labs](.github/project-banner.svg)
+
 # Atlas AI Engineering
 
 What should an AI assistant do when a museum visitor asks about a price missing from every source? Start with that question, then follow the same evidence problem through retrieval, model inference and production monitoring.
 
 [Open in French](https://ai.atlaspath.dev/?lang=fr) · [Open in English](https://ai.atlaspath.dev/?lang=en) · [Interactive attention demo](https://ai.atlaspath.dev/?lang=en#schemas/4) · [Payment incident exercise](https://ai.atlaspath.dev/?lang=en#terrain/2)
-
-![Atlas carrying a celestial sphere beside Mount Olympus](docs/assets/illustrations/olympus.webp)
 
 <p align="center">
   <img src="https://s3.dualstack.us-east-2.amazonaws.com/pythondotorg-assets/media/files/python-logo-only.svg" height="30" title="Python" alt="Python"> &nbsp;
@@ -43,6 +43,8 @@ Open the [interactive diagrams](https://ai.atlaspath.dev/#schemas) or [business 
 The 9 animated diagrams with prediction exercises, 9 decision exercises, 6 labs, 63 glossary entries and 72 interview questions run locally in the browser. Pin a diagram’s final state and vary the input to compare two outcomes. Controls support step-by-step playback and reduced motion. All numerical examples use deterministic synthetic inputs. Published case studies have separate source links. No model provider, API key or database is required.
 
 ## Learn with diagrams
+
+![Atlas carrying a celestial sphere beside Mount Olympus](docs/assets/illustrations/olympus.webp)
 
 [Visit the museum](https://ai.atlaspath.dev/?lang=en#parcours) to try a guided simulation of retrieval-augmented generation. Look up opening times, find an accessible entrance, then ask for a price the documents do not give. The demo runs locally and leaves learning progress unchanged. Readers can resume an unfinished lesson or go straight to [all modules](https://ai.atlaspath.dev/?lang=en#modules).
 
