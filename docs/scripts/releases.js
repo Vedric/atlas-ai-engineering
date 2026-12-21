@@ -1,8 +1,8 @@
 const releases = [
   {
     "repo": "pytorch/pytorch",
-    "tag": "v2.15.0",
-    "day": "2026-10-28"
+    "tag": "v2.16.0",
+    "day": "2026-12-17"
   },
   {
     "repo": "huggingface/transformers",
@@ -11,8 +11,8 @@ const releases = [
   },
   {
     "repo": "mlflow/mlflow",
-    "tag": "v3.18.1",
-    "day": "2026-12-09"
+    "tag": "v3.19.0",
+    "day": "2026-12-21"
   },
   {
     "repo": "qdrant/qdrant",
