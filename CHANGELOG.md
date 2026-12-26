@@ -2,6 +2,14 @@
 
 [Journal en français](https://ai.atlaspath.dev/?lang=fr#journal) · [English release notes](https://ai.atlaspath.dev/?lang=en#journal)
 
+## 2026-12-26
+
+* Added 32 bilingual engineering workshops, 96 scenario variants, comparison charts, investigations, validation criteria and official references. Added nine independently reproducible Python workshop examples.
+* Expanded the Studio to 36 challenges across Python, JavaScript and SQL. Added six AI engineering missions with four test datasets per language, two hints, an explicit solution, deterministic error guidance, and optional copy-only tutoring prompts for external assistants.
+* Reorganized primary navigation and added a resource library. Refined the Greek editorial typography, bronze accents, card surfaces, code workspace and both appearance modes, with reduced-motion support.
+* Kept existing lesson and challenge identifiers, public progress, and local runtime boundaries. The new mission tests run in all three bundled interpreters. Updated the offline manifest.
+* Documented the proposed commercial and mobile architecture separately; no authentication, paid services or live provider API calls were enabled.
+
 ## 2026-12-17
 
 ### Continuous lessons and Python experiments

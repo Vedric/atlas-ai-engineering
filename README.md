@@ -16,7 +16,7 @@ What should an AI assistant do when a museum visitor asks about a price missing 
   <img src="https://avatars.githubusercontent.com/u/2810941?s=200&v=4" height="30" title="Google Cloud" alt="Google Cloud">
 </p>
 
-Atlas teaches applied AI engineering in English and French through 26 modules. Nine core modules pair Greek mythology with engineering decisions. The interactive examples use synthetic data, so you can change an input and compare outcomes without a model provider or an API key.
+Atlas teaches applied AI engineering in English and French through 32 lessons. Nine core modules pair Greek mythology with engineering decisions. The interactive examples use synthetic data, so you can change an input and compare outcomes without a model provider or an API key.
 
 ## 🧭 Pick a starting point
 
@@ -84,9 +84,17 @@ The [12 short films](https://ai.atlaspath.dev/?lang=en#films) run for 46 seconds
 
 The optional local WebP and AAC bundles are Base64 text in `docs/assets`. Images are keyed by ID. Each audio file holds three clips in film order separated by a blank line. The service worker caches these on demand. The first visit to a new media bundle requires connectivity.
 
+## 🏛 Applied engineering workshops
+
+[Explore the workshop library](https://ai.atlaspath.dev/?lang=en#ateliers) · [Ateliers en français](https://ai.atlaspath.dev/?lang=fr#ateliers)
+
+Each of the 32 lessons has a companion workshop. Compare three deterministic assumptions (96 scenarios), inspect the numerical evidence and common-scale charts, then follow a three-part technical investigation and define acceptance criteria. The simulations are synthetic and distinct from published cases. Nine additional editable Python examples reproduce the calculations in the isolated Studio. Workshop results never grant lesson credit.
+
+Try [RAG authorization](https://ai.atlaspath.dev/?lang=en#ateliers/module-0), [GPU memory](https://ai.atlaspath.dev/?lang=en#ateliers/expert-1) or [a release canary](https://ai.atlaspath.dev/?lang=en#ateliers/project-2). The navigation now gives direct access to the workshops, Studio and [resource library](https://ai.atlaspath.dev/?lang=en#ressources).
+
 ## Coding studio
 
-Write free-form code or solve the same six data problems in [Python](https://ai.atlaspath.dev/#studio/python), [JavaScript](https://ai.atlaspath.dev/#studio/js) and [SQL](https://ai.atlaspath.dev/#studio/sql). Each solution has a hint, a separate reveal and four example datasets. A passing result means the output matches the fixtures. It does not certify general correctness. Drafts remain in page memory. Download code before reloading.
+Write free-form code or solve the same twelve data problems in [Python](https://ai.atlaspath.dev/#studio/python), [JavaScript](https://ai.atlaspath.dev/#studio/js) and [SQL](https://ai.atlaspath.dev/#studio/sql). Each challenge has two levels of hints, a separate solution reveal and four example datasets. The six AI engineering missions cover authorization-aware retrieval, claim evaluation, idempotency, KV cache memory, retry budgets and a canary gate. That gives 36 independently runnable challenges across the three languages. A passing result means the output matches the fixtures. It does not certify general correctness. Drafts remain in page memory. Download code before reloading. Copy an optional tutoring prompt containing only the bundled exercise and public test fixtures, then use your own account in ChatGPT, Codex, Claude or Gemini. Atlas sends no requests to these services.
 
 ## Cloud and Python
 
@@ -198,3 +206,7 @@ Reading positions, the map goal, progress, bookmarks and self assessments stay i
 Learning progress does not sync across browsers or devices. Draft interview answers are temporary. External documentation links require a connection. Local storage policies differ for file URLs and the browser can evict cached resources.
 
 See [credits](CREDITS.md) for illustration provenance, marks and font notices. This project grants no new license over third party materials.
+
+## Product evolution
+
+See [the implementation roadmap](PRODUCT-ROADMAP.md) for proposed accounts, genuinely useful subscriber features, approved AI tutoring, isolated full-runtime labs and mobile releases. These are not active in the public static edition.

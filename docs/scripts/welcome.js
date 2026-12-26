@@ -116,7 +116,7 @@ const Welcome = (() => {
       );
     const ready = started && Learn.keyOf(next) !== undefined;
     const nav = $("#nav");
-    nav.innerHTML = `<button type="button" class="introVisit" data-tour>${t("Visite guidée", "Take a tour")}</button><a href="#modules">${t("Parcours", "Learning paths")}</a><a href="#orientation">${t("Trouver mon niveau", "Find my level")}</a>`;
+    nav.innerHTML = `<button type="button" class="introVisit" data-tour>${t("Visite guidée", "Take a tour")}</button><a href="#modules">${t("Parcours", "Learning paths")}</a><a href="#ateliers">${t("Ateliers", "Workshops")}</a><a href="#studio">Studio</a>`;
     main.innerHTML = `<section class="prologue" aria-labelledby="bookTitle"><div class="opening">
         <div class="openingText">
           <div class="rubric"><svg aria-hidden="true" viewBox="0 0 42 23" width="42" height="23"><path d="M1 12H41M31 2L21 12L31 22" fill="none" stroke="currentColor"/><path d="M20 2Q20 11 11 12Q20 13 20 22Q20 13 29 12Q20 11 20 2" fill="currentColor"/></svg> Atlas AI Engineering</div>
@@ -177,6 +177,7 @@ const Welcome = (() => {
               `<a href="#${href}">${I(icon, 22)}<b>${n}</b> ${title}</a>`,
           )
           .join("")}</div>
+        ${Fieldwork.feature()}
         <section class="tour" id="tour" aria-labelledby="tourTitle">
           <div class="rubric">${t("Visite guidée", "Guided tour")} <i></i> ${t("Musée fictif d’Athéna", "Fictional Athena Museum")}</div>
           <h2 tabindex="-1" id="tourTitle">${t("D’où vient la réponse d’une IA ?", "Where does an AI answer come from?")}</h2>

@@ -140,14 +140,15 @@ for (const lang of Object.keys(studio.languages)) {
     async () => {
       const mod = await loadEngine(lang);
       assert.equal(WebAssembly.Module.imports(mod).length, 0);
-      assert.equal(studio.tasks.length, 6);
+      assert.equal(studio.tasks.length, 12);
       for (const task of studio.tasks) {
         assert.equal(task.expected.length, 4);
-        studio.fixtures.forEach((rows, j) => {
+        (task.fixtures ?? studio.fixtures).forEach((rows, j) => {
           const code = studio.pack(
             lang,
             studio.program(lang, task[lang]),
             rows,
+            task,
           );
           const r = execute(mod, code);
           assert.equal(r.status, "done", r.text);
@@ -204,5 +205,25 @@ test("All lesson experiments reproduce the initial and changed results in the lo
       assert.equal(r.status, "done", route + " " + r.text);
       assert.equal(r.text.trim(), value, route + " " + src);
     }
+  }
+});
+
+test("New mission identifiers, fixtures, solutions and links align across French and English", () => {
+  const english = vm.runInNewContext(read("scripts/studio.js") + ";Studio", {
+    tr: (f,g) => g,
+    e: s => s,
+  });
+  assert.equal(studio.keys.length,36);
+  assert.deepEqual([...studio.keys], [...english.keys]);
+  for (let i=6;i<12;i++) {
+    const fr=studio.tasks[i],en=english.tasks[i];
+    assert.notEqual(fr.prompt,en.prompt);
+    assert.notEqual(fr.hint,en.hint);
+    assert.notEqual(fr.why,en.why);
+    assert.equal(fr.lesson,en.lesson);
+    assert.match(fr.lesson,/^(module|expert)\/\d+$/);
+    assert.deepEqual(JSON.parse(JSON.stringify(fr.fixtures)),JSON.parse(JSON.stringify(en.fixtures)));
+    assert.deepEqual([...fr.expected],[...en.expected]);
+    for (const lang of Object.keys(studio.languages)) assert.equal(fr[lang],en[lang]);
   }
 });

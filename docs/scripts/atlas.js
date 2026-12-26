@@ -17,6 +17,7 @@ const $ = (q) => document.querySelector(q),
   all = (q, fn) => document.querySelectorAll(q).forEach(fn);
 const glyph = {
   code: "m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18",
+  copy: "M8 8h12v13H8zM16 8V3H3v13h5",
   moon: "M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10ZM17 3v5m-2.5-2.5h5",
   sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2",
   monitor: "M3 4h18v13H3zM8 21h8m-4-4v4",
@@ -252,22 +253,19 @@ function logo(k) {
   let [label, src] = logos[k];
   return `<img class="${["ml", "learn"].includes(k) ? "wide" : ""}" src="${src}" alt="${label}" title="${label}">`;
 }
-function header(p) {
+function header(route) {
   const prior = $("#nav [aria-current]")?.getBoundingClientRect();
-  const brief = [
-    names[0],
-    tr("Labos", "Labs"),
-    names[2],
-    names[3],
-    tr("Schémas", "Diagrams"),
-    "Cloud",
+  const sections = [
+    ["modules",tr("Parcours","Paths"),"book",["modules","module","debutant","expert","paths","orientation","project","carte"]],
+    ["ateliers",tr("Ateliers","Workshops"),"lab",["ateliers","labos","python","terrain"]],
+    ["studio","Studio","code",["studio"]],
+    ["cloud","Cloud","cloud",["cloud"]],
+    ["schemas",tr("Schémas","Diagrams"),"diagram",["schemas","animations","systems"]],
+    ["ressources",tr("Ressources","Resources"),"library",["ressources","entretiens","lexique","tools","modeles","films","journal","help","compare","privacy","about"]]
   ];
-  $("#nav").innerHTML = join(
-    [0, 5, 4, 1, 2, 3].map(
-      (i) =>
-        `<a class="navlink" aria-label="${names[i]}" ${i == p ? 'aria-current="page"' : ""} href="#${pages[i]}">${I(navI[i], 18)}${names[i] === brief[i] ? names[i] : `<span class="longNav">${names[i]}</span><span class="briefNav">${brief[i]}</span>`}</a>`,
-    ),
-  );
+  $("#nav").innerHTML = sections.map(([href,label,icon,active])=>
+    `<a class="navlink" aria-label="${label}" ${active.includes(route) ? 'aria-current="page"' : ""} href="#${href}">${I(icon,18)}<span>${label}</span></a>`
+  ).join("");
   const current = $("#nav [aria-current]");
   if (prior && current?.animate && !reduced()) {
     const rect = current.getBoundingClientRect();
@@ -604,6 +602,7 @@ function home() {
 ${state.mapGoal ? `<a class="link" data-active-goal href="#carte/${state.mapGoal}">${tr("Mon objectif", "My goal")} · ${e(Learn.title(Learn.keyOf(state.mapGoal)))} ${I("arrow", 16)}</a>` : ""}</div>
 ${Academy.levels()}
 ${Learn.dashboard()}
+${Fieldwork.feature()}
 ${Cloud.explore()}
 ${showcase()}
 ${careerGuide()}<div class="row sections"><div class="pair"><h2>${tr("Modules techniques", "Technical modules")}</h2>${state.done.length ? `<span class="badge">${state.done.length} / 9</span>` : ""}</div>
@@ -837,6 +836,7 @@ function hits(q) {
     ]),
     ...Cloud.search(),
     ...Learn.search(),
+    ...Fieldwork.search(),
     ...examples.map((x, i) => [
       tr(...x.title),
       "Python",
@@ -911,7 +911,7 @@ function render() {
   const introPage = ["accueil", "parcours", "main"].includes(p);
   document.body.classList.toggle("coverPage", introPage);
   const info = Object.hasOwn(AtlasUI.pages(), p);
-  header(p === "python" ? 1 : info || p === "journal" ? -1 : Math.max(0, t));
+  header(p);
   window.scrollTo(0, 0);
   const custom = introPage ? Welcome.view() : Learn.view(p, n);
   if (!custom) {
@@ -1089,7 +1089,7 @@ document.addEventListener("click", (ev) => {
       try {
         history.replaceState(null, "", "#entretiens");
       } catch {}
-      header(2);
+      header("entretiens");
       document.title = names[2] + " | Atlas AI Engineering";
       Study.open(false, undefined, true);
       scrollTo(0, 0);

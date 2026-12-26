@@ -1,0 +1,119 @@
+/* Atlas visual system: Aegean limestone by day, deep lapis by night.
+   Existing text and control colors retain their contrast; no global layout animations. */
+:root {
+  --atlas-rule: #a46b43;
+  --atlas-edge: #e7dfd2;
+  --atlas-tile-shadow: 0 2px 3px #21324706, 0 12px 32px #2132470a;
+  --atlas-label: #87502d;
+  --atlas-display: FR, Georgia, serif;
+}
+:root[data-theme="dark"] {
+  --atlas-rule: #c99768;
+  --atlas-edge: #405465;
+  --atlas-tile-shadow: 0 2px 4px #0002, 0 12px 32px #0003;
+  --atlas-label: #f0b77e;
+}
+@font-face {font-family:DM;src:url("assets/fonts/DMSans_400Regular.woff");font-weight:400;font-display:swap}
+@font-face {font-family:DM;src:url("assets/fonts/DMSans_700Bold.woff");font-weight:700;font-display:swap}
+@font-face {font-family:FR;src:url("assets/fonts/Fraunces_400Regular.woff");font-weight:400;font-display:swap}
+@font-face {font-family:FR;src:url("assets/fonts/Fraunces_700Bold.woff");font-weight:700;font-display:swap}
+body {font-family:DM,system-ui,sans-serif; line-height:1.57;}
+body > header .head {gap:clamp(12px,1.5vw,24px)}
+body:not(.coverPage) > header {background:var(--surface);border-bottom:1px solid var(--atlas-edge)}
+body:not(.coverPage) .head #nav {gap:clamp(12px,1.8vw,26px);min-width:0;}
+body:not(.coverPage) .head #nav .navlink {font-size:.88rem;line-height:1.28;}
+body:not(.coverPage) .head #nav .navlink[aria-current] {color:var(--atlas-label)}
+body:not(.coverPage) .head #nav .navlink[aria-current]:after {background:var(--atlas-rule)}
+body:not(.coverPage) .head #nav .navlink span {text-align:center;white-space:normal}
+.fwHero,.fwLessonHero,.pyLanding {
+  border-top:3px solid var(--atlas-rule);
+  border-radius:4px 4px 19px 19px;
+  box-shadow:var(--atlas-tile-shadow);
+}
+main :is(.fwHero,.fwLessonHero,.pyLanding) h1 {
+  font-family:var(--atlas-display);
+  font-weight:400;
+  letter-spacing:-.04em;
+  line-height:1.13;
+  font-size:clamp(2rem,4.4vw,3.4rem);
+  color:var(--ink);
+}
+.fwHero,.fwLessonHero {padding-block:clamp(25px,4vw,56px)}
+.fwHero .over,.fwLessonHero .over,.pyLanding .over {color:var(--atlas-label)}
+.fwHeroVisual {border:1px solid var(--atlas-edge);background:var(--lift);box-shadow:0 0 0 8px var(--lift)}
+.fwCard,.fwFeatureCard {border-radius:5px 5px 15px 15px;border-top:2px solid var(--atlas-rule);box-shadow:var(--atlas-tile-shadow)}
+.fwCards {gap:clamp(12px,2vw,22px)}
+.fwCard .over {color:var(--atlas-label);font-size:.71rem}
+.fwCard h3,.fwFeatureCard strong {font-size:1.14rem;line-height:1.39;letter-spacing:-.018em}
+.fwFeature .fwFeatureHead h2 {font-family:var(--atlas-display);font-weight:400;letter-spacing:-.035em;font-size:clamp(1.62rem,3vw,2.25rem)}
+.fwFeatureCard .atlasResourceDesc {color:var(--dim);line-height:1.52;font-size:.94rem;}
+.pyLanding {
+  padding:clamp(20px,4vw,43px);
+  margin:20px 0;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-top:3px solid var(--atlas-rule);
+}
+.pyLanding p {max-width:75ch;color:var(--dim);margin:8px 0}
+.studioFacts {display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:18px;color:var(--foam);font-size:.85rem;font-weight:700}
+.studioFacts span {display:flex;align-items:center;gap:7px}
+.codeLanguages {padding:7px;border-radius:13px;border:1px solid var(--line);background:var(--lift);width:max-content;max-width:100%;gap:5px}
+.codeLanguages a {border-color:transparent;background:transparent;border-radius:8px;padding:11px 20px}
+.codeLanguages [aria-current] {background:var(--surface);border-color:var(--atlas-edge);color:var(--foam);box-shadow:var(--atlas-tile-shadow)}
+.codeDesk {grid-template-columns:minmax(245px,1fr) minmax(0,2.8fr);gap:clamp(16px,2.5vw,28px)}
+.codeDesk aside.panel,.codeEditor.panel {border:1px solid var(--atlas-edge);box-shadow:var(--atlas-tile-shadow);border-radius:15px;}
+.codeTasks {gap:5px}
+.codeTasks h3 {font-size:.73rem;color:var(--atlas-label);letter-spacing:.055em;text-transform:uppercase;margin:18px 0 4px}
+.codeTasks a {font-weight:600;gap:10px;min-height:44px;padding:10px 11px;border-color:transparent;border-radius:7px;overflow-wrap:anywhere}
+.codeTasks a[aria-current] {border-left:3px solid var(--atlas-rule);background:var(--seaGlass);color:var(--ink)}
+.codeTasks a > span:last-child {min-width:0;}
+.studioNavIcon {display:grid;place-items:center;flex:0 0 17px;color:var(--foam)}
+.studioLesson {display:inline-flex;gap:9px;align-items:center;margin:2px 0 12px}
+.codeEditor h2 {font-size:clamp(1.32rem,2.4vw,2rem);line-height:1.26;letter-spacing:-.025em}
+.codeEditor .ide {margin-block:20px;border-radius:12px;}
+.codeEditor .pyActions #runPy {min-height:44px}
+.codeEditor #consolePy {padding:15px}
+.codeEditor .pyHelp {padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:var(--lift)}
+.codeEditor .pyHelp summary {min-height:44px;line-height:1.35}
+.studioProviders {display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.studioProviders a {display:flex;align-items:center;gap:6px;padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:700}
+.studioProviders a:hover {border-color:var(--foam)}
+#indentCode {color:#d0e3ef}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  :is(.fwCard,.fwFeatureCard,.codeTasks a,.studioProviders a,.codeLanguages a,.tile,.toolCard,.filmCard) {
+    transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease,transform .18s ease;
+  }
+  :is(.fwCard,.fwFeatureCard,.tile,.toolCard,.filmCard):hover {box-shadow:0 8px 24px #162d4418;transform:translateY(-2px)}
+  [data-theme="dark"] :is(.fwCard,.fwFeatureCard,.tile,.toolCard,.filmCard):hover {box-shadow:0 8px 24px #0004}
+}
+@media(max-width:1110px) {
+  body:not(.coverPage) > header .head {gap:0}
+  body:not(.coverPage) .head #nav {gap:0}
+}
+@media(max-width:850px) {
+  .codeDesk {grid-template-columns:minmax(0,1fr)}
+  .codeEditor.panel {padding:clamp(14px,3vw,25px)}
+  .codeLanguages {width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .codeLanguages a {text-align:center;justify-content:center;padding:10px 6px;min-width:0}
+}
+@media(max-width:750px) {
+  body:not(.coverPage) .head #nav {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+  body:not(.coverPage) .head #nav .navlink {font-size:clamp(.62rem,2.55vw,.82rem);padding-inline:1px;white-space:normal}
+  .fwHero,.fwLessonHero,.pyLanding {margin-top:12px}
+}
+@media(max-width:359px) {
+  body:not(.coverPage) .head #nav .navlink {font-size:.62rem}
+  .studioFacts {gap:7px 14px}
+}
+@media(prefers-reduced-motion:reduce) {
+  :is(.fwCard,.fwFeatureCard,.codeTasks a,.studioProviders a,.codeLanguages a) {transition:none!important;transform:none!important}
+}
+#studioDiagnosis {font-size:.88rem;color:#c4dfef;line-height:1.55;margin:12px 0 0;padding-top:10px;border-top:1px solid #435c6d}
+#studioDiagnosis[hidden] {display:none}
+/* Keep the actual editor high in the viewport. */
+.pyLanding {padding:clamp(18px,3vw,30px);}
+main .pyLanding h1 {margin:8px 0 10px;font-size:clamp(1.9rem,3.6vw,2.8rem);}
+.pyLanding .studioFacts {margin-top:12px;}
+.codeEditor #consolePy #pyResult {color:#e2eef7;}
+.codeEditor #runState {color:#acdccc;}
+.codeEditor #consolePy[data-state=error] #runState {color:#ffb49c;}
