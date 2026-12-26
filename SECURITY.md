@@ -38,10 +38,12 @@ Revert the affected change in Git, run checks, then merge the reviewed revert to
 
 ## Optional AI tools
 
-The workshop copy action uses only the bundled example and its instructions. A clipboard fallback offers text for manual selection. Neither interview answers nor local progress are included. Pasting into an external product shares that text with the chosen provider under that provider's terms. Training material is untrusted input to an assistant. Keep the exercise separate from real repositories and review generated code locally.
+The workshop and Studio tutoring copy actions use only the bundled example, its instructions and synthetic public test fixtures. A clipboard fallback offers text for manual selection. Neither interview answers nor local progress are included. Pasting into an external product shares that text with the chosen provider under that provider's terms. Training material is untrusted input to an assistant. Keep the exercise separate from real repositories and review generated code locally.
 
 If a future version needs live tutoring, first scope a text-only service without filesystem, shell or production access. Validate identity, input length and lesson IDs. Apply a per-user rate limit, a total spend limit, short timeouts and output limits. Keep vendor credentials in server-side secret storage. Render model responses as text. Define data retention and an incident process before accepting user input. An agent that can run code needs additional isolation, disposable workspaces and explicit authorization for side effects. Evaluate that separately. Provider documentation is available for [Claude Agent SDK](https://platform.claude.com/docs/en/agent-sdk/overview) and the [Codex SDK](https://developers.openai.com/codex/sdk/).
 
 ## Hosting boundaries
 
 The Node server sends a Content Security Policy with framing restrictions, referrer policy, MIME protection and a permissions policy. Static hosting includes a meta policy for resource loading. It cannot enforce frame-ancestors through HTML and its response headers depend on the host. A production gateway should enforce the full policy, HTTPS and an appropriate HSTS policy on an isolated domain. Review third-party branding and asset licenses before commercial use. Keep private lessons out of the public tree and its history, including the offline cache.
+
+The commercial architecture is proposed in PRODUCT-ROADMAP.md. It is not implemented or enforced by this static release.

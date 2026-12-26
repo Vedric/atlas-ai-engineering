@@ -180,6 +180,40 @@ async function checkPath(page, base, lang) {
       visible(".courseSummary");
     }, route);
   }
+  // Fieldwork is optional, cannot alter lesson credit, and remains readable
+  // when the viewport is narrow. Each result is tested in the rendered page.
+  await go("ateliers", ".fwCatalogue");
+  assert.equal(await page.locator(".fwCard").count(), 32);
+  const workshopLinks = await page.locator(".fwCard h3 a").evaluateAll(
+    links => links.map(a => a.hash.slice(1)),
+  );
+  for (const route of workshopLinks) {
+    await go(route, ".fwWorkshop");
+    const radios = page.locator('input[name=fwScenario]');
+    assert.equal(await radios.count(), 3);
+    for (let i=0;i<3;i++) {
+      await radios.nth(i).check();
+      assert.ok((await page.locator("#fwMetrics").innerText()).length > 0);
+      assert.doesNotMatch(await page.locator("#fwMetrics").innerText(), /NaN|Infinity|undefined/);
+    }
+    await page.locator(".fwComparison summary").click();
+    assert.ok(await page.locator(".fwCompare table").isVisible());
+    assert.equal(await page.locator(".fwLessonHero").evaluate(el=>getComputedStyle(el).position), "static");
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1), route);
+  }
+  for (const lang of ["python","js","sql"]) {
+    await go("studio/"+lang+"-6", "#pyInput");
+    await button("#checkCode").click();
+    await button("#consolePy[data-state=error]").waitFor({timeout:18000});
+    await button(".solution summary").click();
+    await button("#pyInput").fill(await button(".solution pre code").textContent());
+    await button("#checkCode").click();
+    await button("#consolePy[data-state=done]").waitFor({timeout:18000});
+    assert.match(await button("#runState").innerText(), /4 \/ 4/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+  }
+  await go("ressources", ".fwCatalogue");
+  assert.equal(await page.locator(".fwFeatureCard").count(), 9);
   const progress = await saved();
   assert.deepEqual(progress.readLessons.sort(), routes.sort());
   for (const key of ["done", "projects", "academy", "cloud"])
