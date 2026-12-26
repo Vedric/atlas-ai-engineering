@@ -16,7 +16,7 @@ const AtlasPalette = (() => {
     const [p,n]=String(route||'').replace(/^#/,'').split('/');
     if(Object.hasOwn(groups,p))return (n!==undefined&&/^\d+$/.test(n)?groups[p][Number(n)]:undefined)||lookup({debutant:'blue',expert:'indigo',labos:'teal',schemas:'iris',terrain:'rose'},p,'bronze');
     if(p==='ateliers'&&n&&/^(module|debutant|expert|project|cloud)-[\w]+$/.test(n))return map(n.replace('-','/'));
-    if(p==='operations')return Object.hasOwn(operation,n)?operation[n]:'bronze';
+    if(p==='operations'||p==='forge')return Object.hasOwn(operation,n)?operation[n]:'bronze';
     if(p==='cloud')return lookup({aws:'copper',azure:'blue',gcp:'teal'},n,'blue');
     if(p==='tools')return Object.hasOwn(tools,n)?tools[n]:'iris';
     if(p==='studio'){
