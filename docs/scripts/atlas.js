@@ -257,7 +257,7 @@ function header(route) {
   const prior = $("#nav [aria-current]")?.getBoundingClientRect();
   const sections = [
     ["modules",tr("Parcours","Paths"),"book",["modules","module","debutant","expert","paths","orientation","project","carte"]],
-    ["ateliers",tr("Ateliers","Workshops"),"lab",["ateliers","labos","python","terrain"]],
+    ["ateliers",tr("Ateliers","Workshops"),"lab",["ateliers","labos","python","terrain","operations"]],
     ["studio","Studio","code",["studio"]],
     ["cloud","Cloud","cloud",["cloud"]],
     ["schemas",tr("Schémas","Diagrams"),"diagram",["schemas","animations","systems"]],
@@ -603,6 +603,7 @@ ${state.mapGoal ? `<a class="link" data-active-goal href="#carte/${state.mapGoal
 ${Academy.levels()}
 ${Learn.dashboard()}
 ${Fieldwork.feature()}
+${Operations.feature()}
 ${Cloud.explore()}
 ${showcase()}
 ${careerGuide()}<div class="row sections"><div class="pair"><h2>${tr("Modules techniques", "Technical modules")}</h2>${state.done.length ? `<span class="badge">${state.done.length} / 9</span>` : ""}</div>
@@ -837,6 +838,7 @@ function hits(q) {
     ...Cloud.search(),
     ...Learn.search(),
     ...Fieldwork.search(),
+    ...Operations.search(),
     ...examples.map((x, i) => [
       tr(...x.title),
       "Python",
@@ -931,6 +933,7 @@ function render() {
     else home();
   }
   Learn.enhance(p, n);
+  AtlasPalette.apply(main, p + (n===undefined?"":"/"+n));
   document.title =
     (custom ||
       (info
