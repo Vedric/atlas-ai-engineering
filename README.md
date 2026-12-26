@@ -42,6 +42,14 @@ Open the [interactive diagrams](https://ai.atlaspath.dev/#schemas) or [business 
 
 The 9 animated diagrams with prediction exercises, 9 decision exercises, 6 labs, 63 glossary entries and 72 interview questions run locally in the browser. Pin a diagram’s final state and vary the input to compare two outcomes. Controls support step-by-step playback and reduced motion. All numerical examples use deterministic synthetic inputs. Published case studies have separate source links. No model provider, API key or database is required.
 
+## Engineering in production
+
+[Operations room](https://ai.atlaspath.dev/?lang=en#operations) · [Salle des opérations](https://ai.atlaspath.dev/?lang=fr#operations)
+
+Six bilingual incident drills put learners in charge of reliability, security, evaluation, GPU capacity, agent side effects and cost. Each includes five interactive architecture nodes, three independent evidence snapshots, three decisions, immediate feedback, official references and a downloadable debrief. Critical mistakes cannot be offset by other correct answers. Completion stays local and is not a professional certification. The incidents are fictional, use deterministic data and never interact with external services.
+
+Ten topic-specific color families identify lessons, workshops, diagrams, code and incident drills in both modes without replacing status labels. Motion preferences are respected; no external font, animation library or network dependency was added.
+
 ## Learn with diagrams
 
 ![Atlas carrying a celestial sphere beside Mount Olympus](docs/assets/illustrations/olympus.webp)
