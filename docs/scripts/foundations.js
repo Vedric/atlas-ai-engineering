@@ -1801,7 +1801,7 @@ const Foundations = (() => {
       Experiments[route].code,
     );
     one(".activityLead").textContent = lead.textContent;
-    one(".readTools").insertAdjacentHTML("afterend", Fieldwork.teaser(route));
+    one(".readTools").insertAdjacentHTML("afterend", Fieldwork.teaser(route)+Operations.teaser(route));
     lead.textContent = LessonDepth[route].opening;
     const foot = one(".wordFoot"),
       glossary = main.querySelector(".reading .acc");

@@ -4,6 +4,11 @@
 
 ## 2026-12-26
 
+* Added six bilingual production incident drills, 18 decisions, 30 interactive architecture nodes, independent synthetic evidence, source-linked explanations and exportable debriefs. Critical safety and reliability criteria cannot be compensated for by a high average.
+* Added ten domain-specific palettes in both light and dark modes, covering lessons, workshop surfaces, technical diagrams, code navigation, labs and incident cards. Tested all 20 accent-on-tint combinations for normal-text contrast.
+* Kept prior learning IDs and progress, added a canonical reference to the official domain, and extended unit and optional browser regression checks.
+
+
 * Added 32 bilingual engineering workshops, 96 scenario variants, comparison charts, investigations, validation criteria and official references. Added nine independently reproducible Python workshop examples.
 * Expanded the Studio to 36 challenges across Python, JavaScript and SQL. Added six AI engineering missions with four test datasets per language, two hints, an explicit solution, deterministic error guidance, and optional copy-only tutoring prompts for external assistants.
 * Reorganized primary navigation and added a resource library. Refined the Greek editorial typography, bronze accents, card surfaces, code workspace and both appearance modes, with reduced-motion support.

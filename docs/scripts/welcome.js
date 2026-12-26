@@ -178,6 +178,7 @@ const Welcome = (() => {
           )
           .join("")}</div>
         ${Fieldwork.feature()}
+        ${Operations.feature()}
         <section class="tour" id="tour" aria-labelledby="tourTitle">
           <div class="rubric">${t("Visite guidée", "Guided tour")} <i></i> ${t("Musée fictif d’Athéna", "Fictional Athena Museum")}</div>
           <h2 tabindex="-1" id="tourTitle">${t("D’où vient la réponse d’une IA ?", "Where does an AI answer come from?")}</h2>

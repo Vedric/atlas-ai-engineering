@@ -212,8 +212,33 @@ async function checkPath(page, base, lang) {
     assert.match(await button("#runState").innerText(), /4 \/ 4/);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
   }
+  await go("operations", ".opsCards");
+  assert.equal(await page.locator(".opsCard").count(), 6);
+  assert.equal(await page.locator(".opsCard[data-domain]").count(), 6);
+  const exercises = {aegis:[1,2,0],hermes:[0,1,2],themis:[1,2,1],prometheus:[0,1,2],apollo:[1,2,1],argos:[2,1,2]};
+  for (const [id,answers] of Object.entries(exercises)) {
+    await go("operations/"+id,".opsStage");
+    for (let n=0;n<5;n++) {
+      await button(`[data-ops-node="${n}"]`).click();
+      assert.equal(await button(`[data-ops-node="${n}"]`).getAttribute("aria-pressed"),"true");
+      assert.ok((await button("#opsFlowNote").innerText()).length>50);
+    }
+    for (const answer of answers) {
+      assert.equal(await button("#opsCommit").isEnabled(),false);
+      await page.locator('input[name="opsChoice"]').nth(answer).check();
+      await button("#opsCommit").click();
+      assert.equal(await button(".opsFeedback").getAttribute("data-grade"),"2");
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),id);
+      await button("#opsNext").click();
+    }
+    assert.equal(await button(".opsReviewHeader").getAttribute("data-passed"),"true");
+    assert.match(await button(".opsReviewStats").innerText(),/6 \/ 6/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),id);
+  }
+  await go("operations", ".opsCards");
+  assert.equal(await page.locator('.opsStatus[data-status="2"]').count(),6);
   await go("ressources", ".fwCatalogue");
-  assert.equal(await page.locator(".fwFeatureCard").count(), 9);
+  assert.equal(await page.locator(".fwFeatureCard").count(), 10);
   const progress = await saved();
   assert.deepEqual(progress.readLessons.sort(), routes.sort());
   for (const key of ["done", "projects", "academy", "cloud"])
@@ -321,6 +346,7 @@ async function run(name) {
     for (const [lang, width, colorScheme] of [
       ["fr", 320, "dark"],
       ["en", 1280, "light"],
+      ["fr", 768, "light"],
     ]) {
       const page = await browser.newPage({
         viewport: { width, height: 820 },

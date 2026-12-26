@@ -1,0 +1,94 @@
+/* Atlas color system: topic identity, independent of success/warning/error states.
+   Each family has its own contrast-safe foreground, tint and border in both modes. */
+[data-domain="bronze"] {--domain-ink:#784b2b;--domain-tint:#f6e9d8;--domain-strong:#a36a40;--domain-edge:#dbc1a4;}
+[data-domain="teal"] {--domain-ink:#125e59;--domain-tint:#dff2ee;--domain-strong:#217d75;--domain-edge:#a0d2ca;}
+[data-domain="amber"] {--domain-ink:#805215;--domain-tint:#fff0cb;--domain-strong:#b78026;--domain-edge:#e5c784;}
+[data-domain="plum"] {--domain-ink:#6b3f79;--domain-tint:#f0e4f5;--domain-strong:#9a65b0;--domain-edge:#d2b7df;}
+[data-domain="blue"] {--domain-ink:#245987;--domain-tint:#e2effb;--domain-strong:#397cb4;--domain-edge:#b3d0ea;}
+[data-domain="iris"] {--domain-ink:#524799;--domain-tint:#ece9fc;--domain-strong:#7968c4;--domain-edge:#c6bbed;}
+[data-domain="copper"] {--domain-ink:#924321;--domain-tint:#fae6dc;--domain-strong:#bc6c40;--domain-edge:#e7b49a;}
+[data-domain="indigo"] {--domain-ink:#364995;--domain-tint:#e4e9fb;--domain-strong:#687dd2;--domain-edge:#b4c1ed;}
+[data-domain="forest"] {--domain-ink:#2a653b;--domain-tint:#e4f1df;--domain-strong:#55935d;--domain-edge:#afd2a5;}
+[data-domain="rose"] {--domain-ink:#903d58;--domain-tint:#fae5ed;--domain-strong:#be6685;--domain-edge:#e7b2c4;}
+:root[data-theme="dark"] [data-domain="bronze"] {--domain-ink:#f3c695;--domain-tint:#3a302b;--domain-strong:#d2a276;--domain-edge:#67503b;}
+:root[data-theme="dark"] [data-domain="teal"] {--domain-ink:#a2e5d8;--domain-tint:#153d3b;--domain-strong:#6cbaaf;--domain-edge:#3c7770;}
+:root[data-theme="dark"] [data-domain="amber"] {--domain-ink:#f4cf7d;--domain-tint:#433722;--domain-strong:#d2a756;--domain-edge:#735e32;}
+:root[data-theme="dark"] [data-domain="plum"] {--domain-ink:#e1b6ee;--domain-tint:#392c48;--domain-strong:#bc8bd0;--domain-edge:#665079;}
+:root[data-theme="dark"] [data-domain="blue"] {--domain-ink:#a6d5ff;--domain-tint:#1d3a52;--domain-strong:#77b5eb;--domain-edge:#436c93;}
+:root[data-theme="dark"] [data-domain="iris"] {--domain-ink:#cdc0ff;--domain-tint:#302d50;--domain-strong:#a393e9;--domain-edge:#5a518a;}
+:root[data-theme="dark"] [data-domain="copper"] {--domain-ink:#ffc0a0;--domain-tint:#472e26;--domain-strong:#e89a73;--domain-edge:#845740;}
+:root[data-theme="dark"] [data-domain="indigo"] {--domain-ink:#b6c7ff;--domain-tint:#263650;--domain-strong:#8da3f2;--domain-edge:#4e649e;}
+:root[data-theme="dark"] [data-domain="forest"] {--domain-ink:#b8e3a9;--domain-tint:#233c32;--domain-strong:#8cbd78;--domain-edge:#4d7553;}
+:root[data-theme="dark"] [data-domain="rose"] {--domain-ink:#f6bfd4;--domain-tint:#442c3e;--domain-strong:#da8cae;--domain-edge:#80556e;}
+main[data-domain] :is(.modHero,.acIntro,.cloudHero,.fwLessonHero,.pyLanding,.opsDrillHeader,.stageIntro) {
+  border:1px solid var(--domain-edge);border-top:3px solid var(--domain-strong);
+  border-radius:5px 5px 16px 16px;background:var(--domain-tint);
+  background:linear-gradient(118deg,var(--domain-tint),color-mix(in srgb,var(--surface) 76%,var(--domain-tint)));
+  padding:clamp(18px,3vw,36px);box-shadow:var(--atlas-tile-shadow);min-width:0;
+}
+main[data-domain] .modHero {gap:clamp(14px,3vw,30px);}
+main[data-domain] :is(.modHero,.acIntro,.cloudHero,.stageIntro,.fwLessonHero,.pyLanding,.opsDrillHeader) h1 {
+  font-family:var(--atlas-display);font-weight:400;color:var(--ink);font-size:clamp(1.95rem,4.15vw,3.1rem);line-height:1.15;letter-spacing:-.036em;overflow-wrap:anywhere;
+}
+main[data-domain] :is(.modHero,.acIntro,.stageIntro,.fwLessonHero,.opsDrillHeader) img:not(.logoRow img) {mix-blend-mode:normal;object-fit:contain;border-radius:50%;}
+main[data-domain] :is(.modHero,.acIntro,.cloudHero,.stageIntro,.opsDrillHeader) .over,
+main[data-domain] :is(.fwLessonHero,.pyLanding,.opsDrillHeader) .opsEditorial,
+main[data-domain] :is(.fwLessonHero,.pyLanding) .over {color:var(--domain-ink);}
+/* Cards and the library have domain-specific accents even on mixed-topic pages. */
+main :is(.tile,.acTile,.fwCard,.fwFeatureCard,.opsCard,.toolCard,.filmCard,.guide,.cloudCard)[data-domain] {
+  border-color:var(--domain-edge);border-top:3px solid var(--domain-strong);border-radius:5px 5px 15px 15px;
+  background:var(--surface);background:linear-gradient(155deg,var(--domain-tint) 0%,var(--surface) 65%);box-shadow:var(--atlas-tile-shadow);
+}
+main :is(.fwCard,.fwFeatureCard,.opsCard,.acTile,.toolCard,.filmCard,.guide)[data-domain] :is(.over,.opsEditorial,.fwFeatureBadge){color:var(--domain-ink);}
+main :is(.opsCard,.fwFeatureCard,.acTile,.toolCard,.pathStep)[data-domain] :is(.opsTileIcon,.fwIcon,.fwFeatureBadge,.opsCardAction) {color:var(--domain-ink);}
+main :is(.opsCard,.fwFeatureCard)[data-domain] :is(.opsTileIcon,.fwIcon){background:var(--domain-tint);border:1px solid var(--domain-edge);}
+main .pathStep[data-domain] {border-inline-start:3px solid var(--domain-strong);}
+main .pathStep[data-domain]>span:first-child {color:var(--domain-ink);background:var(--domain-tint);}
+/* Distinct chapter surfaces make definitions, practice and deeper investigation easy to recognize. */
+main[data-domain] .trail {border-top:3px solid var(--domain-strong);}
+main[data-domain] .trail .viewChoice [aria-pressed=true] {background:var(--domain-ink);color:var(--surface);}
+:root[data-theme="dark"] main[data-domain] .trail .viewChoice [aria-pressed=true] {background:var(--domain-tint);color:var(--domain-ink);box-shadow:inset 0 0 0 1px var(--domain-strong);}
+main[data-domain] .trail .conceptNodes button[aria-pressed=true], main[data-domain] .archNodes button[aria-pressed=true] {background:var(--domain-tint);border-color:var(--domain-strong);box-shadow:inset 0 0 0 1px var(--domain-strong);}
+main[data-domain] .conceptNodes button[aria-pressed=true] small,main[data-domain] .conceptNodes button svg,main[data-domain] .conceptLink,main[data-domain] .archNodes button[aria-pressed=true] small {color:var(--domain-ink);}
+main[data-domain] .conceptNodes .flowInk {stroke:var(--domain-strong);}
+main[data-domain] .trail .trailCard {border-inline-start-color:var(--domain-strong);}
+main[data-domain] .trail .trailCard h3 {color:var(--domain-ink);}
+main[data-domain] .trail .trailCard h3 span {color:var(--domain-ink);}
+main[data-domain] .trail .chapterText .definition {background:var(--domain-tint);border-left:3px solid var(--domain-strong);padding:clamp(13px,1.8vw,19px);border-radius:0 8px 8px 0;color:var(--ink);}
+main[data-domain] .trail .chapterSide {border-inline-start-color:var(--domain-strong);}
+main[data-domain] .trail .chapterSide :is(strong,a),main[data-domain] .trail .readTools .link {color:var(--domain-ink);}
+main[data-domain] .trail .explainWhy {border-color:var(--domain-edge);background:var(--surface);}
+main[data-domain] .trail .explainWhy>strong {color:var(--domain-ink);}
+main[data-domain] .trail .appliedStep {background:var(--domain-tint);border-left-color:var(--domain-strong);padding:clamp(14px,2vw,22px);border-radius:0 9px 9px 0;}
+main[data-domain] .trail .appliedStep :is(.over,strong) {color:var(--domain-ink);}
+main[data-domain] .trail .mathRecall {border-color:var(--domain-edge);}
+main[data-domain] .trail .mathRecall summary small {color:var(--domain-ink);}
+main[data-domain] .fieldworkTeaser,main[data-domain] .opsLesson {border-color:var(--domain-edge);background:var(--domain-tint);}
+main[data-domain] .fieldworkTeaser .fwIcon {background:var(--surface);color:var(--domain-ink);}
+main[data-domain] .fieldworkTeaser :is(.fwTeaserAction,small),main[data-domain] .opsLesson :is(a,small) {color:var(--domain-ink);}
+main[data-domain] .opsLesson {border-inline-start-color:var(--domain-strong);}
+/* Labs and code: colorful task context while keeping the console's contrast and code token colors. */
+main[data-domain] .case,main[data-domain] .fwInputs {border-color:var(--domain-edge);}
+main[data-domain] .case {background:var(--domain-tint);border-left:3px solid var(--domain-strong);}
+main[data-domain] .labgrid #settings,main[data-domain] .labgrid #results {border-top:3px solid var(--domain-strong);}
+main[data-domain] .labgrid #settings {background:var(--surface);background:linear-gradient(160deg,var(--domain-tint),var(--surface) 75%);}
+main[data-domain] :is(.labgrid,.fwInputs) input[type="range"],main[data-domain] .fwOption input {accent-color:var(--domain-ink);}
+main[data-domain] .fwOption:has(input:checked) {background:var(--domain-tint);border-color:var(--domain-strong);}
+main[data-domain] :is(.fwBench,.fwInvestigation,.fwValidation,.codeEditor.panel) {border-top:3px solid var(--domain-strong);}
+main[data-domain] :is(.fwSectionHeading,.fwValidation,.fwNext) .over {color:var(--domain-ink);}
+main[data-domain] .codeTasks a[aria-current],main[data-domain] .codeLanguages [aria-current] {border-color:var(--domain-edge);background:var(--domain-tint);color:var(--domain-ink);}
+main[data-domain] .codeTasks a[aria-current] {border-left:3px solid var(--domain-strong);}
+main[data-domain] .codeTasks h3,main[data-domain] .studioLesson {color:var(--domain-ink);}
+main[data-domain] .opsFlow li>button[aria-pressed=true] {border-color:var(--domain-strong);color:var(--domain-ink);background:var(--domain-tint);box-shadow:inset 0 -2px var(--domain-strong);}
+main[data-domain] .opsFlowNote {background:var(--domain-tint);border-inline-start-color:var(--domain-strong);}
+main[data-domain] .opsStepper li[aria-current=step] {background:var(--domain-tint);color:var(--ink);box-shadow:inset 0 -3px var(--domain-strong);}
+main[data-domain] .opsChoice:has(input:checked) {background:var(--domain-tint);border-color:var(--domain-strong);}
+main[data-domain] .opsEvidence {border-top:3px solid var(--domain-strong);}
+main[data-domain] .opsStageTitle .opsEditorial {color:var(--domain-ink);}
+@media(max-width:610px) {
+  main[data-domain] :is(.modHero,.acIntro,.stageIntro) {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+  main[data-domain] :is(.modHero,.acIntro,.stageIntro) img {display:none;}
+  main[data-domain] .modHero h1 {font-size:clamp(1.8rem,7.2vw,2.35rem);}
+  main[data-domain] .opsStepper li[aria-current=step] {box-shadow:inset 3px 0 var(--domain-strong);}
+}
+@media(prefers-reduced-motion:reduce){main[data-domain] :is(.tile,.acTile,.fwCard,.fwFeatureCard,.opsCard,.toolCard,.filmCard,.guide){transition:none!important;transform:none!important;}}

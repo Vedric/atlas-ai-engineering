@@ -117,3 +117,13 @@ main .pyLanding h1 {margin:8px 0 10px;font-size:clamp(1.9rem,3.6vw,2.8rem);}
 .codeEditor #consolePy #pyResult {color:#e2eef7;}
 .codeEditor #runState {color:#acdccc;}
 .codeEditor #consolePy[data-state=error] #runState {color:#ffb49c;}
+/* Editorial type hierarchy: display face reserved for titles, humanist sans for work. */
+:root { --atlas-edge:#e3d9ca; --atlas-rule:#9a603b; --atlas-label:#80502e; }
+:root[data-theme="dark"] { --atlas-edge:#41566a; --atlas-rule:#c99768; --atlas-label:#efbb89; }
+body {font-synthesis:none;text-rendering:optimizeLegibility;}
+main :is(h2,h3) {letter-spacing:-.017em;}
+main :is(.fwCard,.fwFeatureCard,.tile,.toolCard,.filmCard) p {line-height:1.58;}
+main :is(.fwHero,.pyLanding,.fwLessonHero) > div:first-child > p {max-width:66ch;}
+main :is(.fwCard,.fwFeatureCard,.codeEditor,.opsCard) :is(h3,strong) {overflow-wrap:anywhere;}
+:is(button,a,summary):focus-visible {outline-offset:4px;}
+@media(prefers-reduced-motion:reduce) {button,a,summary {transition:none!important;}}

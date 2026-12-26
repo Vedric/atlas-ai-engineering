@@ -2,6 +2,8 @@
 
 Atlas distributes public training material. Every lesson and bundled file can be read by anyone. The public deployment is unsuitable for confidential documents, paid content, identity management or secret keys.
 
+The operations room evaluates local choices against fixed, fictional incident snapshots. Its best result is stored on the learner’s device; reports contain the selected choices and synthetic evidence, not external system data. No infrastructure operations, model requests, authentication or provider integrations are performed.
+
 ## Trust boundaries
 
 | Area | Controls | Residual risk |

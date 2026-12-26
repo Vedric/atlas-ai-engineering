@@ -113,15 +113,15 @@ const AtlasUI = (() => {
           [
             tr("Sur ton appareil", "On your device"),
             tr(
-              "Atlas mémorise la langue, le thème, la vue, les favoris, les leçons lues, les positions de lecture, les tests réussis et les autoévaluations dans le stockage local du navigateur. Le cache conserve les cours hors connexion. Les voix et visuels documentaires sont mis en cache à la demande. Ces données ne sont pas synchronisées entre appareils.",
-              "Atlas stores language, theme, layout, bookmarks, finished lessons, reading positions, quiz completions and self-assessments in browser storage. The cache keeps lessons offline and stores narration and documentary images on demand. There is no cross-device sync.",
+              "Atlas mémorise la langue, le thème, la vue, les favoris, les leçons lues, les positions de lecture, les tests réussis, les autoévaluations et le meilleur état de complétion des missions de production dans le stockage local du navigateur. Le cache conserve les cours hors connexion. Les voix et visuels documentaires sont mis en cache à la demande. Ces données ne sont pas synchronisées entre appareils.",
+              "Atlas stores language, theme, layout, bookmarks, finished lessons, reading positions, quiz completions, self-assessments and best production-drill completion status in browser storage. The cache keeps lessons offline and stores narration and documentary images on demand. There is no cross-device sync.",
             ),
           ],
           [
             tr("Réponses et code", "Answers and code"),
             tr(
-              "Les brouillons des exercices de raisonnement sont effacés en quittant la leçon. Les brouillons d’entretien et le code modifié restent en mémoire dans la page. Python, JavaScript et SQL s’exécutent localement. Les brouillons disparaissent au rechargement. Ne saisis aucun secret. Seul un partage volontaire, par exemple un collage dans un assistant externe, transmet ton texte à ce service.",
-              "Reasoning exercises clear your scratchpad when you leave the lesson. Interview drafts and edits stay in page memory. Python, JavaScript and SQL run locally. Drafts disappear on reload. Never enter secrets. Pasting content into an external assistant shares it with that service.",
+              "Les brouillons des exercices de raisonnement sont effacés en quittant la leçon. Les brouillons d’entretien, les décisions des missions de production et le code modifié restent en mémoire dans la page. Python, JavaScript et SQL s’exécutent localement. Les brouillons disparaissent au rechargement. Ne saisis aucun secret. Seul un partage volontaire, par exemple un collage dans un assistant externe, transmet ton texte à ce service.",
+              "Reasoning exercises clear your scratchpad when you leave the lesson. Interview drafts, production-drill decisions and edits stay in page memory. Python, JavaScript and SQL run locally. Drafts disappear on reload. Never enter secrets. Pasting content into an external assistant shares it with that service.",
             ),
           ],
           [
@@ -207,10 +207,10 @@ const AtlasUI = (() => {
     foot.innerHTML = `<div class="wrap"><div class="colophon">
     <div class="signature"><a href="#accueil" class="brand">${$("header .brand").innerHTML}</a><p>${tr("Un carnet de terrain pour comprendre, construire et exploiter des systèmes d’IA.", "A field guide to understanding, building and running AI systems.")}</p><button id="connected" data-do="network"></button></div>
     ${group(tr("Apprendre", "Learn"), [link("modules", tr("Parcours", "Learning path")), link("cloud", "Cloud"), link("schemas", tr("Schémas interactifs", "Interactive diagrams")), link("lexique", tr("Lexique", "Glossary"))])}
-    ${group(tr("Pratiquer", "Practice"), [link("ateliers", tr("Ateliers d’ingénierie", "Engineering workshops")), link("python", tr("Ateliers Python", "Python labs")), link("labos", tr("Laboratoires", "Labs")), link("terrain", tr("Cas d’entreprise", "Business cases")), link("entretiens", tr("Entretiens", "Interview practice"))])}
+    ${group(tr("Pratiquer", "Practice"), [link("ateliers", tr("Ateliers d’ingénierie", "Engineering workshops")), link("operations", tr("Salle des opérations", "Operations room")), link("python", tr("Ateliers Python", "Python labs")), link("labos", tr("Laboratoires", "Labs")), link("terrain", tr("Cas d’entreprise", "Business cases")), link("entretiens", tr("Entretiens", "Interview practice"))])}
     ${group(tr("Mon espace", "My learning"), [action("profile", tr("Progression", "Progress")), action("favorites", tr("Favoris", "Bookmarks")), action("gallery", tr("Emblèmes de l’Olympe", "Emblems of Olympus")), action("appearance", tr("Apparence", "Appearance"))])}
     ${group(tr("Ressources", "Resources"), [link("journal", tr("Journal de bord", "Changelog")), action("credits", tr("Sources et crédits", "Sources and credits")), link("help", tr("Aide et accessibilité", "Help and accessibility")), external(repo, "GitHub")])}
-    </div><div class="footline"><strong>Atlas AI Engineering</strong>${link("about", pages().about[0])}${link("privacy", pages().privacy[0])}<button data-do="up">${tr("Haut de page", "Back to top")} ↑</button></div></div>`;
+    </div><div class="footline"><strong>Atlas AI Engineering</strong>${location.hostname.endsWith(".chatgpt.site")?`<a href="https://ai.atlaspath.dev/">${tr("Site officiel : ai.atlaspath.dev", "Official site: ai.atlaspath.dev")}</a>`:""}${link("about", pages().about[0])}${link("privacy", pages().privacy[0])}<button data-do="up">${tr("Haut de page", "Back to top")} ↑</button></div></div>`;
     foot.hidden = false;
     function connection() {
       const online = navigator.onLine !== false;
