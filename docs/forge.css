@@ -93,3 +93,9 @@
 .forgeExplorer nav svg{flex-shrink:0}
 @media(max-width:680px){.forgeExplorer nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.forgeExplorer nav{grid-template-columns:minmax(0,1fr)}}
+.labTabs{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.labTabs [aria-pressed=true]{background:var(--domain-ink,#185b59);color:var(--surface);border-color:transparent}
+#labCmd{flex:1;min-width:min(150px,100%);padding:12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--lift);font:1rem monospace}
+#labOutput{max-height:26rem;overflow:auto;scroll-margin-top:100px}
+.forgeProject .labTabs button{overflow-wrap:anywhere}
+@media(max-width:600px){.forgeTeaser:has([href="#forge/ariadne"]){display:grid;grid-template-columns:minmax(0,1fr)}.labTabs [data-lab-file]{flex:1 1 100%}}
