@@ -44,6 +44,11 @@ The 9 animated diagrams with prediction exercises, 9 decision exercises, 6 labs,
 
 ## Engineering in production
 
+[Hephaestus’ Forge](https://ai.atlaspath.dev/?lang=en#forge) · [La Forge d’Héphaïstos](https://ai.atlaspath.dev/?lang=fr#forge)
+
+Six repair projects provide a fictional incident log, a requirements contract, an editable Python file, public test fixtures, progressive hints and a reference solution. The local MicroPython engine runs 63 cases across validation and distinct canary sets. Learners must repair the actual code; editing invalidates the simulated release gate. Export the current source and a runnable Python 3 regression script, plus a debrief. These are executable teaching projects, not real cloud deployments or secure third-party assessment. See [the hosted-lab proposal](PRODUCT-ROADMAP.md).
+
+
 [Operations room](https://ai.atlaspath.dev/?lang=en#operations) · [Salle des opérations](https://ai.atlaspath.dev/?lang=fr#operations)
 
 Six bilingual incident drills put learners in charge of reliability, security, evaluation, GPU capacity, agent side effects and cost. Each includes five interactive architecture nodes, three independent evidence snapshots, three decisions, immediate feedback, official references and a downloadable debrief. Critical mistakes cannot be offset by other correct answers. Completion stays local and is not a professional certification. The incidents are fictional, use deterministic data and never interact with external services.

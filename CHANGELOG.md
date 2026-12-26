@@ -4,6 +4,9 @@
 
 ## 2026-12-26
 
+* Added Hephaestus’ Forge: six bilingual repair projects with editable Python, incident logs, explicit contracts, 63 actual executable test cases, evidence, hints and reference solutions. Distinct canary inputs gate a clearly simulated promotion; any edit invalidates it. Added downloadable standalone Python regression scripts and debriefs, local completion and responsive file navigation.
+* Verified the original programs fail, corrected programs pass both local WebAssembly and CPython test runs, all six rendered project workflows in both languages, and rollback/edit invalidation. Updated the hosted lab roadmap without provisioning cloud resources.
+
 * Added six bilingual production incident drills, 18 decisions, 30 interactive architecture nodes, independent synthetic evidence, source-linked explanations and exportable debriefs. Critical safety and reliability criteria cannot be compensated for by a high average.
 * Added ten domain-specific palettes in both light and dark modes, covering lessons, workshop surfaces, technical diagrams, code navigation, labs and incident cards. Tested all 20 accent-on-tint combinations for normal-text contrast.
 * Kept prior learning IDs and progress, added a canonical reference to the official domain, and extended unit and optional browser regression checks.
