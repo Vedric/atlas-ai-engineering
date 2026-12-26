@@ -58,6 +58,7 @@ const AtlasUI = (() => {
   }
   const repo = "https://github.com/Vedric/atlas-ai-engineering";
   function pages() {
+    const linkedEdition = location.hostname.endsWith(".chatgpt.site");
     const title = tr("Informations et utilisation", "About and terms");
     return {
       about: [
@@ -72,7 +73,10 @@ const AtlasUI = (() => {
           ],
           [
             tr("Publication et hébergement", "Publication and hosting"),
-            tr(
+            linkedEdition ? tr(
+              "Cette édition publique est hébergée via ChatGPT Sites. Le projet de référence est le dépôt public Vedric sur GitHub ; les versions déployées peuvent temporairement différer.",
+              "This public edition is hosted via ChatGPT Sites. The reference project is the public Vedric GitHub repository; deployed versions may temporarily differ.",
+            ) : tr(
               "Le projet est maintenu sur le profil GitHub public Vedric et hébergé sur GitHub Pages par GitHub, Inc.",
               "The course is maintained under the public Vedric GitHub profile and hosted on GitHub Pages by GitHub, Inc.",
             ),
@@ -122,14 +126,17 @@ const AtlasUI = (() => {
           ],
           [
             tr("Réseau et hébergeur", "Network and hosting"),
-            tr(
+            linkedEdition ? tr(
+              "Atlas n’intègre ni outil de mesure d’audience ni publicité. La connexion à cette édition utilise les services de ChatGPT Sites. Consulte les politiques de confidentialité de l’hébergeur et des sites externes.",
+              "Atlas includes no analytics or ads. Connecting to this edition uses ChatGPT Sites services. Consult the hosting provider’s and external sites’ privacy policies.",
+            ) : tr(
               "Atlas n’intègre ni outil de mesure d’audience ni publicité. GitHub Pages enregistre l’adresse IP des visiteurs à des fins de sécurité. Les liens externes et les signalements publics sur GitHub relèvent des politiques des sites concernés.",
               "Atlas includes no analytics or ads. GitHub Pages logs visitors’ IP addresses for security. External links and public issues on GitHub are subject to those sites’ policies.",
             ),
             [
               [
-                "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages",
-                "GitHub Pages",
+                linkedEdition ? "https://openai.com/policies/privacy-policy/" : "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages",
+                linkedEdition ? tr("Confidentialité de l’hébergeur", "Host privacy") : "GitHub Pages",
               ],
               [
                 "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
@@ -140,8 +147,8 @@ const AtlasUI = (() => {
           [
             tr("Effacer mes données", "Clearing your data"),
             tr(
-              "Pour tout retirer, ferme les onglets Atlas et supprime les données du site ai.atlaspath.dev dans les paramètres de ton navigateur. La progression et la copie hors connexion seront perdues. Les fichiers téléchargés sont à supprimer séparément.",
-              "To remove saved data, close Atlas tabs and clear site data for ai.atlaspath.dev in browser settings. This removes progress and the offline copy. Delete downloaded files separately.",
+              "Pour tout retirer, ferme les onglets Atlas et supprime les données de cette édition du site dans les paramètres de ton navigateur. La progression et la copie hors connexion seront perdues. Les fichiers téléchargés sont à supprimer séparément.",
+              "To remove saved data, close Atlas tabs and clear site data for this edition in browser settings. This removes progress and the offline copy. Delete downloaded files separately.",
             ),
           ],
         ],
@@ -200,7 +207,7 @@ const AtlasUI = (() => {
     foot.innerHTML = `<div class="wrap"><div class="colophon">
     <div class="signature"><a href="#accueil" class="brand">${$("header .brand").innerHTML}</a><p>${tr("Un carnet de terrain pour comprendre, construire et exploiter des systèmes d’IA.", "A field guide to understanding, building and running AI systems.")}</p><button id="connected" data-do="network"></button></div>
     ${group(tr("Apprendre", "Learn"), [link("modules", tr("Parcours", "Learning path")), link("cloud", "Cloud"), link("schemas", tr("Schémas interactifs", "Interactive diagrams")), link("lexique", tr("Lexique", "Glossary"))])}
-    ${group(tr("Pratiquer", "Practice"), [link("python", tr("Ateliers Python", "Python labs")), link("labos", tr("Laboratoires", "Labs")), link("terrain", tr("Cas d’entreprise", "Business cases")), link("entretiens", tr("Entretiens", "Interview practice"))])}
+    ${group(tr("Pratiquer", "Practice"), [link("ateliers", tr("Ateliers d’ingénierie", "Engineering workshops")), link("python", tr("Ateliers Python", "Python labs")), link("labos", tr("Laboratoires", "Labs")), link("terrain", tr("Cas d’entreprise", "Business cases")), link("entretiens", tr("Entretiens", "Interview practice"))])}
     ${group(tr("Mon espace", "My learning"), [action("profile", tr("Progression", "Progress")), action("favorites", tr("Favoris", "Bookmarks")), action("gallery", tr("Emblèmes de l’Olympe", "Emblems of Olympus")), action("appearance", tr("Apparence", "Appearance"))])}
     ${group(tr("Ressources", "Resources"), [link("journal", tr("Journal de bord", "Changelog")), action("credits", tr("Sources et crédits", "Sources and credits")), link("help", tr("Aide et accessibilité", "Help and accessibility")), external(repo, "GitHub")])}
     </div><div class="footline"><strong>Atlas AI Engineering</strong>${link("about", pages().about[0])}${link("privacy", pages().privacy[0])}<button data-do="up">${tr("Haut de page", "Back to top")} ↑</button></div></div>`;
