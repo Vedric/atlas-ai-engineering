@@ -55,7 +55,7 @@ const Forge = (() => {
   }
   function search(){return items.map(m=>[m.title,title,"forge/"+m.id,[m.tag,m.brief,m.contract,m.file].join(" ")]);}
   function feature(){
-    return `<section class="forgeFeature"><div class="forgeFeatureText"><span class="forgeEyebrow">${T("Construire · déboguer · livrer","Build · debug · ship")}</span><h2>${T("Ne réponds plus seulement aux questions. Répare le système.","Don’t just answer questions. Repair the system.")}</h2><p>${T("Six projets Python à corriger, avec des traces d’incident, un contrat d’interface, un véritable moteur d’exécution et une release simulée conditionnée par les tests.","Six Python repair projects with incident traces, an interface contract, real code execution and a simulated release gated by tests.")}</p><div class="forgeFeatureActions"><a class="forgePrimary" href="#forge">${I("code",19)} ${T("Entrer dans la Forge","Enter the Forge")}</a><a class="forgeFeatureLink" href="#operations">${T("Salle des opérations","Operations room")}</a></div></div><div class="forgeFeatureVisual" aria-hidden="true"><img src="./assets/illustrations/prometheus.webp" alt="" width="256" height="256" loading="lazy"></div></section>`;
+    return `<section class="forgeFeature"><div class="forgeFeatureText"><span class="forgeEyebrow">${T("Construire · déboguer · livrer","Build · debug · ship")}</span><h2>${T("Ne réponds plus seulement aux questions. Répare le système.","Don’t just answer questions. Repair the system.")}</h2><p>${T("Six projets Python à corriger, avec des traces d’incident, un contrat d’interface, un véritable moteur d’exécution et une release simulée conditionnée par les tests.","Six Python repair projects with incident traces, an interface contract, real code execution and a simulated release gated by tests.")}</p><div class="forgeFeatureActions"><a class="forgePrimary" href="#forge">${I("code",19)} ${T("Entrer dans la Forge","Enter the Forge")}</a><a class="forgeFeatureLink" href="#forge/ariadne">${T("Lab multi-fichiers","Multi-file lab")}</a><a class="forgeFeatureLink" href="#operations">${T("Salle des opérations","Operations room")}</a></div></div><div class="forgeFeatureVisual" aria-hidden="true"><img src="./assets/illustrations/prometheus.webp" alt="" width="256" height="256" loading="lazy"></div></section>`;
   }
   function teaser(id){
     const m=byId(id);
@@ -64,7 +64,7 @@ const Forge = (() => {
   function catalogue(){
     const records=progress(),done=items.filter(m=>records[m.id]).length,total=items.reduce((n,m)=>n+count(m,[0,1,2,3,4]),0);
     main.innerHTML=`<section class="forgeCatalogue"><div class="forgeHero"><div><span class="forgeEyebrow">${T("Le laboratoire de développement","Development laboratory")}</span><h1>${title}</h1><p>${T("Une alerte, un dépôt à réparer, une responsabilité. Analyse les preuves, écris un correctif Python, exécute les tests et fais passer une release candidate dans un canary de validation.","An alert, a project to repair, a responsibility. Analyze the evidence, write a Python patch, execute tests and run your release candidate through a validation canary.")}</p><div class="forgeHeroFacts"><span>${I("code",17)} 6 ${T("projets","projects")}</span><span>${I("check",17)} ${total} ${T("cas de test","test cases")}</span><span>${I("lab",17)} ${T("Exécution locale réelle","Real local execution")}</span></div></div><img src="./assets/illustrations/prometheus.webp" alt="" width="250" height="250"></div>
-      <section class="forgeProgress"><div><h2>${T("Tes projets validés","Your validated projects")}</h2><p>${T("Le correctif doit réussir tous les tests, puis un second jeu d’entrées distinct. Aucun QCM.","The patch must pass every test and then a distinct second input set. No multiple-choice questions.")}</p></div><div><strong>${done} / 6</strong><progress max="6" value="${done}" aria-label="${T("Projets validés","Validated projects")}"></progress><small>${T("Conservé sur cet appareil","Stored on this device")}</small></div></section>
+      <section class="forgeTeaser"><div><strong>${labTitle} · FastAPI + SQLite</strong><p>${T("Répare trois fichiers Python, vérifie douze requêtes puis exporte une API à lancer sur ton poste.","Repair three Python files, check twelve requests and export a local API.")}</p></div><a class="forgeSecondary" href="#forge/ariadne">${T("Ouvrir le lab multi-fichiers","Open multi-file lab")}</a></section><section class="forgeProgress"><div><h2>${T("Tes projets validés","Your validated projects")}</h2><p>${T("Le correctif doit réussir tous les tests, puis un second jeu d’entrées distinct. Aucun QCM.","The patch must pass every test and then a distinct second input set. No multiple-choice questions.")}</p></div><div><strong>${done} / 6</strong><progress max="6" value="${done}" aria-label="${T("Projets validés","Validated projects")}"></progress><small>${T("Conservé sur cet appareil","Stored on this device")}</small></div></section>
       <div class="forgeCards">${items.map(m=>`<article class="forgeCard" data-domain="${AtlasPalette.map("forge/"+m.id)}"><div class="forgeCardTop"><div class="forgeIcon">${I(m.icon,24)}</div><span class="forgeLevel">${e(m.level)}</span></div><span class="forgeEyebrow">${e(m.tag)}</span><h2><a href="${href(m.id)}">${e(m.title)}</a></h2><p>${e(m.brief)}</p><div class="forgeCardFacts"><span>Python</span><span>${count(m,[0,1,2,3,4])} ${T("tests","tests")}</span><span>${records[m.id]?T("Validé","Validated"):T("À réparer","To repair")}</span></div><a class="forgeSecondary" href="${href(m.id)}">${T("Ouvrir le projet","Open project")}</a></article>`).join("")}</div>
       <div class="forgeBoundary"><strong>${I("lab",18)} ${T("Un vrai programme, une infrastructure fictive","Real programs, fictional infrastructure")}</strong><p>${T("Le code est réellement exécuté par MicroPython dans un Worker WebAssembly isolé. Les logs, les appels de services et la promotion sont des scénarios pédagogiques. Aucun compte Cloud, API ou accès à ton appareil n’est utilisé. Télécharge le script de test pour le reproduire avec Python 3 sur ton poste.","Code really executes in MicroPython inside an isolated WebAssembly worker. Logs, service calls and promotion are teaching scenarios. No cloud account, API, or device access is used. Download the test script to reproduce it with Python 3 on your machine.")}</p></div></section>`;
     return title;
@@ -208,7 +208,205 @@ const Forge = (() => {
     updatePipeline();
     return m.title;
   }
+  // Ariadne: share the same business logic between the browser and the HTTP lab.
+  const labTitle=T("Le fil d’Ariane","Ariadne’s thread");
+  const labFiles=["access.py","ranking.py","service.py"];
+  const initial=[
+`def visible(tenant, owner, allowed):
+    return allowed`,
+`def score(query, terms):
+    return sum(1 for term in query if term in terms)`,
+`def retrieve(tenant, query, docs, limit):
+    hits = []
+    for doc_id, owner, allowed, terms in docs:
+        if visible(tenant, owner, allowed):
+            points = score(query, terms)
+            if points > 0:
+                hits.append((-points, doc_id))
+    hits.sort()
+    return [doc_id for _, doc_id in hits[:limit]]`
+  ];
+  const fixed=[
+`def visible(tenant, owner, allowed):
+    return owner == tenant and allowed`,
+`def score(query, terms):
+    return len(set(query) & set(terms))`,
+initial[2].replace("    hits = []","    if limit <= 0:\n        return []\n    hits = []")
+  ];
+  const labCases=byId("aegis").groups.flatMap(g=>g.cases).concat({
+    name:T("Doublon qui inverse le classement","Duplicate changes the ranking"),
+    args:["x",["a","a","b"],[[1,"x",true,["b"]],[2,"x",true,["a"]]],2],expected:[1,2]
+  });
+  const labPrograms=files=>[0,3,6,9].map(start=>files.join("\n\n")+"\n"+labCases.slice(start,start+3).map(c=>"print(repr(retrieve("+c.args.map(literal).join(", ")+")))").join("\n"));
+  const apiSource=`"""Local synthetic replay only. Never expose this API to a network."""
+import json
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+from fastapi import FastAPI, HTTPException
+from service import retrieve
+
+app = FastAPI(title="Atlas / Ariadne")
+fixtures = json.loads(Path(__file__).with_name("inputs.json").read_text(encoding="utf-8"))
+
+@app.get("/replay/{case_id}")
+def replay(case_id: int):
+    if not 1 <= case_id <= len(fixtures):
+        raise HTTPException(404, "Unknown fixture")
+    tenant, query, docs, limit = fixtures[case_id - 1]
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.execute("CREATE TABLE passages (id INTEGER PRIMARY KEY, owner TEXT, allowed INTEGER, terms TEXT)")
+        db.executemany("INSERT INTO passages VALUES (?, ?, ?, ?)",
+                       [(i, owner, ok, json.dumps(words)) for i, owner, ok, words in docs])
+        rows = [[i, owner, bool(ok), json.loads(words)]
+                for i, owner, ok, words in db.execute("SELECT id, owner, allowed, terms FROM passages ORDER BY id")]
+        return {"ids": retrieve(tenant, query, rows, limit)}
+`;
+  function labBundle(files,notes,summary){
+    const bundle=Object.fromEntries(labFiles.map((name,i)=>[name,files[i]+"\n"]));
+    bundle["service.py"]="from access import visible\nfrom ranking import score\n\n"+bundle["service.py"];
+    bundle["api.py"]=apiSource;
+    bundle["inputs.json"]=JSON.stringify(labCases.map(c=>c.args),null,2);
+    bundle["requirements.txt"]="fastapi==0.141.1\nuvicorn==0.52.1\n";
+    bundle["verify.py"]=`"""HTTP regression client. Run separately from the API."""
+import http.client
+import json
+
+expected = ${literal(labCases.map(c=>c.expected))}
+passed = 0
+for case_id, ids in enumerate(expected, 1):
+    client = http.client.HTTPConnection("127.0.0.1", 8765, timeout=3)
+    try:
+        client.request("GET", f"/replay/{case_id}")
+        response = client.getresponse()
+        actual = json.loads(response.read(65536))
+        ok = response.status == 200 and json.dumps(actual, sort_keys=True) == json.dumps({"ids": ids})
+        print(case_id, "PASS" if ok else "FAIL", actual, "expected", ids)
+        passed += int(ok)
+    except (OSError, ValueError, http.client.HTTPException) as error:
+        print(case_id, "ERROR", str(error))
+    finally:
+        client.close()
+print(f"{passed}/{len(expected)}")
+raise SystemExit(0 if passed == len(expected) else 1)
+`;
+    bundle["README.txt"]=labGuide+"\n\n"+commands+"\n\n"+troubleshoot;
+    bundle["portfolio.txt"]=[labTitle,summary,notes,T("Autoévaluation locale sur données fictives. Résultats HTTP à vérifier séparément.","Local self-assessment using fictional data. Check HTTP results separately.")].join("\n\n");
+    return bundle;
+  }
+  const commands=`python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m uvicorn api:app --host 127.0.0.1 --port 8765
+
+# ${T("Second terminal, même dossier","Second terminal, same directory")}
+python3 verify.py`;
+  const labGuide=T("Décompresse l’archive dans un dossier vide. Relis le code avant exécution. Sur macOS ou Linux, utilise Python 3.11+ avec venv. L’installation télécharge les dépendances. Le serveur local expose uniquement des scénarios fictifs. Chaque requête crée une base SQLite en mémoire puis la ferme. Arrête le serveur avec Ctrl+C.","Extract into an empty directory. Review the code before running it. Use Python 3.11+ with venv on macOS or Linux. Installation downloads dependencies. The local server exposes only fictional scenarios. Each request creates and closes an in-memory SQLite database. Stop the server with Ctrl+C.");
+  const troubleshoot=T("Après correction, attends 12/12 et un code de sortie 0. Si la connexion échoue, vérifie le premier terminal et le port 8765. Pour une erreur 500, lis la traceback du serveur. Redémarre Uvicorn après chaque modification. Ce client vérifie les réponses HTTP depuis un processus séparé. Les tests sont publics et modifiables.","After the fix, expect 12/12 and exit code 0. If connection fails, check the first terminal and port 8765. For a 500, read the server traceback. Restart Uvicorn after edits. The client verifies HTTP responses in a separate process. Tests are public and editable.");
+  // Fixed ASCII filenames only. POSIX ustar, regular files, no links or paths.
+  function tar(bundle){
+    const parts=[],enc=new TextEncoder();
+    for(const [name,value] of Object.entries(bundle)){
+      if(!/^[a-zA-Z0-9_-]+\.(py|txt|json)$/.test(name)||name.length>99)throw Error("Invalid file");
+      const bytes=enc.encode(value),h=new Uint8Array(512);
+      const put=(offset,s)=>h.set(enc.encode(s),offset);
+      put(0,name);put(100,"0000644");put(108,"0000000");put(116,"0000000");
+      put(124,bytes.length.toString(8).padStart(11,"0"));put(136,"00000000000");
+      put(148,"        0");put(257,"ustar");put(263,"00");
+      put(148,h.reduce((a,b)=>a+b,0).toString(8).padStart(6,"0")+"\0 ");
+      parts.push(h,bytes,new Uint8Array((512-bytes.length%512)%512));
+    }
+    return new Blob([...parts,new Uint8Array(1024)],{type:"application/x-tar"});
+  }
+  let labDraft=initial.slice(),labNotes="";
+  function lab(){
+    const tasks=[
+      T("Un tenant est une organisation cliente. Vérifie à la fois le propriétaire et le droit de lecture avant tout calcul de score.","A tenant is a customer organization. Check ownership and read permission before scoring."),
+      T("Compte les mots distincts communs. La répétition de « a » ne doit pas départager deux scores identiques. À score égal, le plus petit ID gagne.","Count distinct shared words. Repeating ‘a’ must not break a tie. The lowest ID wins ties."),
+      T("Renvoie une liste vide pour toute limite nulle ou négative. En Python, une borne négative dans un slice compte depuis la fin.","Return an empty list for any nonpositive limit. A negative Python slice bound counts back from the end.")
+    ];
+    main.innerHTML=`<article class="forgeProject"><a class="link" href="#forge">${title}</a>
+    <section class="forgeProjectHero"><div><span class="forgeEyebrow">RAG · Python · FastAPI · SQLite</span><h1>${labTitle}</h1><p>${T("L’assistant RH d’Acme affiche le document 91 d’un autre client. Une recherche renvoie aussi des résultats différents quand on répète un mot. Répare le retriever avant de le reconnecter au modèle.","Acme’s HR assistant shows document 91 from another customer. Repeating a word also changes search results. Repair the retriever before reconnecting it to the model.")}</p></div><div class="forgeTicket"><strong>${T("Incident fictif","Fictional incident")}</strong><span>MicroPython · WebAssembly</span><span>${T("API locale après export","Local API after export")}</span></div></section>
+    <section class="forgeResults"><h2>${T("Suis une requête","Trace a request")}</h2><p>${T("Un retriever choisit les passages qui alimentent la réponse. Pour « refund policy », Acme attend [13, 11]. Le document 12 est révoqué et le 91 appartient à un autre tenant. Inspecte les entrées, lance les tests, puis corrige chaque fichier.","A retriever selects passages for the answer. For ‘refund policy’, Acme expects [13, 11]. Document 12 is revoked and 91 belongs to another tenant. Inspect inputs, run tests, then patch each file.")}</p>
+    <details class="forgeHint"><summary>${T("Examiner les 12 requêtes et leurs résultats attendus","Inspect all 12 requests and expected results")}</summary><p>retrieve(tenant, query, [[id, owner, allowed, terms], ...], limit)</p>${labCases.map((c,i)=>`<b>${i+1} · ${e(c.name)}</b><pre>${e(c.args.map(literal).join(", "))}\n=&gt; ${e(literal(c.expected))}</pre>`).join("")}</details>
+    <div class="labTabs">${labFiles.map((f,i)=>`<button class="forgeSecondary" data-lab-file="${i}">${i+1} · ${f}</button>`).join("")}</div>
+    <div class="forgePane workshop codeEditor"><p id="labTask"></p><div class="ide"><div class="pyBar"><b id="labName"></b><button id="labIndent">${T("Indenter","Indent")}</button></div><div class="pyScroll"><div class="pyLayer"><pre id="pyVisual" aria-hidden="true"><code id="pyTokens"></code></pre><textarea id="pyInput" aria-labelledby="labName" maxlength="4000" wrap="off" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div></div></div></div>
+    <div class="labTabs"><button class="forgePrimary" id="labTest">${T("Tester les trois fichiers","Test all three files")}</button><button class="forgeSecondary" id="labStop" disabled>${T("Arrêter","Stop")}</button><button class="forgeSecondary" id="labReset">${T("Restaurer ce fichier","Reset this file")}</button></div>
+    <details class="forgeHint"><summary>${T("Solution du fichier actif","Current file solution")}</summary><pre><code id="labFix"></code></pre><button class="forgeSecondary" id="labApply">${T("Appliquer à ce fichier","Apply to this file")}</button></details>
+    <h2>${T("Console du projet","Project console")}</h2><p>${T("Commandes locales limitées. Les trois fichiers sont assemblés dans l’ordre des onglets. Le navigateur exécute uniquement le code métier, sans shell système.","Limited local commands. Files are combined in tab order. The browser runs only business logic, without a system shell.")}</p>
+    <form id="labPrompt"><label for="labCmd">ls · cat access.py · test · clear</label><div class="labTabs"><input id="labCmd" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="test"><button class="forgeSecondary">${T("Exécuter","Run")}</button></div></form>
+    <pre id="labOutput" tabindex="-1" role="status"></pre>
+    <details class="forgeHint"><summary>${T("Demander un indice à un assistant externe","Ask an external assistant for a hint")}</summary><p>${T("Copie ce texte dans ChatGPT, Claude ou Gemini. Aucun envoi automatique. Le texte exclut ton code et tes notes.","Copy this text into ChatGPT, Claude or Gemini. Nothing is sent automatically. Your code and notes are excluded.")}</p><pre id="labTutor"></pre></details></section>
+    <section class="forgeDeliver"><div><h2>${T("Constitue ton portfolio","Build your portfolio")}</h2><label for="labNotes">${T("Explique la cause, ton correctif et les limites des tests.","Explain the cause, your fix and the limits of the tests.")}</label><textarea id="labNotes" maxlength="3000"></textarea><p>${T("Ton archive inclut tes fichiers, les résultats locaux, tes notes et le projet HTTP. Exporte avant de recharger. N’ajoute aucun secret.","Your archive includes your files, local results, notes and HTTP project. Export before reloading. Never enter secrets.")}</p><button class="forgePrimary" id="labExport">${T("Exporter le projet","Export project")} · .tar</button></div>
+    <div><h2>${T("Tester la vraie API en local","Test the real API locally")}</h2><p>${labGuide}</p><pre>${e(commands)}</pre><p>${troubleshoot}</p><a class="link" href="https://fastapi.tiangolo.com/tutorial/first-steps/" target="_blank" rel="noreferrer">FastAPI</a> · <a class="link" href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noreferrer">SQLite</a></div></section><p><em>${T("L’identité est fournie par les fixtures. Ce lab ne valide ni l’authentification, ni une infrastructure Cloud, ni la qualité d’un LLM.","Fixtures supply the identity. This lab does not validate authentication, cloud infrastructure or LLM quality.")}</em></p></article>`;
+    let current=0,worker,timer,summary;
+    const input=$("#pyInput"),output=$("#labOutput"),tabs=[...main.querySelectorAll("[data-lab-file]")];
+    const controls=["#labTest","#labApply","#labReset","#labIndent","#labExport"];
+    function idle(){
+      clearTimeout(timer);worker?.terminate();worker=null;cancelActive=null;
+      input.readOnly=false;$("#labStop").disabled=true;
+      for(const id of controls)$(id).disabled=false;
+    }
+    function resetEvidence(){summary=T("Aucun résultat pour cette version. Lance test.","No results for this revision. Run test.");output.textContent=summary;}
+    function paint(){$("#pyTokens").innerHTML=pythonTokens(input.value)+"\n";}
+    function select(i){
+      current=i;input.value=labDraft[i];paint();
+      tabs.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+      $("#labName").textContent=labFiles[i];$("#labTask").textContent=tasks[i];
+      $("#labFix").innerHTML=pythonTokens(fixed[i]);
+      $("#labTutor").textContent=T("Guide-moi sans donner la solution. Propose une question de diagnostic et un cas limite pour ","Guide me without giving the solution. Suggest one diagnostic question and a boundary case for ")+labFiles[i]+". "+tasks[i];
+    }
+    tabs.forEach((b,i)=>b.onclick=()=>select(i));
+    input.oninput=()=>{labDraft[current]=input.value;paint();resetEvidence();};
+    $("#labIndent").onclick=()=>{if(input.value.length<=3996){input.setRangeText("    ",input.selectionStart,input.selectionEnd,"end");input.oninput();input.focus();}};
+    function replace(value){
+      if(input.value!==initial[current]&&!confirm(T("Remplacer ce fichier ?","Replace this file?")))return;
+      input.value=value;input.oninput();input.focus();
+    }
+    $("#labReset").onclick=()=>replace(initial[current]);
+    $("#labApply").onclick=()=>replace(fixed[current]);
+    function run(){
+      if(worker)return;
+      resetEvidence();
+      output.textContent=T("Exécution en cours…","Running…");
+      const fail=msg=>{idle();output.textContent=summary=msg;};
+      try{
+        const job=worker=new Worker("./scripts/python-worker.js");
+        input.readOnly=true;$("#labStop").disabled=false;
+        for(const id of controls)$(id).disabled=true;
+        cancelActive=idle;
+        const timeout=()=>fail(T("Délai dépassé. Vérifie les boucles et la connexion.","Timeout. Check loops and connectivity."));
+        timer=setTimeout(timeout,15000);
+        job.onerror=()=>{if(worker===job)fail(T("Moteur indisponible.","Runtime unavailable."));};
+        job.onmessage=({data})=>{
+          if(worker!==job)return;
+          if(data.status==="started"){clearTimeout(timer);timer=setTimeout(timeout,3000);return;}
+          if(data.status!=="results")return fail(T("Moteur indisponible ou limite atteinte.","Runtime unavailable or limit reached."));
+          const rows=evaluate({groups:[0,3,6,9].map(i=>({cases:labCases.slice(i,i+3)}))},[0,1,2,3],data.results);
+          idle();
+          const cases=rows.flatMap(r=>r.cases);
+          summary=cases.filter(c=>c.pass).length+"/12 · MicroPython\n"+cases.map((c,i)=>(c.pass?"PASS ":"FAIL ")+(i+1)+" "+c.name+(c.pass?"":" | "+T("attendu ","expected ")+c.expected+T(" obtenu "," actual ")+c.actual.slice(0,150))).join("\n");
+          const error=rows.find(r=>r.status!=="done");
+          output.textContent=summary+(error?"\n"+error.status+" "+error.raw.slice(0,500):"");
+          output.focus({preventScroll:true});output.scrollIntoView({block:"center",behavior:"instant"});
+        };
+        job.postMessage({lang:"python",programs:labPrograms(labDraft)});
+      }catch{fail(T("Impossible de démarrer Python.","Could not start Python."));}
+    }
+    $("#labTest").onclick=run;
+    $("#labStop").onclick=()=>{idle();resetEvidence();};
+    $("#labPrompt").onsubmit=ev=>{
+      ev.preventDefault();if(worker)return;
+      const command=$("#labCmd").value.trim();$("#labCmd").value="";
+      if(command==="test")return run();
+      const file=labFiles.findIndex(f=>command==="cat "+f);
+      output.textContent=command==="ls"?labFiles.join("\n"):command==="clear"?"":file>=0?labDraft[file]:T("Commande inconnue. Essaie ls ou test.","Unknown command. Try ls or test.");
+    };
+    $("#labNotes").value=labNotes;
+    $("#labNotes").oninput=ev=>{labNotes=ev.target.value;};
+    $("#labExport").onclick=()=>download("atlas-ariadne.tar",tar(labBundle(labDraft,labNotes,summary)),"application/x-tar");
+    select(0);resetEvidence();return labTitle;
+  }
   function stop(){cancelActive?.();cancelActive=null;}
-  function view(id){const m=byId(id);return m?project(m):catalogue();}
-  return {items,byId,href,view,feature,teaser,search,stop,literal,program,evaluate,passed,exportProgram,count};
+  function view(id){if(id==="ariadne")return lab();const m=byId(id);return m?project(m):catalogue();}
+  return {labPrograms,labBundle,labCases,initial,fixed,tar,items,byId,href,view,feature,teaser,search,stop,literal,program,evaluate,passed,exportProgram,count};
 })();

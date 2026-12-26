@@ -4,6 +4,8 @@
 
 ## 2026-12-26
 
+* Added the bilingual Ariadne multi-file retrieval lab, twelve tests, a local command console and portable source, notes and results. The exported API and HTTP verification client run separately on the learner’s machine.
+
 * Added Hephaestus’ Forge: six bilingual repair projects with editable Python, incident logs, explicit contracts, 63 actual executable test cases, evidence, hints and reference solutions. Distinct canary inputs gate a clearly simulated promotion; any edit invalidates it. Added downloadable standalone Python regression scripts and debriefs, local completion and responsive file navigation.
 * Verified the original programs fail, corrected programs pass both local WebAssembly and CPython test runs, all six rendered project workflows in both languages, and rollback/edit invalidation. Updated the hosted lab roadmap without provisioning cloud resources.
 

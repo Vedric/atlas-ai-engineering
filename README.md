@@ -44,6 +44,11 @@ The 9 animated diagrams with prediction exercises, 9 decision exercises, 6 labs,
 
 ## Engineering in production
 
+[Ariadne’s thread](https://ai.atlaspath.dev/?lang=en#forge/ariadne) · [Le fil d’Ariane](https://ai.atlaspath.dev/?lang=fr#forge/ariadne)
+
+Edit access, ranking and retrieval logic across three Python files. The browser combines them in order and runs twelve synthetic cases. The limited project console supports ls, cat, test and clear. Export the tar archive to run the FastAPI and SQLite replay service locally with a separate HTTP client. The original passes 5/12 and the reference repair passes 12/12. Review exported code before running it in an isolated environment. Notes and drafts last until reload. The export includes both. No hosted shell, provider authentication or external grading.
+
+
 [Hephaestus’ Forge](https://ai.atlaspath.dev/?lang=en#forge) · [La Forge d’Héphaïstos](https://ai.atlaspath.dev/?lang=fr#forge)
 
 Six repair projects provide a fictional incident log, a requirements contract, an editable Python file, public test fixtures, progressive hints and a reference solution. The local MicroPython engine runs 63 cases across validation and distinct canary sets. Learners must repair the actual code; editing invalidates the simulated release gate. Export the current source and a runnable Python 3 regression script, plus a debrief. These are executable teaching projects, not real cloud deployments or secure third-party assessment. See [the hosted-lab proposal](PRODUCT-ROADMAP.md).
