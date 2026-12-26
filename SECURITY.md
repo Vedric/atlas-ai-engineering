@@ -20,6 +20,10 @@ The studio reuses the interpreter worker. QuickJS and SQLite are single-use WebA
 
 QuickJS provides synchronous language features and console.log. It has no event loop, DOM, filesystem or module loader. SQLite is in-memory only, with extension loading omitted. The authorizer rejects ATTACH, DETACH and PRAGMA. The demonstration clocks and random sources are unsuitable for real time or cryptography. Each editor is for small educational programs. Memory limits exclude browser and compiler overhead. Review and rebuild with sh maintenance/build-studio.sh using pinned sources before changing digests.
 
+## Hephaestus’ Forge
+
+The repair workspace uses the same bounded local interpreter. The bundled incident snapshots, inputs and expected outputs are synthetic. Each suite runs in a fresh instance and unexpected output or execution failure fails the suite. Public expected results and client-side progress are intentionally inspectable; do not treat them as tamper-resistant grading, certification or evidence of production security. Drafts, notes and execution output remain in tab memory; only completion is persisted. The learner explicitly downloads their own code and a public regression script. Promotion and rollback have no network side effects. Hosted arbitrary execution requires a separate, reviewed security boundary.
+
 ## Local Python
 
 Each explicit run starts a dedicated worker and a new [MicroPython](https://github.com/micropython/micropython/tree/v1.29.0) WebAssembly instance with no imports, external modules, JS bridge or guest network and filesystem APIs. Drafts are held in memory. The UI escapes tokens, renders output as text, limits source and output to 16 KiB each and terminates the worker after 3 seconds of execution or on navigation. Loading has a separate 15 second deadline. Background tabs can delay timers. The 4 MiB heap is single-use, with no mid-run collection. The 8 MiB linear memory ceiling excludes browser overhead. Use only small, trusted examples.

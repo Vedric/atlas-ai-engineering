@@ -237,8 +237,39 @@ async function checkPath(page, base, lang) {
   }
   await go("operations", ".opsCards");
   assert.equal(await page.locator('.opsStatus[data-status="2"]').count(),6);
+  await go("forge", ".forgeCards");
+  assert.equal(await page.locator(".forgeCard").count(), 6);
+  for (const id of Object.keys(exercises)) {
+    await go("forge/"+id, ".forgeDesk");
+    assert.ok(await page.evaluate(()=>{
+      const nav=document.querySelector(".forgeExplorer nav").getBoundingClientRect();
+      return [...document.querySelectorAll(".forgeExplorer nav button")].every(b=>{const r=b.getBoundingClientRect();return r.left>=nav.left-1&&r.right<=nav.right+1&&r.width>=100;});
+    }),"File explorer must remain inside its grid");
+
+    assert.equal(await button("#forgeCanary").isEnabled(), false);
+    await button("#forgeBaseline").click();
+    await page.waitForSelector('#forgeRunStatus[data-state="failed"]');
+    assert.ok(await page.locator('.forgeSuite[data-suite-state="failed"]').count());
+    await button("#forgeResultsEdit").click();
+    await button(".forgeSolution summary").click();
+    await button("#forgeUseSolution").click();
+    await button("#forgeVerify").click();
+    await page.waitForSelector('#forgeGate[data-state="ready"]');
+    assert.equal(await page.locator('.forgeSuite[data-suite-state="passed"]').count(), 4);
+    await button("#forgeResultsRelease").click();
+    await button("#forgeCanary").click();
+    await page.waitForSelector('#forgeGate[data-state="released"]');
+    await button("#forgeRollback").click();
+    assert.equal(await button("#forgeGate").getAttribute("data-state"), "ready");
+    await button("#forgeResultsEdit").click();
+    await button("#pyInput").fill("# changed");
+    assert.equal(await button("#forgeCanary").isEnabled(), false);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),id);
+  }
+  await go("forge", ".forgeCards");
+  assert.equal(await page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem("atlas-forge-progress-v1"))).length),6);
   await go("ressources", ".fwCatalogue");
-  assert.equal(await page.locator(".fwFeatureCard").count(), 10);
+  assert.equal(await page.locator(".fwFeatureCard").count(), 11);
   const progress = await saved();
   assert.deepEqual(progress.readLessons.sort(), routes.sort());
   for (const key of ["done", "projects", "academy", "cloud"])

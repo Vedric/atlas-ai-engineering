@@ -257,7 +257,7 @@ function header(route) {
   const prior = $("#nav [aria-current]")?.getBoundingClientRect();
   const sections = [
     ["modules",tr("Parcours","Paths"),"book",["modules","module","debutant","expert","paths","orientation","project","carte"]],
-    ["ateliers",tr("Ateliers","Workshops"),"lab",["ateliers","labos","python","terrain","operations"]],
+    ["ateliers",tr("Ateliers","Workshops"),"lab",["ateliers","labos","python","terrain","operations","forge"]],
     ["studio","Studio","code",["studio"]],
     ["cloud","Cloud","cloud",["cloud"]],
     ["schemas",tr("Schémas","Diagrams"),"diagram",["schemas","animations","systems"]],
@@ -603,7 +603,7 @@ ${state.mapGoal ? `<a class="link" data-active-goal href="#carte/${state.mapGoal
 ${Academy.levels()}
 ${Learn.dashboard()}
 ${Fieldwork.feature()}
-${Operations.feature()}
+${Forge.feature()}
 ${Cloud.explore()}
 ${showcase()}
 ${careerGuide()}<div class="row sections"><div class="pair"><h2>${tr("Modules techniques", "Technical modules")}</h2>${state.done.length ? `<span class="badge">${state.done.length} / 9</span>` : ""}</div>
@@ -839,6 +839,7 @@ function hits(q) {
     ...Learn.search(),
     ...Fieldwork.search(),
     ...Operations.search(),
+    ...Forge.search(),
     ...examples.map((x, i) => [
       tr(...x.title),
       "Python",
@@ -900,6 +901,7 @@ function go(loc) {
   else location.hash = loc;
 }
 function render() {
+  Forge.stop();
   Learn.stop();
   stopPython();
   Cloud.stop();

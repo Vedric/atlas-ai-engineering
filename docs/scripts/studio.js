@@ -403,6 +403,7 @@ const Studio = (() => {
     }[lang];
     main.innerHTML = `<div class="pyLanding"><div class="over">Atlas · ${T("Programmation", "Programming")}</div><h1>${title}</h1>
  <p>${T("Écris librement ou résous une mission. Chaque langage garde son propre brouillon jusqu’au rechargement de la page.", "Write freely or solve a mission. Each language keeps a separate draft until the page reloads.")}</p><div class="studioFacts"><span>${I("check",15)} ${T("Interpréteurs locaux","Local interpreters")}</span><span>${I("lab",15)} 36 ${T("défis","challenges")}</span><span>${I("code",15)} ${T("Code libre","Free coding")}</span></div></div>
+ <aside class="forgeTeaser"><span>${I("code",19)}</span><div><strong>${T("Prêt à réparer un vrai programme ?","Ready to repair a real program?")}</strong><p>${T("Projets Python complets et tests de non-régression.","Complete Python repair projects and regression tests.")}</p></div><a class="link" href="#forge">${T("La Forge","The Forge")}</a></aside>
  <nav class="codeLanguages" aria-label="${T("Langage de programmation", "Programming language")}">${Object.entries(
    languages,
  )
