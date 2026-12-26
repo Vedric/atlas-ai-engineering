@@ -7,7 +7,7 @@ const {spawnSync}=require('node:child_process');
 const read=p=>fs.readFileSync(path.join(__dirname,'../docs',p),'utf8');
 const plain=x=>JSON.parse(JSON.stringify(x));
 function load(EN){
-  return vm.runInNewContext(read('scripts/forge-data.js')+'\n'+read('scripts/forge.js')+';Forge',{EN,tr:(f,g)=>EN?g:f});
+  return vm.runInNewContext(read('scripts/forge-data.js')+'\n'+read('scripts/forge.js')+';Forge',{Blob,TextEncoder,EN,tr:(f,g)=>EN?g:f});
 }
 const fr=load(false),en=load(true);
 const {loadPython,execute}=vm.runInNewContext(read('scripts/python-worker.js')+';({loadPython,execute})',{
@@ -75,4 +75,26 @@ test('Validation fails closed if suites fail, have missing outputs, unexpected o
   assert.equal(en.passed(null,[0]),false);
   assert.throws(()=>en.evaluate(m,[0],[]),/Invalid worker/);
   assert.throws(()=>en.program(m,'',7),/Invalid suite/);
+});
+test('Ariadne runs 12 cases and detects each individual regression',async()=>{
+  const mod=await engine;
+  for(const F of [fr,en]){
+    const run=files=>F.labPrograms(files).flatMap(p=>{
+      const r=execute(mod,p);assert.equal(r.status,"done",r.text);return r.text.trim().split("\n");
+    });
+    const expected=F.labCases.map(c=>F.literal(c.expected));
+    assert.equal(expected.length,12);assert.deepEqual(run(F.fixed),expected);
+    for(let i=0;i<3;i++){
+      const files=[...F.fixed];files[i]=F.initial[i];assert.notDeepEqual(run(files),expected);
+    }
+    const bytes=Buffer.from(await F.tar(F.labBundle(F.fixed,"notes","12/12")).arrayBuffer());
+    const check=spawnSync("python3",["-c",`import io,tarfile,sys
+with tarfile.open(fileobj=io.BytesIO(sys.stdin.buffer.read())) as f:
+    assert len(f.getmembers())==9
+    for entry in f:
+        assert entry.isfile() and "/" not in entry.name
+        if entry.name.endswith(".py"): compile(f.extractfile(entry).read(),entry.name,"exec")
+`],{input:bytes});
+    assert.equal(check.status,0,check.stderr.toString());
+  }
 });
