@@ -1,0 +1,56 @@
+name: Atlas identity
+on:
+  pull_request:
+    paths:
+      - infra/identity/**
+      - .github/workflows/identity.yml
+  workflow_dispatch:
+permissions: {}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_wrapper: false
+      - working-directory: infra/identity
+        run: |
+          terraform fmt -check
+          terraform init -backend=false -input=false
+          terraform validate
+          echo "Expected main subject: repo:Vedric@${{ github.repository_owner_id }}/atlas-ai-engineering@${{ github.repository_id }}:ref:refs/heads/main" >> "$GITHUB_STEP_SUMMARY"
+  probe:
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'Vedric/atlas-ai-engineering' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      id-token: write
+    steps:
+      - name: Verify temporary identity without logging credentials
+        env:
+          ACCOUNT: ${{ secrets.ATLAS_AWS_ACCOUNT_ID }}
+          AWS_REGION: us-east-2
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ACCOUNT" =~ ^[0-9]{12}$ ]]
+          umask 077
+          token=$(mktemp)
+          trap 'rm -f "$token"' EXIT
+          curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | jq -er .value > "$token"
+          role=AtlasGitHubIdentityProbe
+          session="atlas-$GITHUB_RUN_ID"
+          arn=$(aws sts assume-role-with-web-identity --no-sign-request \
+            --role-arn "arn:aws:iam::$ACCOUNT:role/$role" --role-session-name "$session" \
+            --web-identity-token "file://$token" --duration-seconds 900 \
+            --query AssumedRoleUser.Arn --output text)
+          [[ "$arn" == "arn:aws:sts::$ACCOUNT:assumed-role/$role/$session" ]]
+          echo "AWS verified the Atlas identity." >> "$GITHUB_STEP_SUMMARY"
