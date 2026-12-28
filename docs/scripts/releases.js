@@ -16,13 +16,13 @@ const releases = [
   },
   {
     "repo": "qdrant/qdrant",
-    "tag": "v1.20.4",
-    "day": "2026-12-15"
+    "tag": "v1.21.0",
+    "day": "2026-12-21"
   },
   {
     "repo": "vllm-project/vllm",
-    "tag": "v0.35.0",
-    "day": "2026-12-08"
+    "tag": "v0.36.0",
+    "day": "2026-12-25"
   },
   {
     "repo": "scikit-learn/scikit-learn",
