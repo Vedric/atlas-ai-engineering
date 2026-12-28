@@ -1,0 +1,30 @@
+name: Atlas Cloud Lab checks
+on:
+  pull_request:
+    paths:
+      - 'hosted/**'
+      - '.github/workflows/hosted.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'hosted/**'
+      - '.github/workflows/hosted.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/atlas-hosted"
+          "$RUNNER_TEMP/atlas-hosted/bin/python" -m pip install -r hosted/requirements-test.txt
+      - name: Test without AWS credentials or execution
+        env:
+          ATLAS_ENABLE_CLOUD: '0'
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: '"$RUNNER_TEMP/atlas-hosted/bin/python" -B -m unittest discover -s hosted/tests -v'
