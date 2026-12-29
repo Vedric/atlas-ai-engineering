@@ -27,6 +27,8 @@ class Store:
             CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS runs (owner TEXT NOT NULL, id TEXT NOT NULL, day INTEGER NOT NULL,
                 status TEXT NOT NULL, session_id TEXT, PRIMARY KEY(owner,id));
+            CREATE TABLE IF NOT EXISTS tutor_attempts (owner TEXT NOT NULL, id TEXT NOT NULL,
+                day INTEGER NOT NULL, PRIMARY KEY(owner,id));
             CREATE TABLE IF NOT EXISTS login_limit (window INTEGER PRIMARY KEY, attempts INTEGER NOT NULL);
             """)
 
@@ -114,3 +116,21 @@ class Store:
         with self.transaction() as c:
             row = c.execute("SELECT status FROM runs WHERE owner=? AND id=?", (owner, ident)).fetchone()
             return row[0] if row else None
+
+    def reserve_tutor(self, owner, ident, session_token, global_cap, user_cap):
+        """Count each attempted request durably, including timeout/failed responses."""
+        now = int(time.time())
+        day = now // 86400
+        with self.transaction() as con:
+            if not con.execute("SELECT 1 FROM sessions WHERE hash=? AND owner=? AND expires>?",
+                               (digest(session_token), owner, now)).fetchone():
+                return "unauthorized"
+            if con.execute("SELECT 1 FROM tutor_attempts WHERE owner=? AND id=?",
+                           (owner, ident)).fetchone():
+                return "duplicate"
+            if (con.execute("SELECT count(*) FROM tutor_attempts WHERE day=?", (day,)).fetchone()[0] >= global_cap
+                    or con.execute("SELECT count(*) FROM tutor_attempts WHERE day=? AND owner=?",
+                                   (day, owner)).fetchone()[0] >= user_cap):
+                return "quota"
+            con.execute("INSERT INTO tutor_attempts VALUES (?,?,?)", (owner, ident, day))
+            return "reserved"

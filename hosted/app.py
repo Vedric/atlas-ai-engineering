@@ -14,22 +14,26 @@ from starlette.concurrency import run_in_threadpool
 from .lesson import STARTER
 from .provider import CleanupRequired, ProviderError, from_env
 from .storage import Store
+from . import tutor as tutoring
 
 STATIC = Path(__file__).parent / "static"
 COOKIE = "__Host-atlas-lab"
 
 
-def create_app(store, origin, provider=None, *, local=False, global_cap=1, user_cap=1):
+def create_app(store, origin, provider=None, *, local=False, global_cap=1, user_cap=1,
+               tutor=None, tutor_global_cap=5, tutor_user_cap=2):
     url = urlsplit(origin)
     if (url.path or url.query or url.fragment or not url.hostname or url.username
             or url.password or (local and (url.scheme != "http" or url.hostname != "127.0.0.1"))
             or (not local and url.scheme != "https")
-            or not 1 <= user_cap <= global_cap <= 20):
+            or not 1 <= user_cap <= global_cap <= 20
+            or not 1 <= tutor_user_cap <= tutor_global_cap <= 20):
         raise ValueError("Invalid origin or quotas")
     cookie = "atlas-local-lab" if local else COOKIE
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     outputs = OrderedDict()
     output_lock = Lock()
+    tutor_lock = Lock()
 
     @app.middleware("http")
     async def guard(request, call_next):
@@ -113,7 +117,8 @@ def create_app(store, origin, provider=None, *, local=False, global_cap=1, user_
     @app.get("/api/session")
     def session(request: Request):
         owner(request)
-        return {"enabled": provider is not None, "daily_limit": user_cap, "files": STARTER}
+        return {"enabled": provider is not None, "daily_limit": user_cap, "files": STARTER,
+                "tutor_models": tutor.available() if tutor else [], "tutor_daily_limit": tutor_user_cap}
 
     def execute(identity, ident, files, mode, token):
         status, fresh = store.reserve(identity, ident, global_cap, user_cap, session_token=token)
@@ -146,7 +151,7 @@ def create_app(store, origin, provider=None, *, local=False, global_cap=1, user_
         obj = await body(request)
         ident, files, mode = obj.get("id"), obj.get("files"), obj.get("mode")
         if (not isinstance(ident, str) or not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", ident)
-            or mode not in ("run", "test") or not isinstance(files, dict) or set(files) != set(STARTER)):
+            or mode not in ("run", "test", "assess") or not isinstance(files, dict) or set(files) != set(STARTER)):
             raise HTTPException(400, "invalid_run")
         try:
             if any(not isinstance(v, str) or "\x00" in v or len(v.encode("utf-8")) > 8192 for v in files.values()):
@@ -154,6 +159,38 @@ def create_app(store, origin, provider=None, *, local=False, global_cap=1, user_
         except (ValueError, UnicodeError):
             raise HTTPException(400, "invalid_source") from None
         return await run_in_threadpool(execute, identity, ident, files, mode, request.cookies.get(cookie, ""))
+
+    def tutor_answer(identity, token, obj):
+        # One in-flight tutor call per pilot. No code, free-form prompt or user identity leaves Atlas.
+        if not tutor_lock.acquire(blocking=False):
+            raise HTTPException(429, "tutor_busy")
+        try:
+            status = store.reserve_tutor(identity, obj["id"], token, tutor_global_cap, tutor_user_cap)
+            if status != "reserved":
+                raise HTTPException({"unauthorized": 401, "duplicate": 409, "quota": 429}[status],
+                                    "tutor_" + status)
+            try:
+                text = tutor.answer(obj["model"], obj["topic"], obj["language"])
+            except tutoring.TutorError:
+                raise HTTPException(502, "tutor_unavailable") from None
+            return {"model": obj["model"], "answer": text}
+        finally:
+            tutor_lock.release()
+
+    @app.post("/api/tutor")
+    async def tutor_request(request: Request):
+        identity = await run_in_threadpool(owner, request)
+        if tutor is None:
+            raise HTTPException(503, "tutor_disabled")
+        obj = await body(request, 1024)
+        if (set(obj) != {"id", "model", "topic", "language", "consent"}
+                or any(not isinstance(obj[k], str) for k in ("id", "model", "topic", "language"))
+                or obj["consent"] is not True
+                or not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", obj["id"])
+                or obj["model"] not in tutor.models or obj["topic"] not in tutoring.TOPICS
+                or obj["language"] not in ("fr", "en")):
+            raise HTTPException(400, "invalid_tutor_request")
+        return await run_in_threadpool(tutor_answer, identity, request.cookies.get(cookie, ""), obj)
 
     @app.get("/api/runs/{ident}")
     def status(ident: str, request: Request):
@@ -172,10 +209,14 @@ def factory():
     env = os.environ
     local = env.get("ATLAS_LOCAL") == "1"
     enabled = env.get("ATLAS_ENABLE_CLOUD") == "1"
-    if local and enabled:
+    tutor_enabled = env.get("ATLAS_ENABLE_TUTOR") == "1"
+    if local and (enabled or tutor_enabled):
         raise ValueError("Cloud execution requires HTTPS mode")
     return create_app(Store(env.get("ATLAS_DB", "hosted/state/atlas.sqlite3")),
                      env.get("ATLAS_ORIGIN", "http://127.0.0.1:8765"),
                      from_env(env) if enabled else None, local=local,
                      global_cap=int(env.get("ATLAS_GLOBAL_DAILY_LIMIT", "1")),
-                     user_cap=int(env.get("ATLAS_USER_DAILY_LIMIT", "1")))
+                     user_cap=int(env.get("ATLAS_USER_DAILY_LIMIT", "1")),
+                     tutor=tutoring.from_env(env) if tutor_enabled else None,
+                     tutor_global_cap=int(env.get("ATLAS_TUTOR_GLOBAL_DAILY_LIMIT", "5")),
+                     tutor_user_cap=int(env.get("ATLAS_TUTOR_USER_DAILY_LIMIT", "2")))

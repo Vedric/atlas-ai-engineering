@@ -110,3 +110,83 @@ The browser fixture sends no AWS requests. It uses synthetic output to validate 
 ## Optional local GPU lab (operator-only)
 
 A personal workstation GPU can accelerate curated inference exercises, without sending model inputs to a hosted model vendor. It is not a suitable boundary for arbitrary learner code. Do not mount the workstation filesystem or expose Docker, SSH, Ollama or a GPU service to learners. A later GPU lab should use an explicitly approved private host, fixed benchmark workloads, authenticated requests, restricted network access and measured resource quotas. The Python sandbox is independent of this host. No GPU is required for the Cloud Lab pilot.
+
+## Private tutor and server-side assessment (next pilot)
+
+A third execution action, **Server assessment**, generates 24 randomized synthetic
+inputs on the backend, writes only the inputs and a runner into a fresh sandbox,
+and compares the returned JSON against expected outputs held by Atlas. The
+existing public 24 checks remain unchanged. Scores are broken down by skill.
+Malformed output is rejected; no submitted code runs on the FastAPI host. A
+learner could forge sandbox results, so this is not tamper-proof certification.
+
+### AI Tutor (disabled by default)
+
+The tutor uses one operator-controlled LiteLLM gateway with a model allowlist.
+The user chooses a configured model and one of four predefined tutoring topics,
+then explicitly consents. No learner code, free-form text, username, invitation,
+test output or private file is sent. The assistant has no tool calls, shell,
+network-access actions or write privileges. Its output is untrusted plain text.
+No live provider call was made in this version.
+
+Configure the gateway separately with an application virtual key (never the
+master key), model-scoped authorization, a low budget and concurrency limit,
+limited output tokens, no retries or cross-provider fallbacks, and reviewed
+retention/logging. Use an approved TLS endpoint or a loopback gateway on the
+same protected host. Names below are gateway aliases, not actual model IDs.
+Only configure the providers already authorized and linked by the operator.
+
+```sh
+ATLAS_ENABLE_TUTOR=0
+ATLAS_TUTOR_GATEWAY=https://<private-gateway>
+ATLAS_TUTOR_KEY=<secret-from-operator-secret-store>
+ATLAS_TUTOR_MODEL_OPENAI=atlas-openai
+ATLAS_TUTOR_MODEL_CLAUDE=atlas-claude
+ATLAS_TUTOR_MODEL_GEMINI=atlas-gemini
+# Optional, operator-only curated prompts on an isolated inference machine:
+# ATLAS_TUTOR_MODEL_LOCAL=atlas-private-gpu
+ATLAS_TUTOR_GLOBAL_DAILY_LIMIT=5
+ATLAS_TUTOR_USER_DAILY_LIMIT=2
+```
+
+The backend counts attempts durably before forwarding, including failed calls,
+rejects repeated IDs, serializes tutor requests, bounds output size, and never
+follows redirects. Gateway-side budgets and request limits also remain required.
+A timeout does not establish that the upstream request was unbilled.
+Provider API credentials are different from consumer ChatGPT, Claude or Gemini
+subscriptions; no personal account login is implemented or simulated.
+
+### Private GPU plan
+
+Keep the RTX 5090 on a separate trust boundary. Run a reviewed inference-only
+service such as Ollama on loopback; its model artifacts, licenses, GPU drivers,
+CUDA compatibility, latency, context limits and VRAM need actual verification.
+Use an operator-approved encrypted private connection with authentication and
+restrict its policy to the gateway and inference route. Never expose a raw Ollama
+port, forward public router ports, allow remote shell access, mount personal
+files, or run untrusted learner code on the workstation. Start with one
+curated synthetic request at a time; stop when unavailable, with no silent
+cloud fallback. The local alias is not enabled until this is reviewed and tested.
+
+### AWS infrastructure
+
+`cloud-interpreter.json` is an un-applied CloudFormation template for the
+dedicated SANDBOX interpreter. There is deliberately no runtime role, persistent
+storage, public networking or host. The approved caller role and trust policy
+must match the private host's real workload identity. Do not apply this template
+or enable the service until the operator approves. Validate it in the target
+region, review a change set, and test the resulting dedicated interpreter and
+session cleanup before granting learner access.
+
+Official references (reviewed 2026-12-29):
+
+- [AWS custom interpreter resource](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-bedrockagentcore-codeinterpretercustom.html)
+- [AWS session management](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-session-characteristics.html)
+- [AWS pricing](https://aws.amazon.com/bedrock/agentcore/pricing/)
+- [LiteLLM model access](https://docs.litellm.ai/docs/proxy/access_management/llm) and [virtual key budgets](https://docs.litellm.ai/docs/proxy/key_budgets)
+- [Ollama network configuration](https://docs.ollama.com/faq)
+
+Do not run a public beta with the existing invite-only authentication mechanism.
+A commercial release needs stronger identity, explicit abuse protection,
+payment entitlement enforcement, independent security review and real device
+testing.

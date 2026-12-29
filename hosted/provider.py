@@ -4,6 +4,7 @@ import uuid
 from dataclasses import dataclass
 
 from .lesson import STARTER, checks_source
+from .assessment import Assessment
 
 LIMIT = 16_384
 
@@ -12,6 +13,7 @@ LIMIT = 16_384
 class Result:
     output: str
     exit_code: int
+    assessment: dict | None = None
 
 
 class ProviderError(Exception):
@@ -85,7 +87,7 @@ class AgentCore:
             raise ProviderError("interpreter configuration rejected")
 
     def execute(self, files, mode, remember_session):
-        if mode not in ("run", "test") or set(files) != set(STARTER):
+        if mode not in ("run", "test", "assess") or set(files) != set(STARTER):
             raise ProviderError("invalid input")
         try:
             self.verify()
@@ -104,13 +106,21 @@ class AgentCore:
         try:
             remember_session(session_id)
             source = dict(files)
+            assessment = Assessment() if mode == "assess" else None
             if mode == "test":
                 source["atlas_tests.py"] = checks_source()
+            elif assessment:
+                source["atlas_assessment.py"] = assessment.source()
             extract(self.client.invoke_code_interpreter(**session, name="writeFiles",
                 arguments={"content": [{"path": p, "text": t} for p, t in source.items()]}), command=False)
-            command = "python -B atlas_tests.py" if mode == "test" else "python -B main.py"
-            return extract(self.client.invoke_code_interpreter(**session, name="executeCommand",
+            command = {"test": "python -B atlas_tests.py", "run": "python -B main.py",
+                       "assess": "python -B atlas_assessment.py"}[mode]
+            result = extract(self.client.invoke_code_interpreter(**session, name="executeCommand",
                 arguments={"command": command}), command=True)
+            if assessment:
+                grade = assessment.grade(result.output, result.exit_code)
+                return Result("", result.exit_code, grade)
+            return result
         except Exception:
             raise ProviderError("execution failed") from None
         finally:
