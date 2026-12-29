@@ -1,0 +1,60 @@
+name: Atlas Cloud Lab checks
+on:
+  pull_request:
+    paths:
+      - 'hosted/**'
+      - '.github/workflows/hosted.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'hosted/**'
+      - '.github/workflows/hosted.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/atlas-hosted"
+          "$RUNNER_TEMP/atlas-hosted/bin/python" -m pip install -r hosted/requirements-test.txt
+      - name: Test without AWS credentials or execution
+        env:
+          ATLAS_ENABLE_CLOUD: '0'
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: '"$RUNNER_TEMP/atlas-hosted/bin/python" -B -m unittest discover -s hosted/tests -v'
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Chromium test runtime
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.62.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Test private fixture on four viewport sizes
+        env:
+          ATLAS_ENABLE_CLOUD: '0'
+          ATLAS_ENABLE_TUTOR: '0'
+          AWS_EC2_METADATA_DISABLED: 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ATLAS_BROWSER_TEST_DIR="$(mktemp -d)"
+          export ATLAS_TEST_ORIGIN=http://127.0.0.1:8765
+          export ATLAS_SCREENSHOT="$ATLAS_BROWSER_TEST_DIR/desktop.png"
+          "$RUNNER_TEMP/atlas-hosted/bin/python" -B -m hosted.tests.browser_fixture &
+          fixture_pid=$!
+          trap 'kill "$fixture_pid" 2>/dev/null || true; rm -rf "$ATLAS_BROWSER_TEST_DIR"' EXIT
+          for i in $(seq 1 50); do
+            if curl -fsS "$ATLAS_TEST_ORIGIN/" >/dev/null 2>&1 && [ -f "$ATLAS_BROWSER_TEST_DIR/invites" ]; then break; fi
+            sleep 0.2
+          done
+          curl -fsS "$ATLAS_TEST_ORIGIN/" >/dev/null
+          source "$ATLAS_BROWSER_TEST_DIR/invites"
+          node hosted/tests/browser.cjs

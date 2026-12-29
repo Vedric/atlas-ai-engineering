@@ -1,0 +1,19 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Atlas private ephemeral Python sandbox. No caller role, public endpoint or persistent filesystem.",
+  "Resources": {
+    "Interpreter": {
+      "Type": "AWS::BedrockAgentCore::CodeInterpreterCustom",
+      "Properties": {
+        "Name": "AtlasPrivateLab",
+        "Description": "Synthetic Atlas learning workloads only",
+        "NetworkConfiguration": {"NetworkMode": "SANDBOX"},
+        "Tags": {"Project": "Atlas", "Environment": "PrivatePilot"}
+      }
+    }
+  },
+  "Outputs": {
+    "InterpreterArn": {"Value": {"Fn::GetAtt": ["Interpreter", "CodeInterpreterArn"]}},
+    "InterpreterId": {"Value": {"Fn::GetAtt": ["Interpreter", "CodeInterpreterId"]}}
+  }
+}

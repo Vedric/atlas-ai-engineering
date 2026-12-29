@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas · Cloud Lab</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/app.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="/"> <span class="mark">A</span> Atlas <span class="product">/ Cloud Lab</span></a><div class="controls"><button id="lang" aria-label="Language">EN</button><button id="theme" aria-label="Theme">☾</button><a class="back" href="https://ai.atlaspath.dev/">Atlas ↗</a></div></header>
+<main>
+<section class="intro"><div class="eyebrow" data-t="private">ATELIER PRIVÉ · ARIANE</div><h1 data-t="title">Déboguer un RAG multi-tenant.</h1><p data-t="intro">Un projet Python multifichiers, exécutable dans un sandbox managé si le cloud est activé. Apprends à protéger les données avant de les transmettre au modèle.</p></section>
+<section id="login" class="panel login"><h2 data-t="login">Accès sur invitation</h2><p data-t="loginHelp">Saisis ton code à usage unique. Ta session expire après une heure.</p><form id="loginForm"><label for="invite" data-t="invite">Code d’invitation</label><input id="invite" type="password" autocomplete="off" required maxlength="43"><button class="primary" data-t="connect">Se connecter</button></form><p id="loginStatus" role="status"></p></section>
+<section id="lab" hidden>
+<div class="statusbar"><span id="cloudStatus"></span><span id="quota"></span><button id="logout" data-t="logout">Déconnexion</button></div>
+<div class="workspace">
+<aside class="panel mission"><span class="eyebrow" data-t="scenario">INCIDENT SYNTHÉTIQUE</span><h2 data-t="mission">Ta mission</h2><p data-t="problem">Un document d’un autre client ressort dans les résultats. Le classement change aussi quand un mot est répété.</p><ol><li data-t="s1">Filtrer les documents par tenant et autorisation.</li><li data-t="s2">Calculer un score avec des termes uniques.</li><li data-t="s3">Gérer une limite négative ou nulle.</li></ol><details><summary data-t="hint">Un indice</summary><p data-t="hintText">L'autorisation doit intervenir avant le ranking. Une intersection de sets évite de compter deux fois le même terme.</p></details><div class="flow"><span>Request</span><span>↓</span><span>Access</span><span>↓</span><span>Ranking</span><span>↓</span><span>Retrieval</span></div></aside>
+<div class="panel editor"><div class="panelhead"><h2 data-t="files">Fichiers Python</h2><span class="tag">.py</span></div><div id="tabs" role="tablist"></div><label class="sr" id="editorLabel" for="code">Python</label><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea><div class="actions"><button id="run" class="primary" data-t="run">Exécuter main.py</button><button id="test" data-t="test">Lancer les 24 checks</button><button id="assess" data-t="assess">Évaluation serveur</button><button id="reset" data-t="reset">Restaurer le fichier</button></div><p class="note" data-t="consent">Chaque clic transmet les 4 fichiers à AWS uniquement si le cloud est activé. N’utilise que des données synthétiques, sans secrets. Une tentative consomme le quota.</p></div>
+<section class="panel output"><div class="panelhead"><h2 data-t="console">Console</h2><span class="tag" id="resultTag">IDLE</span></div><pre id="output" tabindex="0" aria-live="polite"></pre><div class="actions"><button id="check" disabled data-t="check">Vérifier le statut</button><button id="clear" data-t="clear">Effacer la console</button></div><p class="note" data-t="notCert">Les checks sont des exercices pédagogiques, pas une certification indépendante. Les sorties ne sont pas interprétées comme du HTML.</p></section>
+</div>
+<section class="panel tutor" aria-labelledby="tutorTitle">
+<div class="panelhead"><div><h2 id="tutorTitle" data-t="tutorTitle">AI Tutor</h2><p data-t="tutorIntro">Choisis un sujet et obtiens une explication ciblée, sans envoyer ton code.</p></div><span class="tag" id="tutorState"></span></div>
+<p id="tutorDisabled" data-t="tutorDisabled">Aucun modèle connecté. Les indices du lab restent disponibles.</p>
+<form id="tutorForm" hidden>
+<div class="tutor-fields"><div><label for="tutorModel" data-t="tutorModel">Modèle autorisé</label><select id="tutorModel" required></select></div>
+<div><label for="tutorTopic" data-t="tutorTopic">Que veux-tu comprendre ?</label><select id="tutorTopic"><option value="access">Tenant et permissions</option><option value="ranking">Ranking et doublons</option><option value="limit">Limites et slicing</option><option value="tests">Tests et cas limites</option></select></div></div>
+<label class="consent-box"><input type="checkbox" id="tutorConsent" required><span data-t="tutorConsent">J’accepte de transmettre uniquement le sujet synthétique et la langue au modèle choisi. Une demande consomme le quota.</span></label>
+<div class="actions"><button type="submit" id="tutorAsk" class="primary" data-t="tutorAsk">Demander un indice</button><button type="button" id="tutorClear" data-t="tutorClear">Effacer</button></div>
+</form>
+<p id="tutorOutput" class="tutor-output" role="status" aria-live="polite"></p>
+<p class="note" data-t="tutorNote">Les explications générées peuvent être inexactes. Vérifie-les avec les tests et la documentation. Aucun accès au code, à tes fichiers ni à un terminal.</p>
+</section>
+</section>
+</main><footer><span>Atlas AI Engineering</span><span data-t="privateFooter">Pilote privé · données synthétiques uniquement</span></footer>
+</body></html>
